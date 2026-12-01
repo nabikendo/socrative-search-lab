@@ -95,7 +95,11 @@ function toLines(items) {
     const overlap = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 1 && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > -4;
     // sem encadear: uma fração ocupa no máximo ~2,5 linhas, e duas alternativas nunca viram uma linha só
     const fits = Math.max(a.y1, b.y1) - Math.min(a.y0, b.y0) <= 2.6 * Math.max(a.size, b.size);
-    if (overlap && fits && !(markersOf(a).length && markersOf(b).length)) {
+    // só junta se uma das duas for estreita (numerador, denominador) ou só de letras menores (índices):
+    // duas linhas inteiras de texto que se tocam por causa de um índice continuam separadas
+    const narrow = Math.min(a.x1 - a.x0, b.x1 - b.x0) < 0.5 * Math.max(a.x1 - a.x0, b.x1 - b.x0);
+    const smaller = (x, y) => x.items.every((it) => it.size < y.size * 0.85); // linha só de índices/expoentes
+    if (overlap && fits && (narrow || smaller(a, b) || smaller(b, a)) && !(markersOf(a).length && markersOf(b).length)) {
       a.items.push(...b.items); measure(a); lines.splice(i, 1); i--;
     }
   }
@@ -121,10 +125,30 @@ function mergeBoxes(boxes, band = () => -1, gap = 3) {
     changed = false;
     for (let i = 0; i < zones.length && !changed; i++) for (let j = i + 1; j < zones.length && !changed; j++) {
       const a = zones[i]; const b = zones[j];
-      if (a.band === b.band && b.x0 <= a.x1 + gap && b.x1 >= a.x0 - gap && b.y0 <= a.y1 + gap && b.y1 >= a.y0 - gap) {
-        zones[i] = { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1), images: a.images + b.images, paths: a.paths + b.paths, band: a.band };
+      const sameBand = a.band === b.band || a.band < 0 || b.band < 0;
+      if (sameBand && b.x0 <= a.x1 + gap && b.x1 >= a.x0 - gap && b.y0 <= a.y1 + gap && b.y1 >= a.y0 - gap) {
+        zones[i] = { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1), images: a.images + b.images, paths: a.paths + b.paths, band: Math.max(a.band, b.band) };
         zones.splice(j, 1); changed = true;
       }
+    }
+  }
+  return zones;
+}
+
+// Desenhos pequenos a até 15 pt de uma figura grande (setas, rótulos com moldura) fazem parte dela.
+function absorbNearby(zones, reach = 15) {
+  const big = (z) => (z.x1 - z.x0) * (z.y1 - z.y0) > 2000;
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const a of zones.filter(big)) {
+      for (const b of zones) {
+        if (b === a || (a.band >= 0 && b.band >= 0 && a.band !== b.band)) continue;
+        if (b.x0 <= a.x1 + reach && b.x1 >= a.x0 - reach && b.y0 <= a.y1 + reach && b.y1 >= a.y0 - reach) {
+          Object.assign(a, { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1), images: a.images + b.images, paths: a.paths + b.paths, band: Math.max(a.band, b.band) });
+          zones.splice(zones.indexOf(b), 1); changed = true; break;
+        }
+      }
+      if (changed) break;
     }
   }
   return zones;
@@ -169,13 +193,16 @@ export function layoutPage(page, pageNumber) {
       const nearest = markers.map((m, k) => ({ k, d: Math.abs(center(box) - m.yc), dx: box.x0 - m.x1 })).filter((m) => m.dx > -2 && m.dx < 200).sort((a, b) => a.d - b.d)[0];
       return nearest && nearest.d < 16 ? nearest.k : -1;
     };
-    const zones = mergeBoxes(graphics.filter((g) => group.has(g)), band);
+    const zones = absorbNearby(mergeBoxes(graphics.filter((g) => group.has(g)), band));
     for (const zone of zones) {
       // A linha de uma alternativa nunca some dentro de um desenho (ex.: alternativa com raiz quadrada).
-      zone.lines = lines.filter((l) => !l.zone && !alternativeMarker(l) && center(l) >= zone.y0 - 1 && center(l) <= zone.y1 + 1 && Math.min(l.x1, zone.x1) - Math.max(l.x0, zone.x0) > 0.5 * (l.x1 - l.x0));
+      // texto dentro da figura, ou rótulo curto colado nela (ex.: número de uma etapa de um diagrama)
+      zone.lines = lines.filter((l) => !l.zone && !alternativeMarker(l) && center(l) >= zone.y0 - 1 && center(l) <= zone.y1 + 1
+        && (Math.min(l.x1, zone.x1) - Math.max(l.x0, zone.x0) > 0.5 * (l.x1 - l.x0) || (l.x1 - l.x0 < 45 && l.x1 > zone.x0 - 15 && l.x0 < zone.x1 + 15 && zone.x1 - zone.x0 > 60)));
       // Desenho pequeno dentro de uma linha (seta de reação, sinal de raiz): a linha inteira vira recorte.
       // Os pedaços da linha dos dois lados do desenho (ex.: os dois membros de uma equação) voltam a ser uma linha.
-      const row = zone.y1 - zone.y0 < 14 && !zone.images ? lines.filter((l) => Math.min(l.y1, zone.y1) - Math.max(l.y0, zone.y0) > 2 && l.x0 < zone.x1 + 40 && l.x1 > zone.x0 - 40) : [];
+      const small = !zone.images && (zone.y1 - zone.y0 < 14 || (zone.y1 - zone.y0 < 32 && zone.x1 - zone.x0 < 160));
+      const row = small ? lines.filter((l) => !alternativeMarker(l) && center(l) >= zone.y0 - 2 && center(l) <= zone.y1 + 2 && l.x0 < zone.x1 + 40 && l.x1 > zone.x0 - 40) : [];
       if (row.length) {
         const [first, ...rest] = row;
         for (const other of rest) { first.items.push(...other.items); lines.splice(lines.indexOf(other), 1); }
@@ -306,6 +333,7 @@ export async function extractProva(file, { year, day, booklet, color }, outDir) 
     return rendered.get(p);
   };
   let figures = 0;
+  const regions = new Map(); // região de cada recorte na página: [página, x0, y0, x1, y1], para conferência
   const crop = (box, name) => {
     // linhas de fórmula: margem vertical mínima, para não pegar um pedaço das linhas vizinhas
     const scale = RENDER_DPI / 72; const pad = 2.5; const padY = box.type === 'line' ? 0.8 : pad;
@@ -315,6 +343,7 @@ export async function extractProva(file, { year, day, booklet, color }, outDir) 
     execFileSync('convert', [pagePng(box.page), '-crop', `${w}x${h}+${x}+${y}`, '+repage', png]);
     execFileSync('cwebp', ['-quiet', '-q', '80', '-m', '6', png, '-o', path.join(figureDir, name)]);
     figures++;
+    regions.set(`${id}/${name}`, [box.page, ...[box.x0, box.y0, box.x1, box.y1].map((v) => Math.round(v))]);
     return `${id}/${name}`;
   };
   const out = [];
@@ -327,8 +356,9 @@ export async function extractProva(file, { year, day, booklet, color }, outDir) 
       for (const [k, part] of q.parts.entries()) if (k > last && !owners.get(part) && !alts.some((m) => m.page === part.page && m.group === part.group)) owners.set(part, alts[4]);
     }
     const statementParts = q.parts.filter((part) => !owners.get(part));
+    if (process.env.ENEM_DEBUG === String(q.number)) for (const part of q.parts) console.error(part.type, part.y0.toFixed(1), part.y1.toFixed(1), part.x0.toFixed(1), part.x1.toFixed(1), '->', owners.get(part)?.letter ?? 'enunciado', (part.text ?? part.alt ?? '').slice(0, 30));
     let n = 0;
-    const blocks = paragraphs(statementParts, (box) => crop(box, `q${key}-${++n}.webp`));
+    const blocks = paragraphs(statementParts, (box) => crop(box, `q${key}-${++n}.webp`)).map((b) => (b.src ? { ...b, region: regions.get(b.src) } : b));
     const alternatives = (alts || []).map((a) => {
       const parts = q.parts.filter((part) => owners.get(part) === a);
       const lines = parts.filter((p) => p.type === 'line' && p.size > SOURCE_SIZE);
@@ -338,7 +368,8 @@ export async function extractProva(file, { year, day, booklet, color }, outDir) 
       // em alternativas que são figuras, números soltos dos eixos não servem como descrição
       if (!/[A-Za-zÀ-ú]{2}/.test(text)) text = '';
       const box = { page: a.page, x0: a.x1 + 2, x1: Math.min(Math.max(...parts.map((p) => p.x1)), a.right), y0: Math.min(...parts.map((p) => p.y0)), y1: Math.max(...parts.map((p) => p.y1)) };
-      return { letter: a.letter, text, figure: crop(box, `q${key}-alt-${a.letter}.webp`) };
+      const figure = crop(box, `q${key}-alt-${a.letter}.webp`);
+      return { letter: a.letter, text, figure, region: regions.get(figure) };
     });
     out.push({
       number: q.number, language: q.language, area: areaOf(day, q.number), page: q.page, blocks, alternatives,

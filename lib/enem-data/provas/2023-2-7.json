@@ -129,7 +129,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q094-1.webp",
-     "alt": "Teste Parâmetro medido 1 Cálcio 2 Cloreto 3 Turbidez 4 Coliformes totais 5 Sólidos sedimentáveis"
+     "alt": "Teste Parâmetro medido 1 Cálcio 2 Cloreto 3 Turbidez 4 Coliformes totais 5 Sólidos sedimentáveis",
+     "region": [
+      2,
+      289,
+      172,
+      536,
+      265
+     ]
     },
     {
      "type": "text",
@@ -354,7 +361,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q100-1.webp",
-     "alt": "Grandeza cinemática Módulo Sentido Para cima v ≠ 0 Velocidade Para baixo v = 0 Indefinido* Para cima a ≠ 0 Aceleração Para baixo a = 0 Indefinido*"
+     "alt": "Grandeza cinemática Módulo Sentido Para cima v ≠ 0 Velocidade Para baixo v = 0 Indefinido* Para cima a ≠ 0 Aceleração Para baixo a = 0 Indefinido*",
+     "region": [
+      3,
+      289,
+      401,
+      536,
+      508
+     ]
     },
     {
      "type": "text",
@@ -688,47 +702,49 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Uma academia decide trocar gradualmente seus aparelhos de musculação. Agora, os frequentadores que utilizam os aparelhos do tipo 1 podem também utilizar os aparelhos do tipo 2, representados na figura,"
+     "text": "Uma academia decide trocar gradualmente seus aparelhos de musculação. Agora, os frequentadores que utilizam os aparelhos do tipo 1 podem também utilizar os aparelhos do tipo 2, representados na figura, para elevar cargas correspondentes às massas M₁ e M₂, com velocidade constante. A fim de que o exercício seja"
     },
     {
      "type": "figure",
      "src": "2023-2-7/q109-1.webp",
-     "alt": "para elevar cargas correspondentes às massascom velocidade constante. A fim de que o exercícioM₁ esejaM₂, realizado com a mesma força F , os usuários devem ser"
+     "alt": "realizado com a mesma força F , os usuários devem ser",
+     "region": [
+      5,
+      289,
+      305,
+      536,
+      315
+     ]
     },
     {
      "type": "text",
      "text": "orientados a respeito da relação entre as cargas nos dois tipos de aparelhos, já que as polias fixas apenas mudam a direção das forças, enquanto a polia móvel divide as forças. Em ambos os aparelhos, considere as cordas inextensíveis, as massas das polias e das cordas desprezíveis e que não há dissipação de energia."
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q109-2.webp",
-     "alt": "Aparelho do tipo 1 Aparelho do tipo 2 F F M₁ M₂"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q109-3.webp",
-     "alt": "1"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q109-4.webp",
-     "alt": "Para essa academia, qual deve ser a razão MM² informada"
-    },
-    {
-     "type": "text",
-     "text": "aos usuários?"
     }
    ],
    "alternatives": [
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q109-alt-A.webp"
+     "figure": "2023-2-7/q109-alt-A.webp",
+     "region": [
+      5,
+      301,
+      392,
+      536,
+      643
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q109-alt-B.webp"
+     "figure": "2023-2-7/q109-alt-B.webp",
+     "region": [
+      5,
+      301,
+      646,
+      313,
+      670
+     ]
     },
     {
      "letter": "C",
@@ -757,7 +773,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q110-1.webp",
-     "alt": "Hg₂(NO₃)₂ (aq) + 2 NaCl (aq) Hg₂Cl₂ (s) + 2 NaNO₃ (aq)"
+     "alt": "Hg₂(NO₃)₂ (aq) + 2 NaCl (aq) Hg₂Cl₂ (s) + 2 NaNO₃ (aq)",
+     "region": [
+      6,
+      146,
+      145,
+      421,
+      158
+     ]
     },
     {
      "type": "text",
@@ -766,7 +789,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q110-2.webp",
-     "alt": "Frasco I II III IV V VI VII Massa de NaCl 0,2 0,4 0,6 0,8 1,0 1,2 1,4 em grama (g)"
+     "alt": "Frasco I II III IV V VI VII Massa de NaCl 0,2 0,4 0,6 0,8 1,0 1,2 1,4 em grama (g)",
+     "region": [
+      6,
+      134,
+      198,
+      450,
+      255
+     ]
     },
     {
      "type": "text",
@@ -777,27 +807,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q110-alt-A.webp"
+     "figure": "2023-2-7/q110-alt-A.webp",
+     "region": [
+      6,
+      43,
+      325,
+      268,
+      441
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q110-alt-B.webp"
+     "figure": "2023-2-7/q110-alt-B.webp",
+     "region": [
+      6,
+      43,
+      462,
+      268,
+      578
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q110-alt-C.webp"
+     "figure": "2023-2-7/q110-alt-C.webp",
+     "region": [
+      6,
+      43,
+      599,
+      268,
+      715
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q110-alt-D.webp"
+     "figure": "2023-2-7/q110-alt-D.webp",
+     "region": [
+      6,
+      318,
+      327,
+      542,
+      442
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q110-alt-E.webp"
+     "figure": "2023-2-7/q110-alt-E.webp",
+     "region": [
+      6,
+      318,
+      466,
+      542,
+      582
+     ]
     }
    ]
   },
@@ -814,7 +879,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q111-1.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      7,
+      58,
+      121,
+      509,
+      235
+     ]
     },
     {
      "type": "source",
@@ -895,12 +967,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q113-1.webp",
-     "alt": "Para que o sinal de bluetooth seja detectado pelas antenas, o valor mínimo de sua intensidade, em mW₂ , é mais"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q113-2.webp",
-     "alt": ""
+     "alt": "Para que o sinal de bluetooth seja detectado pelas antenas, o valor mínimo de sua intensidade, em mW₂ , é mais",
+     "region": [
+      7,
+      31,
+      626,
+      536,
+      650
+     ]
     },
     {
      "type": "text",
@@ -943,7 +1017,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q114-1.webp",
-     "alt": "1 2 M V"
+     "alt": "1 2 M V",
+     "region": [
+      8,
+      32,
+      243,
+      277,
+      347
+     ]
     },
     {
      "type": "text",
@@ -1020,16 +1101,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q116-1.webp",
-     "alt": "Gás nitrogênio 1 2 Amônia 3 Nitrito 4 Nitrato"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q116-2.webp",
-     "alt": "Detritos"
-    },
-    {
-     "type": "text",
-     "text": "5"
+     "alt": "Gás nitrogênio 1 2 Detritos Amônia 5 3 Nitrito 4 Nitrato",
+     "region": [
+      8,
+      339,
+      131,
+      494,
+      273
+     ]
     },
     {
      "type": "text",
@@ -1114,7 +1193,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q118-1.webp",
-     "alt": "Composto Nomenclatura I n-decano II n-heptano III 2,2,4-trimetilpentano IV 3-etil-4-metilex-1-eno V 3-etil-2-metilpentan-1-ol"
+     "alt": "Composto Nomenclatura I n-decano II n-heptano III 2,2,4-trimetilpentano IV 3-etil-4-metilex-1-eno V 3-etil-2-metilpentan-1-ol",
+     "region": [
+      9,
+      30,
+      176,
+      279,
+      287
+     ]
     },
     {
      "type": "text",
@@ -1165,11 +1251,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q119-1.webp",
-     "alt": "L ⋅ atm mol K⋅"
-    },
-    {
-     "type": "text",
-     "text": "Considere: R = 0,082"
+     "alt": "Considere: R = 0,082 mol KL ⋅ atm⋅",
+     "region": [
+      9,
+      48,
+      602,
+      176,
+      625
+     ]
     },
     {
      "type": "text",
@@ -1207,26 +1296,19 @@
    "blocks": [
     {
      "type": "text",
-     "text": "O circuito com três lâmpadas incandescentes idênticas, representado na figura, consiste em uma associação mista"
+     "text": "O circuito com três lâmpadas incandescentes idênticas, representado na figura, consiste em uma associação mista de resistores. Cada lâmpada (L₁, L₂ e L₃) é associada, em paralelo, a um resistor de resistência R, formando um conjunto. Esses conjuntos são associados em série, tendo todas as lâmpadas o mesmo brilho quando ligadas à fonte de energia. Após vários dias em uso, apenas a lâmpada L₂ queima, enquanto as demais permanecem acesas."
     },
     {
      "type": "figure",
      "src": "2023-2-7/q120-1.webp",
-     "alt": "de resistores. Cada lâmpada (em paralelo, a um resistor de resistênciaL¹, L² e LR³) é associada,, formando um"
-    },
-    {
-     "type": "text",
-     "text": "conjunto. Esses conjuntos são associados em série, tendo todas as lâmpadas o mesmo brilho quando ligadas à fonte"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q120-2.webp",
-     "alt": "de energia. Após vários dias em uso, apenas a lâmpadaqueima, enquanto as demais permanecem acesas. L₂"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q120-3.webp",
-     "alt": "L¹ R L² R L³ Fonte de energia R"
+     "alt": "L ¹ R L² R L ³ Fonte de energia R",
+     "region": [
+      9,
+      302,
+      185,
+      523,
+      330
+     ]
     },
     {
      "type": "text",
@@ -1234,8 +1316,15 @@
     },
     {
      "type": "figure",
-     "src": "2023-2-7/q120-4.webp",
-     "alt": "funcionam,lâmpadas serãoapós a queima de L₂, os brilhos das"
+     "src": "2023-2-7/q120-2.webp",
+     "alt": "funcionam,lâmpadas serãoapós a queima de L₂, os brilhos das",
+     "region": [
+      9,
+      289,
+      344,
+      536,
+      366
+     ]
     }
    ],
    "alternatives": [
@@ -1274,7 +1363,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q121-1.webp",
-     "alt": "O O⁻ O O⁻ Mⁿ⁺ Mⁿ⁺ Solo com biocarvão Solo fertilizado"
+     "alt": "O O⁻ O O⁻ Mⁿ⁺ Mⁿ⁺ Solo com biocarvão Solo fertilizado",
+     "region": [
+      10,
+      109,
+      232,
+      458,
+      293
+     ]
     },
     {
      "type": "text",
@@ -1283,7 +1379,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q121-2.webp",
-     "alt": "Elemento metálico Eletronegatividade K 0,82 Ca 1,00 Mg 1,31 Zn 1,65 Fe 1,83"
+     "alt": "Elemento metálico Eletronegatividade K 0,82 Ca 1,00 Mg 1,31 Zn 1,65 Fe 1,83",
+     "region": [
+      10,
+      160,
+      323,
+      407,
+      443
+     ]
     },
     {
      "type": "source",
@@ -1364,7 +1467,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q123-1.webp",
-     "alt": "OH O Ibuprofeno"
+     "alt": "OH O Ibuprofeno",
+     "region": [
+      11,
+      230,
+      121,
+      337,
+      209
+     ]
     },
     {
      "type": "text",
@@ -1373,7 +1483,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q123-2.webp",
-     "alt": "H H O N N N N S O⁻ Na⁺ N O O O HO O O Fenacetina Paracetamol Dipirona sódica Cl N⁺ Br⁻ O NH Cl O⁻ Na⁺ O OH O O H Butilbrometo de escopolamina Diclofenaco sódico"
+     "alt": "H H O N N N S − + N O Na N O O O HO O O Fenacetina Paracetamol Dipirona sódica Cl N⁺ Br⁻ O NH Cl O⁻ Na⁺ O OH O O H Butilbrometo de escopolamina Diclofenaco sódico",
+     "region": [
+      11,
+      83,
+      237,
+      484,
+      449
+     ]
     },
     {
      "type": "text",
@@ -1492,7 +1609,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q126-1.webp",
-     "alt": "R₃N + HCl (R₃NH)⁺Cl⁻"
+     "alt": "R₃N + HCl (R₃NH)⁺Cl⁻",
+     "region": [
+      12,
+      222,
+      361,
+      345,
+      374
+     ]
     },
     {
      "type": "text",
@@ -1535,7 +1659,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q127-1.webp",
-     "alt": "Substrato Forma Forma Forma do nutrienteproveniente Fe³⁺ H₂O NAD⁺ reduzida oxidada reduzida Transportador Transportador Transportador Citocromo c oxidase 1 2 3 12 O₂ reduzidaForma oxidadaForma oxidadaForma CO₂ NADH Fe²⁺"
+     "alt": "Substrato Forma Forma Forma proveniente ₃+ H O ⁺ reduzida oxidada reduzida Fe NAD 2 do nutriente Transportador Transportador Transportador Citocromo c oxidase 1 2 3 1 Forma Forma Forma O CO NADH Fe 2+ 2 2 reduzida 2 oxidada oxidada",
+     "region": [
+      12,
+      71,
+      557,
+      496,
+      650
+     ]
     },
     {
      "type": "source",
@@ -1616,7 +1747,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q129-1.webp",
-     "alt": "H C H Cl C Cl Cl Cl Cl Cl Aldrin"
+     "alt": "H C H Cl C Cl Cl Cl Cl Cl Aldrin",
+     "region": [
+      13,
+      101,
+      404,
+      208,
+      540
+     ]
     },
     {
      "type": "source",
@@ -1742,52 +1880,73 @@
    "blocks": [
     {
      "type": "text",
-     "text": "O manual de um automóvel alerta sobre os cuidados em relação à pressão do ar no interior dos pneus. Recomenda-se que a pressão seja verificada com os pneus frios (à temperatura ambiente). Um motorista, desatento a essa informação, realizou uma viagem longa sobre o asfalto quente e, em seguida, verificou que a"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q132-1.webp",
-     "alt": "erapressãoT₀. Após um longo período em repouso, os pneus do carro atingiram a temperatura ambienteP⁰ no interior dos pneus não era a recomendada pelo fabricante. Na ocasião, a temperaturaT. Durante odos pneus"
-    },
-    {
-     "type": "text",
-     "text": "resfriamento, não há alteração no volume dos pneus e na quantidade de ar no seu interior. Considere o ar dos pneus um gás perfeito (também denominado gás ideal)."
+     "text": "O manual de um automóvel alerta sobre os cuidados em relação à pressão do ar no interior dos pneus. Recomenda-se que a pressão seja verificada com os pneus frios (à temperatura ambiente). Um motorista, desatento a essa informação, realizou uma viagem longa sobre o asfalto quente e, em seguida, verificou que a pressão P₀ no interior dos pneus não era a recomendada pelo fabricante. Na ocasião, a temperatura dos pneus era T₀. Após um longo período em repouso, os pneus do carro atingiram a temperatura ambiente T. Durante o resfriamento, não há alteração no volume dos pneus e na quantidade de ar no seu interior. Considere o ar dos pneus um gás perfeito (também denominado gás ideal)."
     },
     {
      "type": "text",
      "text": "Durante o processo de resfriamento, os valores de pressão em relação à temperatura (P × T) são representados pelo gráfico:"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q132-2.webp",
-     "alt": ""
     }
    ],
    "alternatives": [
     {
      "letter": "A",
-     "text": "P (Pa) P₀",
-     "figure": "2023-2-7/q132-alt-A.webp"
+     "text": "",
+     "figure": "2023-2-7/q132-alt-A.webp",
+     "region": [
+      14,
+      43,
+      210,
+      252,
+      352
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q132-alt-B.webp"
+     "figure": "2023-2-7/q132-alt-B.webp",
+     "region": [
+      14,
+      43,
+      373,
+      264,
+      528
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q132-alt-C.webp"
+     "figure": "2023-2-7/q132-alt-C.webp",
+     "region": [
+      14,
+      43,
+      548,
+      251,
+      694
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q132-alt-D.webp"
+     "figure": "2023-2-7/q132-alt-D.webp",
+     "region": [
+      14,
+      311,
+      210,
+      519,
+      352
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q132-alt-E.webp"
+     "figure": "2023-2-7/q132-alt-E.webp",
+     "region": [
+      14,
+      311,
+      378,
+      522,
+      524
+     ]
     }
    ]
   },
@@ -1804,21 +1963,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q133-1.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q133-2.webp",
-     "alt": "O S O"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q133-3.webp",
-     "alt": ""
-    },
-    {
-     "type": "text",
-     "text": "O⁻ Na⁺"
+     "alt": "O S O O⁻ Na⁺",
+     "region": [
+      15,
+      74,
+      210,
+      224,
+      357
+     ]
     },
     {
      "type": "text",
@@ -1909,7 +2061,14 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q135-alt-A.webp"
+     "figure": "2023-2-7/q135-alt-A.webp",
+     "region": [
+      15,
+      301,
+      264,
+      541,
+      559
+     ]
     },
     {
      "letter": "B",
@@ -1942,7 +2101,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q136-1.webp",
-     "alt": "6 cm 36 cm 18 cm"
+     "alt": "6 cm 36 cm 18 cm",
+     "region": [
+      16,
+      31,
+      192,
+      278,
+      385
+     ]
     },
     {
      "type": "text",
@@ -1985,7 +2151,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q137-1.webp",
-     "alt": "Quantidade de Salário Setor funcionários (em real) Produção 75 2 000,00 Administração 25 7 000,00"
+     "alt": "Quantidade de Salário Setor funcionários (em real) Produção 75 2 000,00 Administração 25 7 000,00",
+     "region": [
+      16,
+      289,
+      148,
+      536,
+      216
+     ]
     },
     {
      "type": "text",
@@ -2066,7 +2239,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q139-1.webp",
-     "alt": "Vendas Vendas Vendas Produto emabril emmaio emjunho (unidade) (unidade) (unidade) l 80 90 100 ll 190 170 150"
+     "alt": "Vendas Vendas Vendas Produto emabril emmaio emjunho (unidade) (unidade) (unidade) l 80 90 100 ll 190 170 150",
+     "region": [
+      17,
+      160,
+      128,
+      407,
+      216
+     ]
     },
     {
      "type": "text",
@@ -2113,7 +2293,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q140-1.webp",
-     "alt": "7 6 5 4 3 2 1 0 5 10 15 20 25 30 35 40 45 50 55 Quantidade de viagens realizadasQuantidade de motoristas"
+     "alt": "7 6 5 4 3 2 1 0 5 10 15 20 25 30 35 40 45 50 55 Quantidade de viagens realizadasQuantidade de motoristas",
+     "region": [
+      17,
+      137,
+      463,
+      430,
+      622
+     ]
     },
     {
      "type": "text",
@@ -2158,27 +2345,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q141-alt-A.webp"
+     "figure": "2023-2-7/q141-alt-A.webp",
+     "region": [
+      18,
+      43,
+      186,
+      60,
+      210
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q141-alt-B.webp"
+     "figure": "2023-2-7/q141-alt-B.webp",
+     "region": [
+      18,
+      43,
+      214,
+      60,
+      238
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q141-alt-C.webp"
+     "figure": "2023-2-7/q141-alt-C.webp",
+     "region": [
+      18,
+      43,
+      242,
+      60,
+      266
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q141-alt-D.webp"
+     "figure": "2023-2-7/q141-alt-D.webp",
+     "region": [
+      18,
+      43,
+      270,
+      60,
+      294
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q141-alt-E.webp"
+     "figure": "2023-2-7/q141-alt-E.webp",
+     "region": [
+      18,
+      43,
+      298,
+      60,
+      322
+     ]
     }
    ]
   },
@@ -2263,12 +2485,26 @@
     {
      "type": "figure",
      "src": "2023-2-7/q144-1.webp",
-     "alt": "Horário (h) Nível da água (m) 6:00 0,5 8:00 1,1 12:00 2,3 15:00 3,2"
+     "alt": "Horário (h) Nível da água (m) 6:00 0,5 8:00 1,1 12:00 2,3 15:00 3,2",
+     "region": [
+      19,
+      60,
+      185,
+      249,
+      264
+     ]
     },
     {
      "type": "figure",
      "src": "2023-2-7/q144-2.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      19,
+      31,
+      279,
+      278,
+      445
+     ]
     },
     {
      "type": "source",
@@ -2315,26 +2551,26 @@
     {
      "type": "figure",
      "src": "2023-2-7/q145-1.webp",
-     "alt": ""
+     "alt": "Qn, n ∈ {2, 3, 4, 5, 6}, cujo ângulo AQnB tenha a mesma medida do ângulo AQ₁B.",
+     "region": [
+      19,
+      31,
+      704,
+      278,
+      733
+     ]
     },
     {
      "type": "figure",
      "src": "2023-2-7/q145-2.webp",
-     "alt": "Qn, n ∈ {2, 3, 4, 5, 6}, cujo ângulo AQnB tenha a mesma"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q145-3.webp",
-     "alt": ""
-    },
-    {
-     "type": "text",
-     "text": "medida do ângulo AQ₁B."
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q145-4.webp",
-     "alt": "Q3 A Q4 Q2 α B Q5 Q1 Q6"
+     "alt": "Q3 A Q4 Q2 α B Q5 Q1 Q6",
+     "region": [
+      19,
+      288,
+      71,
+      533,
+      201
+     ]
     },
     {
      "type": "text",
@@ -2377,7 +2613,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q146-1.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      19,
+      355,
+      378,
+      466,
+      485
+     ]
     },
     {
      "type": "text",
@@ -2462,7 +2705,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q148-1.webp",
-     "alt": "P h α α α"
+     "alt": "P h α α α",
+     "region": [
+      20,
+      34,
+      504,
+      275,
+      632
+     ]
     },
     {
      "type": "text",
@@ -2473,22 +2723,50 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q148-alt-A.webp"
+     "figure": "2023-2-7/q148-alt-A.webp",
+     "region": [
+      20,
+      301,
+      128,
+      331,
+      151
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q148-alt-B.webp"
+     "figure": "2023-2-7/q148-alt-B.webp",
+     "region": [
+      20,
+      301,
+      159,
+      331,
+      174
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q148-alt-C.webp"
+     "figure": "2023-2-7/q148-alt-C.webp",
+     "region": [
+      20,
+      301,
+      180,
+      332,
+      195
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q148-alt-D.webp"
+     "figure": "2023-2-7/q148-alt-D.webp",
+     "region": [
+      20,
+      301,
+      201,
+      332,
+      216
+     ]
     },
     {
      "letter": "E",
@@ -2509,7 +2787,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q149-1.webp",
-     "alt": "Altitude Origem Destino Distância do voo"
+     "alt": "Altitude Origem Destino Distância do voo",
+     "region": [
+      20,
+      289,
+      412,
+      536,
+      502
+     ]
     },
     {
      "type": "text",
@@ -2594,7 +2879,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q151-1.webp",
-     "alt": "Criptomoeda B (milhar de real) Criptomoeda A (milhar de real)"
+     "alt": "Criptomoeda B (milhar de real) Criptomoeda A (milhar de real)",
+     "region": [
+      21,
+      32,
+      395,
+      277,
+      593
+     ]
     },
     {
      "type": "text",
@@ -2637,7 +2929,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q152-1.webp",
-     "alt": "sendoI₀ = 10₋N₁₂ W/m= log₂.₁₀I¹⁰ − log₁₀I₀¹⁰, I a intensidade do som e"
+     "alt": "sendoI₀ = 10₋N₁₂ W/m= log₂.₁₀I¹⁰ − log₁₀I₀¹⁰, I a intensidade do som e",
+     "region": [
+      21,
+      289,
+      142,
+      536,
+      166
+     ]
     },
     {
      "type": "source",
@@ -2718,7 +3017,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q154-1.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      22,
+      72,
+      480,
+      237,
+      634
+     ]
     },
     {
      "type": "text",
@@ -2761,7 +3067,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q155-1.webp",
-     "alt": "5 m Calçada 5 m Piscina 5 m 5 m"
+     "alt": "5 m Calçada 5 m Piscina 5 m 5 m",
+     "region": [
+      22,
+      289,
+      134,
+      536,
+      311
+     ]
     },
     {
      "type": "text",
@@ -2804,7 +3117,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q156-1.webp",
-     "alt": "Intensidade do sinal de internet 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 Tempo (min)"
+     "alt": "Intensidade do sinal de internet 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 Tempo (min)",
+     "region": [
+      22,
+      289,
+      489,
+      536,
+      640
+     ]
     },
     {
      "type": "text",
@@ -2847,7 +3167,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q157-1.webp",
-     "alt": "Massa corporal e altura de estudantes Altura (m) 1,8 1,75 1,7 1,65 1,6 1,55 1,5 1,45 0 20 40 60 80 100 120 140 Massa corporal (kg)"
+     "alt": "Massa corporal e altura de estudantes Altura (m) 1,8 1,75 1,7 1,65 1,6 1,55 1,5 1,45 0 20 40 60 80 100 120 140 Massa corporal (kg)",
+     "region": [
+      23,
+      32,
+      182,
+      277,
+      315
+     ]
     },
     {
      "type": "text",
@@ -2958,7 +3285,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q160-1.webp",
-     "alt": "• 6 caracteres especiais !, @, #, $, , &."
+     "alt": "• 6 caracteres especiais !, @, #, $, , &.",
+     "region": [
+      23,
+      306,
+      432,
+      480,
+      441
+     ]
     },
     {
      "type": "text",
@@ -3001,12 +3335,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q161-1.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q161-2.webp",
-     "alt": "Utilize 5,29 como aproximação para 28."
+     "alt": "Utilize 5,29 como aproximação para 28.",
+     "region": [
+      24,
+      48,
+      201,
+      231,
+      212
+     ]
     },
     {
      "type": "text",
@@ -3083,23 +3419,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q163-1.webp",
-     "alt": "à base (km) Distância do vigilante"
-    },
-    {
-     "type": "text",
-     "text": "4"
-    },
-    {
-     "type": "text",
-     "text": "3"
-    },
-    {
-     "type": "text",
-     "text": "2"
-    },
-    {
-     "type": "text",
-     "text": "1"
+     "alt": "4 3 2 à base (km) 1 Distância do vigilante",
+     "region": [
+      24,
+      326,
+      103,
+      486,
+      230
+     ]
     },
     {
      "type": "text",
@@ -3110,27 +3437,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q163-alt-A.webp"
+     "figure": "2023-2-7/q163-alt-A.webp",
+     "region": [
+      24,
+      301,
+      301,
+      357,
+      372
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q163-alt-B.webp"
+     "figure": "2023-2-7/q163-alt-B.webp",
+     "region": [
+      24,
+      301,
+      377,
+      359,
+      418
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q163-alt-C.webp"
+     "figure": "2023-2-7/q163-alt-C.webp",
+     "region": [
+      24,
+      301,
+      431,
+      366,
+      489
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q163-alt-D.webp"
+     "figure": "2023-2-7/q163-alt-D.webp",
+     "region": [
+      24,
+      301,
+      495,
+      408,
+      537
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q163-alt-E.webp"
+     "figure": "2023-2-7/q163-alt-E.webp",
+     "region": [
+      24,
+      301,
+      546,
+      397,
+      601
+     ]
     }
    ]
   },
@@ -3147,7 +3509,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q164-1.webp",
-     "alt": "Números da campanha contra a gripe A-H1N1 Adultos entre 20 e 29 anos Gestantes Doentes crônicos Indígenas Crianças de 6 meses a 2 anos Trabalhadores da saúde 0,0% 10,0% 20,0% 30,0% 40,0% 50,0% 60,0% 70,0% 80,0% 90,0% 100,0%"
+     "alt": "Números da campanha contra a gripe A-H1N1 Adultos entre 20 e 29 anos Gestantes Doentes crônicos Indígenas Crianças de 6 meses a 2 anos Trabalhadores da saúde 0,0% 10,0% 20,0% 30,0% 40,0% 50,0% 60,0% 70,0% 80,0% 90,0% 100,0%",
+     "region": [
+      25,
+      75,
+      114,
+      492,
+      265
+     ]
     },
     {
      "type": "source",
@@ -3194,7 +3563,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q165-1.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      25,
+      146,
+      420,
+      421,
+      616
+     ]
     },
     {
      "type": "text",
@@ -3237,7 +3613,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q166-1.webp",
-     "alt": "Diasdasemana Caminhar Correr Andardebicicleta Jogar futebol Segunda-feira 1,0 0,5 0,0 2,0 Terça-feira 0,5 1,0 0,5 1,0 Quarta-feira 0,0 1,5 1,0 0,5 Quinta-feira 0,0 2,0 0,0 0,0 Sexta-feira 0,0 0,5 0,0 2,5"
+     "alt": "Diasdasemana Caminhar Correr Andardebicicleta Jogar futebol Segunda-feira 1,0 0,5 0,0 2,0 Terça-feira 0,5 1,0 0,5 1,0 Quarta-feira 0,0 1,5 1,0 0,5 Quinta-feira 0,0 2,0 0,0 0,0 Sexta-feira 0,0 0,5 0,0 2,5",
+     "region": [
+      26,
+      101,
+      123,
+      466,
+      242
+     ]
     },
     {
      "type": "text",
@@ -3246,7 +3629,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q166-2.webp",
-     "alt": "Atividade física Caminhar Correr Andardebicicleta Jogar futebol Gasto calórico (cal/h) 248 764 356 492"
+     "alt": "Atividade física Caminhar Correr Andardebicicleta Jogar futebol Gasto calórico (cal/h) 248 764 356 492",
+     "region": [
+      26,
+      101,
+      289,
+      466,
+      328
+     ]
     },
     {
      "type": "text",
@@ -3325,27 +3715,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q168-alt-A.webp"
+     "figure": "2023-2-7/q168-alt-A.webp",
+     "region": [
+      27,
+      43,
+      280,
+      88,
+      303
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q168-alt-B.webp"
+     "figure": "2023-2-7/q168-alt-B.webp",
+     "region": [
+      27,
+      43,
+      314,
+      88,
+      337
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q168-alt-C.webp"
+     "figure": "2023-2-7/q168-alt-C.webp",
+     "region": [
+      27,
+      43,
+      348,
+      87,
+      371
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q168-alt-D.webp"
+     "figure": "2023-2-7/q168-alt-D.webp",
+     "region": [
+      27,
+      43,
+      382,
+      88,
+      405
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q168-alt-E.webp"
+     "figure": "2023-2-7/q168-alt-E.webp",
+     "region": [
+      27,
+      43,
+      416,
+      97,
+      439
+     ]
     }
    ]
   },
@@ -3362,7 +3787,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q169-1.webp",
-     "alt": "Profundidade Intensidade luminosa 0 m L₀ 23 L₀ 1 m 49 L₀ 2 m 278 L⁰ 3 m"
+     "alt": "Profundidade Intensidade luminosa 0 m L₀ 23 L₀ 1 m 49 L₀ 2 m 278 L⁰ 3 m",
+     "region": [
+      27,
+      33,
+      513,
+      271,
+      690
+     ]
     },
     {
      "type": "text",
@@ -3373,27 +3805,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q169-alt-A.webp"
+     "figure": "2023-2-7/q169-alt-A.webp",
+     "region": [
+      27,
+      301,
+      103,
+      331,
+      129
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q169-alt-B.webp"
+     "figure": "2023-2-7/q169-alt-B.webp",
+     "region": [
+      27,
+      301,
+      146,
+      337,
+      172
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q169-alt-C.webp"
+     "figure": "2023-2-7/q169-alt-C.webp",
+     "region": [
+      27,
+      301,
+      188,
+      342,
+      214
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q169-alt-D.webp"
+     "figure": "2023-2-7/q169-alt-D.webp",
+     "region": [
+      27,
+      301,
+      230,
+      342,
+      256
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q169-alt-E.webp"
+     "figure": "2023-2-7/q169-alt-E.webp",
+     "region": [
+      27,
+      301,
+      272,
+      349,
+      298
+     ]
     }
    ]
   },
@@ -3410,25 +3877,18 @@
     {
      "type": "figure",
      "src": "2023-2-7/q170-1.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q170-2.webp",
-     "alt": "poderia ser calculado pela expressão V \u001fx\u001e \u001d x₄² \u001c10x \u001b 105,"
-    },
-    {
-     "type": "text",
-     "text": "em que os valores de x representam os dias do mês, variando de 1 a 30.\nUm dos fatores para avaliar o desempenho mensal"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q170-3.webp",
-     "alt": "arrecadadoda empresaaoé verificarlongo doqualmêsé eo classificarmenor montanteo desempenhodiário V⁰"
+     "alt": "poderia ser calculado pela expressão V \u001fx\u001e \u001d x₄² \u001c10x \u001b 105,",
+     "region": [
+      27,
+      289,
+      363,
+      536,
+      384
+     ]
     },
     {
      "type": "text",
-     "text": "conforme as categorias apresentadas a seguir, em que as quantidades estão expressas em milhar de real.\n• Ótimo: V₀ ≥ 24\n• Bom: 20 ≤ V₀ < 24\n• Normal: 10 ≤ V₀ < 20\n• Ruim: 4 ≤ V₀ < 10\n• Péssimo: V₀ < 4\nNo caso analisado, qual seria a classificação do desempenho da empresa?"
+     "text": "em que os valores de x representam os dias do mês, variando de 1 a 30.\nUm dos fatores para avaliar o desempenho mensal da empresa é verificar qual é o menor montante diário V₀ arrecadado ao longo do mês e classificar o desempenho conforme as categorias apresentadas a seguir, em que as quantidades estão expressas em milhar de real.\n• Ótimo: V₀ ≥ 24\n• Bom: 20 ≤ V₀ < 24\n• Normal: 10 ≤ V₀ < 20\n• Ruim: 4 ≤ V₀ < 10\n• Péssimo: V₀ < 4\nNo caso analisado, qual seria a classificação do desempenho da empresa?"
     }
    ],
    "alternatives": [
@@ -3509,7 +3969,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q172-1.webp",
-     "alt": "Círculo C₁ a c Círculo C₃ b Círculo C₂"
+     "alt": "Círculo C₁ a c Círculo C₃ b Círculo C₂",
+     "region": [
+      28,
+      46,
+      388,
+      263,
+      582
+     ]
     },
     {
      "type": "text",
@@ -3518,7 +3985,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q172-2.webp",
-     "alt": "Meia pizza do professor de matemática Meia pizza do amigo 1 α Meia pizza do amigo 2"
+     "alt": "Meia pizza do professor de matemática Meia pizza do amigo 1 α Meia pizza do amigo 2",
+     "region": [
+      28,
+      289,
+      68,
+      536,
+      200
+     ]
     },
     {
      "type": "text",
@@ -3570,28 +4044,63 @@
    "alternatives": [
     {
      "letter": "A",
-     "text": "",
-     "figure": "2023-2-7/q173-alt-A.webp"
+     "text": "mL kgmin⋅",
+     "figure": "2023-2-7/q173-alt-A.webp",
+     "region": [
+      28,
+      301,
+      548,
+      344,
+      573
+     ]
     },
     {
      "letter": "B",
-     "text": "",
-     "figure": "2023-2-7/q173-alt-B.webp"
+     "text": "min kgmL⋅",
+     "figure": "2023-2-7/q173-alt-B.webp",
+     "region": [
+      28,
+      301,
+      586,
+      346,
+      611
+     ]
     },
     {
      "letter": "C",
-     "text": "",
-     "figure": "2023-2-7/q173-alt-C.webp"
+     "text": "min mLkg⋅",
+     "figure": "2023-2-7/q173-alt-C.webp",
+     "region": [
+      28,
+      301,
+      624,
+      347,
+      648
+     ]
     },
     {
      "letter": "D",
-     "text": "",
-     "figure": "2023-2-7/q173-alt-D.webp"
+     "text": "min kgmL⋅",
+     "figure": "2023-2-7/q173-alt-D.webp",
+     "region": [
+      28,
+      301,
+      663,
+      346,
+      688
+     ]
     },
     {
      "letter": "E",
-     "text": "",
-     "figure": "2023-2-7/q173-alt-E.webp"
+     "text": "mL kgmin⋅",
+     "figure": "2023-2-7/q173-alt-E.webp",
+     "region": [
+      28,
+      301,
+      699,
+      344,
+      724
+     ]
     }
    ]
   },
@@ -3608,175 +4117,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q174-1.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-2.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-3.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-4.webp",
-     "alt": "J I H G F Escada Escada O FileirasE D C B A"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-5.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-6.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-7.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-8.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-9.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-10.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-11.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-12.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-13.webp",
-     "alt": "N"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-14.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-15.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-16.webp",
-     "alt": ""
-    },
-    {
-     "type": "text",
-     "text": "L"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-17.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-18.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-19.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-20.webp",
-     "alt": "S"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-21.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-22.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-23.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-24.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-25.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-26.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-27.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-28.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-29.webp",
-     "alt": "Poltrona"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-30.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-31.webp",
-     "alt": ""
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-32.webp",
-     "alt": "10 11 12 Posições 1 2 3"
-    },
-    {
-     "type": "text",
-     "text": "4 5 6 7 8 9\nEntrada"
-    },
-    {
-     "type": "figure",
-     "src": "2023-2-7/q174-33.webp",
-     "alt": "Tela"
+     "alt": "J I H N G F Escada Escada O L FileirasE S D C B A Poltrona 10 11 12 Posições 1 2 3 4 5 6 7 8 9 Entrada Tela",
+     "region": [
+      29,
+      100,
+      149,
+      469,
+      366
+     ]
     },
     {
      "type": "text",
@@ -3853,7 +4201,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q176-1.webp",
-     "alt": "1 5 12 22 35 51"
+     "alt": "1 5 12 22 35 51",
+     "region": [
+      30,
+      42,
+      152,
+      267,
+      338
+     ]
     },
     {
      "type": "text",
@@ -3896,7 +4251,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q177-1.webp",
-     "alt": "P Solo"
+     "alt": "P Solo",
+     "region": [
+      30,
+      66,
+      492,
+      243,
+      682
+     ]
     },
     {
      "type": "text",
@@ -3907,27 +4269,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q177-alt-A.webp"
+     "figure": "2023-2-7/q177-alt-A.webp",
+     "region": [
+      30,
+      301,
+      127,
+      521,
+      207
+     ]
     },
     {
      "letter": "B",
-     "text": "Altura em relação ao solo0 Tempo",
-     "figure": "2023-2-7/q177-alt-B.webp"
+     "text": "",
+     "figure": "2023-2-7/q177-alt-B.webp",
+     "region": [
+      30,
+      301,
+      226,
+      521,
+      304
+     ]
     },
     {
      "letter": "C",
-     "text": "Altura em relação ao solo0 Tempo",
-     "figure": "2023-2-7/q177-alt-C.webp"
+     "text": "",
+     "figure": "2023-2-7/q177-alt-C.webp",
+     "region": [
+      30,
+      301,
+      320,
+      521,
+      400
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q177-alt-D.webp"
+     "figure": "2023-2-7/q177-alt-D.webp",
+     "region": [
+      30,
+      301,
+      414,
+      521,
+      494
+     ]
     },
     {
      "letter": "E",
-     "text": "Altura em relação ao solo0 Tempo",
-     "figure": "2023-2-7/q177-alt-E.webp"
+     "text": "",
+     "figure": "2023-2-7/q177-alt-E.webp",
+     "region": [
+      30,
+      301,
+      507,
+      521,
+      588
+     ]
     }
    ]
   },
@@ -3946,27 +4343,62 @@
     {
      "letter": "A",
      "text": "",
-     "figure": "2023-2-7/q178-alt-A.webp"
+     "figure": "2023-2-7/q178-alt-A.webp",
+     "region": [
+      31,
+      43,
+      258,
+      222,
+      352
+     ]
     },
     {
      "letter": "B",
      "text": "",
-     "figure": "2023-2-7/q178-alt-B.webp"
+     "figure": "2023-2-7/q178-alt-B.webp",
+     "region": [
+      31,
+      43,
+      352,
+      222,
+      446
+     ]
     },
     {
      "letter": "C",
      "text": "",
-     "figure": "2023-2-7/q178-alt-C.webp"
+     "figure": "2023-2-7/q178-alt-C.webp",
+     "region": [
+      31,
+      43,
+      446,
+      222,
+      538
+     ]
     },
     {
      "letter": "D",
      "text": "",
-     "figure": "2023-2-7/q178-alt-D.webp"
+     "figure": "2023-2-7/q178-alt-D.webp",
+     "region": [
+      31,
+      43,
+      538,
+      222,
+      630
+     ]
     },
     {
      "letter": "E",
      "text": "",
-     "figure": "2023-2-7/q178-alt-E.webp"
+     "figure": "2023-2-7/q178-alt-E.webp",
+     "region": [
+      31,
+      43,
+      630,
+      222,
+      723
+     ]
     }
    ]
   },
@@ -3983,7 +4415,14 @@
     {
      "type": "figure",
      "src": "2023-2-7/q179-1.webp",
-     "alt": ""
+     "alt": "",
+     "region": [
+      31,
+      299,
+      121,
+      526,
+      289
+     ]
     },
     {
      "type": "text",
@@ -4044,7 +4483,14 @@
     {
      "letter": "E",
      "text": "Fevereiro.",
-     "figure": "2023-2-7/q180-alt-E.webp"
+     "figure": "2023-2-7/q180-alt-E.webp",
+     "region": [
+      31,
+      301,
+      -14,
+      629,
+      794
+     ]
     }
    ]
   }
