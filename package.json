@@ -1,6 +1,6 @@
 {
   "name": "atlas-provas",
-  "version": "1.5.1-beta.1",
+  "version": "1.5.1",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -68,8 +68,8 @@
       "provider": "github",
       "owner": "nabikendo",
       "repo": "socrative-search-lab",
-      "channel": "beta",
-      "releaseType": "prerelease"
+      "channel": "latest",
+      "releaseType": "release"
     },
     "generateUpdatesFilesForAllChannels": true,
     "asar": true,

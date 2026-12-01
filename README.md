@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual atual é o da versão 1.4.0.
 
-**Versão atual: 1.5.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.0](#novidades-da-versão-150).
+**Versão atual: 1.5.1** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.1](#novidades-da-versão-151).
 
 ---
 
@@ -34,9 +34,10 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 8. [Dados, backup e atualização](#8-dados-backup-e-atualização)
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
-11. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-12. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-13. [Licença](#licença)
+11. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+12. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+13. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+14. [Licença](#licença)
 
 ---
 
@@ -367,6 +368,12 @@ A aba **Descritores** traz a Matriz de Referência do ENEM completa (Inep/MEC, 2
 - o **PDF oficial** da matriz vem junto com o Atlas e abre sem Internet (botão **Abrir a Matriz do ENEM**).
 
 Fonte: Inep/MEC, *Matrizes de Referência do ENEM* (2026). A publicação permite reprodução total ou parcial, desde que citada a fonte.
+
+## Novidades da versão 1.5.1
+
+- **Ícone próprio do Atlas** no Windows, no Linux e no instalador (antes aparecia o ícone padrão do Electron).
+- **Página completa na loja de aplicativos do Linux** (Ubuntu, Linux Mint): descrição, licença GPL, notas de versão, classificação livre e capturas de tela.
+- Textos com plural correto, como "1 questão".
 
 ## Novidades da versão 1.5.0
 
