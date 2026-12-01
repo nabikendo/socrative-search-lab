@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { h, clear, toast } from '../lib/dom.js';
+import { h, clear, toast, plural } from '../lib/dom.js';
 import { askText, askYesNo } from '../lib/ask.js';
 
 let root;
@@ -134,7 +134,7 @@ function examCard(exam) {
   return h('article', { class: 'card atlas-bank-question' },
     h('div', { class: 'atlas-bank-question-header' },
       h('span', { class: 'badge' }, status),
-      h('span', { class: 'badge' }, `${exam.questionCount || 0} questões`),
+      h('span', { class: 'badge' }, plural(exam.questionCount || 0, 'questão', 'questões')),
       exam.document && h('span', { class: 'badge' }, 'Documento anexado')),
     h('h2', { class: 'headline' }, name),
     h('div', { class: 'caption' }, 'Prova salva no Atlas. Abra para editar, aplicar, duplicar ou imprimir, conforme o estado da avaliação.'),

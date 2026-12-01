@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { h, clear } from '../lib/dom.js';
+import { h, clear, plural } from '../lib/dom.js';
 
 // Aba Início: "seu dia, já preparado". Mostra a prova em andamento, números da turma e atalhos.
 let root;
@@ -47,7 +47,7 @@ async function render() {
       h('div', { class: 'hero-text' },
         h('span', { class: 'chip' }, live.status === 'paused' ? '⏸ Pausada' : '● Acontecendo agora'),
         h('h2', {}, live.title),
-        h('p', { class: 'hero-sub' }, `Código ${live.accessCode ?? '—'} · ${live.questionCount} questões`),
+        h('p', { class: 'hero-sub' }, `Código ${live.accessCode ?? '—'} · ${plural(live.questionCount, 'questão', 'questões')}`),
         presence ? h('p', { class: 'hero-sub' }, h('strong', {}, `${presence.counts.entered} de ${presence.counts.total}`), ' alunos entraram',
           presence.counts.help ? ` · ✋ ${presence.counts.help} pedindo ajuda` : '') : null,
         h('div', { class: 'row hero-actions' },
@@ -56,9 +56,9 @@ async function render() {
       presence ? ring(presence.counts.entered, presence.counts.total) : null)
     : h('section', { class: 'hero-card' },
       h('div', { class: 'hero-text' },
-        h('span', { class: 'chip' }, scheduled.length ? `◷ ${scheduled.length} agendada(s)` : 'Nenhuma prova aberta'),
+        h('span', { class: 'chip' }, scheduled.length ? `◷ ${plural(scheduled.length, 'agendada', 'agendadas')}` : 'Nenhuma prova aberta'),
         h('h2', {}, drafts ? 'Continue de onde parou' : 'Crie a próxima avaliação'),
-        h('p', { class: 'hero-sub' }, drafts ? `Você tem ${drafts} prova(s) em elaboração.` : 'Monte uma prova, abra para a turma e acompanhe ao vivo.'),
+        h('p', { class: 'hero-sub' }, drafts ? `Você tem ${plural(drafts, 'prova', 'provas')} em elaboração.` : 'Monte uma prova, abra para a turma e acompanhe ao vivo.'),
         h('div', { class: 'row hero-actions' },
           h('button', { class: 'btn pill', type: 'button', onclick: () => goto('prova') }, drafts ? 'Abrir provas' : 'Nova prova'),
           h('button', { class: 'btn pill ghost', type: 'button', onclick: () => goto('banco') }, 'Banco de questões'))),
@@ -83,6 +83,6 @@ async function render() {
       recent.length ? h('div', { class: 'jump-grid' }, recent.map((exam) => h('button', { class: `jump-card status-${exam.status}`, type: 'button', onclick: () => goto(exam.status === 'draft' ? 'prova' : 'resultados', exam.id) },
         h('span', { class: 'jump-status' }, STATUS[exam.status] ?? exam.status),
         h('strong', {}, exam.title),
-        h('span', { class: 'caption' }, `${exam.questionCount} questões`))))
+        h('span', { class: 'caption' }, plural(exam.questionCount, 'questão', 'questões')))))
         : h('p', { class: 'caption' }, 'Suas provas aparecem aqui.'))));
 }

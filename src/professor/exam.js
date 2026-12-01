@@ -188,7 +188,7 @@ function render() {
       ),
       h('div', { class: 'atlas-exam-questions' },
         h('div', { class: 'atlas-section-title' }, h('h2', {}, 'Caderno de questões'),
-          h('span', { class: 'caption' }, m.pdfOnly ? 'Documento PDF' : `${m.questions.length} questão(ões)`)),
+          h('span', { class: 'caption' }, m.pdfOnly ? 'Documento PDF' : plural(m.questions.length, 'questão', 'questões'))),
     !m.pdfOnly && h('div', { class: `question-layout${m.document?.kind === 'pdf' ? ' with-original' : ''}` },
       h('div', { class: 'stack' }, m.questions.map((q, i) => questionCard(q, i))),
       m.document?.kind === 'pdf' && h('details', { class: 'card', ontoggle: async (event) => {
