@@ -369,3 +369,26 @@ button:disabled { cursor: not-allowed; }
 @media (pointer: coarse) {
   #app .btn:not(.quiet):not(.__), #app .btn.quiet:not(.__), #app .pill-btn, #app #tab-banco button:not(.btn), #app #tab-resultados button:not(.btn) { min-height: 44px; }
 }
+
+/* Seções recolhíveis: um único indicador (›) que gira ao abrir, no lugar do triângulo padrão ou de nenhum. */
+.insights > summary, .collapsible > summary, .q-more > summary, .rubric-editor > summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.insights > summary::-webkit-details-marker, .collapsible > summary::-webkit-details-marker, .q-more > summary::-webkit-details-marker, .rubric-editor > summary::-webkit-details-marker { display: none; }
+.insights > summary::before, .collapsible > summary::before, .q-more > summary::before, .rubric-editor > summary::before { content: '›'; display: inline-block; width: 1em; font-size: 1.25em; line-height: 1; color: var(--text-2); transition: transform 0.15s; }
+.insights[open] > summary::before, .collapsible[open] > summary::before, .q-more[open] > summary::before, .rubric-editor[open] > summary::before { transform: rotate(90deg); }
+.collapsible:not([open]) { padding-block: 14px; }
+.q-more { border-top: 1px solid var(--line); padding-top: 10px; }
+.q-more > summary { min-height: 36px; color: var(--text-2); font-weight: 600; }
+.q-more-body { margin-top: 12px; }
+
+/* Ações da prova: principal + Salvar à vista; o resto num menu. */
+.exam-actions { align-items: center; flex-wrap: wrap; }
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: '▾'; margin-left: 6px; font-size: 0.8em; }
+.menu-list { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20; min-width: 230px; display: grid; gap: 2px; padding: 6px; border-radius: 16px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(30, 28, 70, 0.18); }
+.menu-list > .btn { justify-content: flex-start; width: 100%; border-radius: 10px; box-shadow: none; }
+.menu-list > .btn.danger { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+@media (prefers-reduced-motion: reduce) { .insights > summary::before, .collapsible > summary::before, .q-more > summary::before, .rubric-editor > summary::before { transition: none; } }
+.empty-state { text-align: center; padding: 40px 24px; justify-items: center; }
+.empty-state .sub { max-width: 52ch; }

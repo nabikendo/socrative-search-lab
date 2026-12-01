@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readSheet } from 'read-excel-file/node';
@@ -1187,9 +1188,29 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const headers = { 'content-type': TYPES[ext] || 'application/octet-stream', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
     if (ext === '.html') { headers['content-security-policy'] = CSP; headers['cache-control'] = 'no-cache'; }
     else if (rel.startsWith('/assets/')) headers['cache-control'] = 'public, max-age=31536000, immutable';
+    // Com 40 celulares no mesmo Wi-Fi, comprimir telas e scripts reduz o tráfego a cerca de 1/4.
+    // Cada arquivo é comprimido uma vez e guardado em memória (refeito se o arquivo mudar).
+    if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      const body = gzipped(file);
+      if (body) {
+        res.writeHead(200, { ...headers, 'content-encoding': 'gzip', 'content-length': body.length, vary: 'Accept-Encoding' });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+      }
+    }
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
+  }
+  const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg']);
+  const gzipCache = new Map();
+  function gzipped(file) {
+    const { size, mtimeMs } = fs.statSync(file);
+    if (size < 1024) return null;
+    const cached = gzipCache.get(file);
+    if (cached && cached.mtimeMs === mtimeMs) return cached.body;
+    const body = zlib.gzipSync(fs.readFileSync(file), { level: 9 });
+    gzipCache.set(file, { mtimeMs, body });
+    return body;
   }
 
   const sameOrigin = (origin, host) => { try { return new URL(origin).host === host; } catch { return false; } };

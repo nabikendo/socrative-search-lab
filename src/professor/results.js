@@ -51,12 +51,23 @@ const badge = (r) => r.status === 'submitted' ? h('span', { class: 'badge ok' },
 function render() {
   const d = state.data;
   const header = h('div', { class: 'atlas-results-heading' },
-    h('div', { class: 'row' }, h('h1', { class: 'title' }, 'Resultados'), h('span', { class: 'badge ok' }, 'Ao vivo')),
+    h('div', { class: 'row' }, h('h1', { class: 'title' }, 'Resultados')),
     state.exams.length > 0 && h('select', { 'aria-label': 'Escolher prova', style: 'width:auto;max-width:320px', onchange: (event) => {
       state.examId = event.target.value; state.open.clear(); state.sig = ''; presence.setExam(state.examId); refresh(true);
     } }, state.exams.map((exam) => h('option', { value: exam.id, selected: exam.id === state.examId }, exam.title))));
   if (!d) {
     clear(root, h('div', { class: 'stack' }, header, state.examId ? presence.el : null, h('p', { class: 'lead' }, 'Crie e abra uma prova para acompanhar as respostas aqui.')));
+    return;
+  }
+  // Sem respostas ainda: uma única mensagem clara, sem placares zerados nem botões de exportar vazios.
+  if (!d.results.length) {
+    const open = d.exam.status === 'open';
+    clear(root, h('div', { class: 'stack' }, header, open ? presence.el : null,
+      h('div', { class: 'card empty-state stack-s' },
+        h('h2', { class: 'headline' }, open ? 'Aguardando os alunos entrarem…' : 'Ainda não há respostas'),
+        h('p', { class: 'sub' }, open
+          ? `Os alunos entram com o código ${d.exam.accessCode || ''} e o número da lista. Esta tela se atualiza sozinha.`
+          : 'Abra a prova para os alunos na aba Prova. As respostas aparecem aqui ao vivo.'))));
     return;
   }
   const left = h('div', { class: 'atlas-results-column' },
@@ -365,7 +376,7 @@ function insights(d) {
     return { i, q, total: given.length, pct: given.length ? Math.round((right / given.length) * 100) : null, top };
   });
   if (!rows.length || !rows.some((r) => r.total)) return null;
-  return h('details', { class: 'card insights' },
+  return h('details', { class: 'card insights', open: true },
     h('summary', { class: 'headline' }, 'Desempenho por questão · somente provas entregues'),
     h('div', { class: 'stack-s', style: 'margin-top:16px' }, rows.map(({ i, q, total, pct, top }) => h('div', { class: 'bar-row' },
       h('div', { class: 'row between caption' }, h('span', {}, `Q${i + 1} · ${q.text.length > 60 ? q.text.slice(0, 60) + '…' : q.text}`), h('span', { class: 'score' }, pct === null ? '—' : `${pct}%`)),

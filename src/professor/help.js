@@ -95,7 +95,7 @@ function render() {
       faq('Quero testar o Atlas sem mexer nos meus dados', 'Em Configurações › Modo de teste, ative os dados fictícios. Uma faixa amarela avisa que o modo está ativo; ao sair, seus dados reais voltam intactos.'),
       faq('Apaguei algo por engano', 'Antes de cada limpeza o Atlas guarda uma cópia de segurança. Em Configurações › Dados e limpeza, baixe a cópia em “Backups de segurança” e use “Importar backup”.'),
       faq('Um aluno enviou sem querer', 'Em Resultados, abra o aluno e clique em “Reabrir para o aluno”.'),
-      faq('Quero mudar uma prova que já tem respostas', 'As questões ficam travadas. Use “Duplicar” na aba Prova e altere a cópia.'),
+      faq('Quero mudar uma prova que já tem respostas', 'As questões ficam travadas. Na aba Prova, use “Mais ações › Duplicar” e altere a cópia.'),
       faq('O PDF não aparece direito no celular do aluno', 'O Atlas desenha o PDF dentro da prova, então deve aparecer. Se uma página falhar, o aluno pode tocar em “Abrir em outra aba”. Um DOCX também funciona.'))));
 }
 

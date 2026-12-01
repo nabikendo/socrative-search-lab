@@ -10,7 +10,7 @@ import { askText, askYesNo } from '../lib/ask.js';
 
 let root;
 let timer;
-const state = { exams: [], classes: [], model: null, dirty: false, urls: [], live: null, error: '', scheduleStart: '', scheduleEnd: '' };
+const state = { exams: [], classes: [], model: null, dirty: false, urls: [], live: null, error: '', scheduleStart: '', scheduleEnd: '', openMore: new Set() };
 
 export function mount(el) { root = el; }
 export async function activate() {
@@ -216,48 +216,51 @@ function render() {
     documentCard(m))),
 
     state.error && h('p', { class: 'error', role: 'alert' }, state.error),
-    h('div', { class: 'row' },
-      h('button', { id: 'save', class: 'btn', disabled: !state.dirty && !!m.id, onclick: guard(async () => { await save(); toast('Prova salva'); }) }, 'Salvar'),
-      m.id && h('a', { class: 'btn quiet', href: `/prova?ensaio=${encodeURIComponent(m.id)}` }, 'Ensaiar prova salva'),
-      m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
-      m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'second-call')) }, 'Criar segunda chamada'),
-      isPaused
-        ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);toast('Prova encerrada');})},'Encerrar prova'))
-        : isOpen
-        ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);})},'Encerrar prova'))
-        : isScheduled
-        ? h('button', { class:'btn secondary', onclick:guard(async () => { await api(`/api/exams/${m.id}/schedule/cancel`, { method:'POST' }); await loadList(); await select(m.id); toast('Agendamento cancelado'); }) }, 'Cancelar agendamento')
-        : h('button', { class: 'btn secondary', onclick: guard(async () => {
-          const questions = payload().questions;
-          const review = await Promise.all(questions.map(async (question, index) => {
-            const issues = [];
-            if ((question.type === 'choice' && !question.correct) || (question.type === 'multi' && !question.correct?.length)) issues.push('sem gabarito');
-            const options = question.options.map((option) => option.trim().toLocaleLowerCase('pt-BR')).filter(Boolean);
-            if (new Set(options).size < options.length) issues.push('alternativas repetidas');
-            const weight = Number(m.questions[index].weight);
-            if (!Number.isFinite(weight) || weight <= 0 || weight > 100) issues.push('peso inválido');
-            if (question.image) {
-              const image = new Image();
-              image.src = question.image;
-              try { await image.decode(); } catch { issues.push('imagem não abriu'); }
-            }
-            return issues.length ? `Questão ${index + 1}: ${issues.join(', ')}` : null;
-          }));
-          const total = questions.reduce((sum, question) => sum + question.weight, 0);
-          if (!await askYesNo(`Revisar e abrir a prova?\n\n${questions.length} questões · ${total.toFixed(2)} pontos\n${review.filter(Boolean).join('\n')}`, { okLabel: 'Abrir para os alunos' })) return;
-          const { id } = state.dirty || !m.id ? await save() : m;
-          const { code } = await api(`/api/exams/${id}/open`, { method: 'POST' });
-          await loadList();
-          await select(id);
-          toast(`Prova aberta · código ${code}`);
-          // O código e o QR Code ficam no topo; o botão fica no fim da página. Leva o professor até eles.
-          const banner = root.querySelector('.open-banner');
-          if (banner) { banner.scrollIntoView({ behavior: 'smooth', block: 'start' }); banner.focus({ preventScroll: true }); }
-        }) }, 'Abrir para os alunos'),
-      m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
-      m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
-      m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
-      m.id && !isOpen && !isPaused && h('button', { class: 'btn danger', onclick: guard(() => deleteExam(m)) }, 'Excluir'))));
+    h('div', { class: 'row exam-actions' },
+        isPaused
+          ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);toast('Prova encerrada');})},'Encerrar prova'))
+          : isOpen
+          ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);})},'Encerrar prova'))
+          : isScheduled
+          ? h('button', { class:'btn secondary', onclick:guard(async () => { await api(`/api/exams/${m.id}/schedule/cancel`, { method:'POST' }); await loadList(); await select(m.id); toast('Agendamento cancelado'); }) }, 'Cancelar agendamento')
+          : h('button', { class: 'btn', onclick: guard(async () => {
+            const questions = payload().questions;
+            const review = await Promise.all(questions.map(async (question, index) => {
+              const issues = [];
+              if ((question.type === 'choice' && !question.correct) || (question.type === 'multi' && !question.correct?.length)) issues.push('sem gabarito');
+              const options = question.options.map((option) => option.trim().toLocaleLowerCase('pt-BR')).filter(Boolean);
+              if (new Set(options).size < options.length) issues.push('alternativas repetidas');
+              const weight = Number(m.questions[index].weight);
+              if (!Number.isFinite(weight) || weight <= 0 || weight > 100) issues.push('peso inválido');
+              if (question.image) {
+                const image = new Image();
+                image.src = question.image;
+                try { await image.decode(); } catch { issues.push('imagem não abriu'); }
+              }
+              return issues.length ? `Questão ${index + 1}: ${issues.join(', ')}` : null;
+            }));
+            const total = questions.reduce((sum, question) => sum + question.weight, 0);
+            if (!await askYesNo(`Revisar e abrir a prova?\n\n${questions.length} questões · ${total.toFixed(2)} pontos\n${review.filter(Boolean).join('\n')}`, { okLabel: 'Abrir para os alunos' })) return;
+            const { id } = state.dirty || !m.id ? await save() : m;
+            const { code } = await api(`/api/exams/${id}/open`, { method: 'POST' });
+            await loadList();
+            await select(id);
+            toast(`Prova aberta · código ${code}`);
+            // O código e o QR Code ficam no topo; o botão fica no fim da página. Leva o professor até eles.
+            const banner = root.querySelector('.open-banner');
+            if (banner) { banner.scrollIntoView({ behavior: 'smooth', block: 'start' }); banner.focus({ preventScroll: true }); }
+          }) }, 'Abrir para os alunos'),
+      h('button', { id: 'save', class: 'btn secondary', disabled: !state.dirty && !!m.id, onclick: guard(async () => { await save(); toast('Prova salva'); }) }, 'Salvar'),
+      m.id && h('details', { class: 'menu' },
+        h('summary', { class: 'btn quiet' }, 'Mais ações'),
+        h('div', { class: 'menu-list', onclick: (e) => { if (e.target.closest('button, a')) e.currentTarget.parentElement.open = false; } },
+          m.id && h('a', { class: 'btn quiet', href: `/prova?ensaio=${encodeURIComponent(m.id)}` }, 'Ensaiar prova salva'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
+          m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
+          m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
+          m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'second-call')) }, 'Criar segunda chamada'),
+          m.id && !isOpen && !isPaused && h('button', { class: 'btn danger', onclick: guard(() => deleteExam(m)) }, 'Excluir'))))));
 }
 // Exclui a prova. Se já tem respostas, pede confirmação digitada e oferece cópia de segurança antes.
 async function deleteExam(m) {
@@ -306,8 +309,8 @@ function localDateTime(value) {
 }
 
 function scheduleCard(m) {
-  return h('div', { class:'card stack-s' },
-    h('h2', { class:'headline' }, 'Agendar aplicação'),
+  return h('details', { class:'card stack-s collapsible', open: !!m.scheduledStart || state.openMore.has('schedule'), ontoggle:(e) => { e.target.open ? state.openMore.add('schedule') : state.openMore.delete('schedule'); } },
+    h('summary', { class:'headline' }, m.scheduledStart ? 'Aplicação agendada' : 'Agendar aplicação (opcional)'),
     h('p', { class:'sub' }, 'O Atlas abrirá a prova neste computador no horário escolhido. Mantenha o Atlas ligado e conectado à rede.'),
     h('div', { class:'row' },
       h('label', { class:'field' }, h('span', {}, 'Início'), h('input', { type:'datetime-local', required:true, value:state.scheduleStart || localDateTime(m.scheduledStart), oninput:(e) => { state.scheduleStart=e.target.value; } })),
@@ -398,10 +401,20 @@ function questionCard(q, index) {
         h('input', { type: 'text', value: option, disabled: lock, placeholder: `Alternativa ${i + 1}`, oninput: (e) => { q.options[i] = e.target.value; touch(); } }),
         !lock && q.options.length > 2 && h('button', { class: 'pill-btn', 'aria-label': 'Remover alternativa', onclick: () => { q.options.splice(i, 1); q.correctIndex = q.correctIndex === i ? null : q.correctIndex > i ? q.correctIndex - 1 : q.correctIndex; q.correctIndexes=q.correctIndexes.filter((x)=>x!==i).map((x)=>x>i?x-1:x); touch(); render(); } }, '×'))),
       !lock && q.options.length < 10 && h('div', {}, h('button', { class: 'btn quiet', onclick: () => { q.options.push(''); touch(); render(); } }, 'Adicionar alternativa')),
-      h('p', { class: 'caption' }, q.type==='choice' ? (q.correctIndex === null ? 'Marque a correta para correção automática; sem marcação, a nota é manual.' : 'Correção automática ativada.') : `${q.correctIndexes.length} alternativa(s) correta(s) marcada(s).`)),
+      q.type==='choice' ? (q.correctIndex === null && h('p', { class: 'caption' }, 'Marque o círculo da alternativa correta para a correção ser automática.'))
+        : h('p', { class: 'caption' }, `${q.correctIndexes.length} alternativa(s) correta(s) marcada(s).`)),
     q.type==='numeric' && h('div',{class:'row'},
       h('label',{class:'field'},h('span',{},'Resposta correta'),h('input',{type:'number',step:'any',value:q.numericAnswer,disabled:lock,oninput:(e)=>{q.numericAnswer=e.target.value;touch();}})),
       h('label',{class:'field'},h('span',{},'Margem de tolerância'),h('input',{type:'number',min:'0',step:'any',value:q.tolerance,disabled:lock,oninput:(e)=>{q.tolerance=e.target.value;touch();}}))),
+    h('div', { class: 'row' },
+      h('label', { class: 'field grow' }, h('span', {}, 'Habilidade ENEM ou descritor SAEB'), h('select', { value: q.skill || '', disabled: lock, onchange: (e) => { q.skill = e.target.value; touch(); } },
+        h('option', { value: '' }, 'Sem habilidade vinculada'),
+        q.skill && /^D\d{1,2}$/.test(q.skill) && h('option', { value: q.skill }, skillLabel(q.skill)),
+        ...[...ENEM_LEVELS, ...SAEB_LEVELS].map((level) => h('optgroup', { label: level.label }, MATRIX_SKILLS.filter((item) => item.level === level.id).map((item) => h('option', { value: item.id }, item.matrix === 'ENEM' ? `C${item.competencia} · ${item.label}` : item.label)))))),
+      h('label', { class: 'field' }, h('span', {}, 'Peso'), h('input', { type: 'number', min: '0.25', max: '100', step: '0.25', value: q.weight, disabled: lock, style: 'width:90px', oninput: (e) => { q.weight = e.target.value; touch(); } }))),
+    h('details', { class: 'q-more', open: state.openMore.has(q.id), ontoggle: (e) => { e.target.open ? state.openMore.add(q.id) : state.openMore.delete(q.id); } },
+      h('summary', { class: 'caption' }, moreSummary(q)),
+      h('div', { class: 'stack-s q-more-body' },
     h('div',{class:'stack-s'},
       h('label',{class:'field'},h('span',{},'Imagem da questão (opcional)'),h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',disabled:lock,onchange:async(e)=>{
         const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -410,12 +423,6 @@ function questionCard(q, index) {
       }})),
       q.image&&h('img',{src:q.image,alt:q.imageAlt||'Imagem da questão',style:'max-width:100%;max-height:280px;object-fit:contain;border-radius:12px'}),
       q.image&&h('div',{class:'row'},h('label',{class:'field grow'},h('span',{},'Descrição acessível da imagem'),h('input',{value:q.imageAlt||'',disabled:lock,oninput:(e)=>{q.imageAlt=e.target.value;touch();}})),!lock&&h('button',{class:'btn quiet',onclick:()=>{q.image='';q.imageAlt='';touch();render();}},'Remover imagem'))),
-    h('div', { class: 'row' },
-      h('label', { class: 'field grow' }, h('span', {}, 'Habilidade ENEM ou descritor SAEB'), h('select', { value: q.skill || '', disabled: lock, onchange: (e) => { q.skill = e.target.value; touch(); } },
-        h('option', { value: '' }, 'Sem habilidade vinculada'),
-        q.skill && /^D\d{1,2}$/.test(q.skill) && h('option', { value: q.skill }, skillLabel(q.skill)),
-        ...[...ENEM_LEVELS, ...SAEB_LEVELS].map((level) => h('optgroup', { label: level.label }, MATRIX_SKILLS.filter((item) => item.level === level.id).map((item) => h('option', { value: item.id }, item.matrix === 'ENEM' ? `C${item.competencia} · ${item.label}` : item.label)))))),
-      h('label', { class: 'field' }, h('span', {}, 'Peso'), h('input', { type: 'number', min: '0.25', max: '100', step: '0.25', value: q.weight, disabled: lock, style: 'width:90px', oninput: (e) => { q.weight = e.target.value; touch(); } }))),
     h('div',{class:'row'},
       h('label',{class:'field grow'},h('span',{},'Conteúdo'),h('input',{value:q.topic||'',maxLength:80,disabled:lock,list:enemArea(q.skill?.split('-')[0])?`objetos-${q.id}`:null,placeholder:enemArea(q.skill?.split('-')[0])?'Escolha um objeto de conhecimento do ENEM ou digite':'Ex.: frações, geometria',oninput:(e)=>{q.topic=e.target.value;touch();}}),objectList(q)),
       h('label',{class:'field'},h('span',{},'Dificuldade'),h('select',{value:q.difficulty||'',disabled:lock,onchange:(e)=>{q.difficulty=e.target.value;touch();}},h('option',{value:''},'Não definida'),h('option',{value:'easy'},'Fácil'),h('option',{value:'medium'},'Média'),h('option',{value:'hard'},'Difícil')))),
@@ -423,12 +430,18 @@ function questionCard(q, index) {
     h('details',{class:'rubric-editor'},h('summary',{class:'caption'},`Rubrica de correção${q.rubric?.length?` · ${q.rubric.length} níveis`:''}`),h('div',{class:'stack-s',style:'margin-top:12px'},
       (q.rubric||[]).map((level,index)=>h('div',{class:'row'},h('input',{value:level.label,disabled:lock,maxLength:80,placeholder:`Nível ${index+1}`,oninput:(e)=>{level.label=e.target.value;touch();}}),h('input',{type:'number',value:level.score,disabled:lock,min:0,max:q.weight,step:'0.25','aria-label':'Nota deste nível',oninput:(e)=>{level.score=Number(e.target.value);touch();}}),h('input',{value:level.description||'',disabled:lock,maxLength:240,placeholder:'Critério observado (opcional)',oninput:(e)=>{level.description=e.target.value;touch();}}),!lock&&h('button',{class:'btn quiet',type:'button','aria-label':'Remover nível da rubrica',onclick:()=>{q.rubric.splice(index,1);touch();render();}},'Remover'))),
        !lock&&(q.rubric||[]).length<8&&h('button',{class:'btn quiet',type:'button',onclick:()=>{q.rubric=q.rubric||[];q.rubric.push({label:`Nível ${q.rubric.length+1}`,score:0,description:''});touch();render();}},'Adicionar nível de desempenho'))),
-    q.type==='text'&&criteriaEditor(q,lock),
     !lock && h('button', { class: 'btn quiet', type: 'button', onclick: guard(async () => {
       const raw = payload().questions[index];
       if (!raw.text?.trim()) throw new Error('Escreva o enunciado antes de salvar no banco de questões.');
       await api('/api/question-bank', { method: 'POST', body: raw }); toast('Questão salva no banco');
-    }) }, 'Salvar questão no banco'));
+    }) }, 'Salvar questão no banco'))),
+    q.type==='text'&&criteriaEditor(q,lock));
+}
+
+// Resumo de "Mais opções": mostra o que já foi preenchido sem abrir.
+function moreSummary(q) {
+  const filled = [q.image && 'imagem', q.topic && 'conteúdo', q.difficulty && 'dificuldade', q.explanation && 'explicação', q.rubric?.length && 'rubrica'].filter(Boolean);
+  return filled.length ? `Mais opções · ${filled.join(', ')}` : 'Mais opções (imagem, conteúdo, explicação, rubrica)';
 }
 
 function quickText(m) {
@@ -510,3 +523,12 @@ function documentCard(m) {
       m.document && h('button', { class: 'btn danger', onclick: guard(async () => { await api(`/api/exams/${m.id}/document`, { method: 'DELETE' }); m.document = null; }) }, 'Remover')));
 }
 
+
+// Menu "Mais ações": fecha ao clicar fora ou com Esc, como um menu comum.
+document.addEventListener('click', (event) => {
+  for (const menu of document.querySelectorAll('details.menu[open]')) if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  for (const menu of document.querySelectorAll('details.menu[open]')) { menu.open = false; menu.querySelector('summary')?.focus(); }
+});

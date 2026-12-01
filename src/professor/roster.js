@@ -209,14 +209,14 @@ function render() {
             render();
           },
         }, h('strong', {}, item.name), h('span', {}, `${item.students} alunos${item.archived ? ' · Arquivada' : ''}`)))),
-      h('label', { class:'row caption' }, h('input', { type:'checkbox', checked:state.includeArchived, onchange:async (e) => { state.includeArchived=e.target.checked; state.classes=(await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c)=>c.id===state.classId)) state.classId=state.classes[0]?.id || ''; await loadClassRoster(); render(); } }), 'Mostrar turmas arquivadas'),
-      h('p', { class: 'lead' }, state.roster.length ? `${plural(state.roster.length, 'aluno cadastrado', 'alunos cadastrados')}${state.className ? ` em ${state.className}` : ''}.` : 'Importe a lista de frequência para começar.')),
+      (state.classes.length > 0 || state.includeArchived) && h('label', { class:'row caption' }, h('input', { type:'checkbox', checked:state.includeArchived, onchange:async (e) => { state.includeArchived=e.target.checked; state.classes=(await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c)=>c.id===state.classId)) state.classId=state.classes[0]?.id || ''; await loadClassRoster(); render(); } }), 'Mostrar turmas arquivadas'),
+      state.roster.length > 0 && h('p', { class: 'lead' }, `${plural(state.roster.length, 'aluno cadastrado', 'alunos cadastrados')}${state.className ? ` em ${state.className}` : ''}.`)),
 
     !state.classes.length && !state.preview && h('ol', { class: 'steps' },
       step('1', 'Importe a lista de alunos', 'PDF do Diário de Classe, planilha XLSX ou texto.'),
       step('2', 'Crie a prova', 'Na aba Prova, monte ou importe questões e selecione a turma.'),
       step('3', 'Abra para os alunos', 'Compartilhe o código e QR Code e acompanhe os envios em tempo real.')),
-    h('div', { class:'card stack-s' }, h('h2', { class:'headline' }, 'Buscar aluno'),
+    state.classes.length > 0 && h('div', { class:'card stack-s' }, h('h2', { class:'headline' }, 'Buscar aluno'),
       h('input', { type:'search', value:state.search, placeholder:'Nome ou número de chamada', oninput:(e) => { clearTimeout(state.searchTimer); const term=e.target.value; state.searchTimer=setTimeout(() => searchStudents(term).catch((error)=>toast(error.message)), 250); } }),
       state.matches.length ? studentList(state.matches, 30, true) : state.search.trim() && h('p', { class:'caption' }, 'Nenhum aluno encontrado.')),
 

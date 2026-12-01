@@ -145,10 +145,11 @@ Na aba **Prova**:
 2. Escreva as questões. Em **múltipla escolha**, marque o círculo ao lado da alternativa correta para a correção ser automática. Use **Questão aberta** para respostas escritas.
 3. Ajuste o **peso** de cada questão (a nota é a soma dos pesos).
 4. Vincule opcionalmente uma **habilidade da Matriz de Referência do ENEM** (H1–H30 de cada área) ou um **descritor do SAEB**. Com uma habilidade do ENEM, o campo **Conteúdo** sugere os objetos de conhecimento da área. O relatório agrupa acertos por habilidade ou descritor.
-5. *(Opcional)* Ative **feedback após cada questão** e escreva uma explicação para mostrar ao aluno depois que responder.
-6. *(Opcional)* **Anexe um PDF ou DOCX** com textos, figuras ou tabelas. Um PDF com texto selecionável também pode ser convertido em questões para revisão. Questões de PDFs escaneados como imagem precisam de OCR externo. O aluno pode abrir o documento durante a prova.
-7. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
-8. Clique em **Salvar**.
+5. *(Opcional)* Em **Mais opções**, embaixo de cada questão, ficam imagem, conteúdo, dificuldade, explicação da resposta e rubrica. O resumo mostra o que já foi preenchido.
+6. *(Opcional)* Ative **feedback após cada questão** e escreva uma explicação para mostrar ao aluno depois que responder.
+7. *(Opcional)* **Anexe um PDF ou DOCX** com textos, figuras ou tabelas. Um PDF com texto selecionável também pode ser convertido em questões para revisão. Questões de PDFs escaneados como imagem precisam de OCR externo. O aluno pode abrir o documento durante a prova.
+8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
+9. Clique em **Salvar**. Imprimir, duplicar, ensaiar, criar versão ou segunda chamada e excluir ficam no menu **Mais ações**.
 
 Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
@@ -187,7 +188,7 @@ Na aba **Resultados**, em tempo real:
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
-- **Imprimir prova** e **Imprimir gabarito**, na aba Prova, para aplicar no papel se a rede falhar.
+- **Imprimir prova** e **Imprimir gabarito** (aba Prova › **Mais ações**), para aplicar no papel se a rede falhar.
 
 Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
 
@@ -238,7 +239,7 @@ O Atlas funciona sem Internet; o que costuma falhar é a rede da sala (e os Chro
 - **Saiu da página:** o aluno é avisado de que o professor sabe quando ele sai da prova. Em **Resultados** aparece “Fora da prova” em tempo real, quantas vezes saiu e por quanto tempo. Ao abrir o aluno, a lista mostra o horário de cada saída; os números também vão para a planilha e para o relatório individual. Nada é bloqueado no aparelho do aluno, e o Atlas só registra o fato de a página ter perdido o foco (nunca o que o aluno viu). É um sinal para conversar, não prova de colagem: abrir o PDF em outra aba também conta. Saídas muito curtas e saídas durante uma pausa não entram na conta.
 - **Tempo restante:** quando a prova tem horário de encerramento, o aluno vê o tempo restante pelo relógio do computador do professor.
 - **Cópia automática:** ao encerrar a prova (pelo botão ou pelo horário programado), planilha e backup vão para `Documentos\Atlas\Copias` (menu **Atlas › Abrir pasta das cópias de provas**). Se a pasta Documentos sincroniza com a nuvem, a cópia já sai do computador. O Atlas guarda as 40 cópias mais recentes e apaga as mais antigas.
-- **Plano B no papel:** na aba **Prova**, **Imprimir prova** e **Imprimir gabarito**.
+- **Plano B no papel:** na aba **Prova**, menu **Mais ações › Imprimir prova** e **Imprimir gabarito**.
 - **Antes de confiar numa prova valendo nota:** teste com um Chromebook da escola de verdade, desligando o Wi‑Fi por um minuto no meio da prova.
 
 ## 6. Problemas comuns
@@ -277,7 +278,7 @@ O Atlas desenha o PDF dentro da prova, então deve aparecer (botão **Ver docume
 A leitura de PDF depende do formato do diário. Se necessário, cole a lista como texto (`3;Nome do aluno`) ou use uma planilha.
 
 **Preciso trocar a prova depois que alunos já responderam.**
-As questões ficam travadas. Use **Duplicar** para criar uma cópia e alterar.
+As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma cópia e alterar.
 
 ## 7. Segurança e privacidade
 
@@ -372,6 +373,9 @@ Fonte: Inep/MEC, *Matrizes de Referência do ENEM* (2026). A publicação permit
 - **Matriz de Referência do ENEM** completa na aba **Descritores**, com questões geradas por IA no estilo ENEM e **Redação ENEM** corrigida pelas 5 competências (veja a [seção acima](#matriz-de-referência-do-enem)).
 - **Atlas para Linux:** instalador `.deb` com dois cliques para Ubuntu, Linux Mint e Linux Educacional, e AppImage para as demais distribuições. Atualiza sozinho, como no Windows.
 - **Firewall no Linux:** quando o firewall está ligado, o Atlas oferece liberar a rede para os alunos (pede a senha uma vez).
+- **Tela da prova mais limpa:** cada questão mostra só enunciado, alternativas, habilidade e peso; o resto fica em **Mais opções**. As ações da prova ficam em **Abrir para os alunos**, **Salvar** e **Mais ações**. Resultados sem respostas mostra uma mensagem simples, e o desempenho por questão já vem aberto.
+- **Mais rápido na rede da escola:** as telas vão comprimidas para os aparelhos (cerca de 3 a 5 vezes menos dados), o que ajuda quando 40 alunos entram juntos.
+- **Correção:** quem tocava em **Enviar** logo depois de responder podia ver o aviso falso "respostas não salvas"; agora o envio espera a última resposta ser gravada.
 
 ## Novidades da versão 1.4.0
 
