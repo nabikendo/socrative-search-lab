@@ -431,8 +431,15 @@ const markSaving = () => state.queuePersisted === false ?
   setStatus('pending', 'Armazenamento local indisponível: não feche a prova até o envio confirmar.') :
   setStatus('', 'Salvando…');
 
-async function flush() {
-  if (state.flushing || state.blockedSync || !state.session) return;
+// Quem chama flush() enquanto outra gravação está em andamento (ex.: "Enviar" logo após digitar) espera essa gravação
+// terminar. Antes voltava na hora e o envio acusava "respostas não salvas" mesmo com o Wi-Fi funcionando.
+function flush() {
+  if (state.flushing) return state.flushPromise;
+  state.flushPromise = flushNow();
+  return state.flushPromise;
+}
+async function flushNow() {
+  if (state.blockedSync || !state.session) return;
   state.flushing = true;
   clearTimeout(state.retryTimer);
   try {

@@ -65,3 +65,10 @@ test('painel do professor mostra aviso visível até iniciar (falha ao carregar 
   assert.ok(page.indexOf('id="boot"') < page.indexOf('id="login"'));
   assert.match(read('src/professor/main.js'), /document\.getElementById\('boot'\)\?\.remove\(\)/);
 });
+
+test('entregar logo após responder espera a gravação em andamento (sem falso "respostas não salvas")', () => {
+  const code = read('src/prova.js');
+  // flush() chamado durante outra gravação devolve a mesma promessa, em vez de retornar na hora
+  assert.match(code, /function flush\(\) \{\s*if \(state\.flushing\) return state\.flushPromise;/);
+  assert.match(code, /await flush\(\);\s*if \(Object\.keys\(state\.pending\)\.length\)/);
+});
