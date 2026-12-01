@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual atual é o da versão 1.4.0.
 
-**Versão atual: 1.5.0** (estável), para **Windows** e **Linux**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.0](#novidades-da-versão-150).
+**Versão estável: 1.4.0.** A **1.5.0** (Matriz do ENEM e instalador para **Linux**) está em teste: baixe a versão *Pre-release* mais recente na página **[Releases](../../releases)**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.0](#novidades-da-versão-150).
 
 ---
 

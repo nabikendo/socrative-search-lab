@@ -191,7 +191,7 @@ jobs:
           if ($isBeta) {
             if ($env:COMMIT_MESSAGE -notlike '*[[]publish atlas beta[]]*') { throw "Versão beta exige a marca [publish atlas beta] na mensagem do commit." }
             $files += "release-desktop/beta.yml"
-            gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --prerelease --title "Atlas $version para Windows" --notes "Pré-lançamento do Atlas para Windows."
+            gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --prerelease --title "Atlas $version (beta)" --notes "Pré-lançamento do Atlas para testes. Windows: Atlas-Setup-$version-x64.exe. Ubuntu, Linux Mint e Linux Educacional: Atlas-$version-amd64.deb (dois cliques para instalar). Outras distribuições Linux: Atlas-$version-x86_64.AppImage."
           } else {
             if ($env:COMMIT_MESSAGE -notlike '*[[]publish atlas stable[]]*') { throw "Versão estável exige a marca [publish atlas stable] na mensagem do commit." }
             # Beta users may upgrade to stable using beta.yml, while stable clients read latest.yml.
