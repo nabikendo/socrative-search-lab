@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { readSheet } from 'read-excel-file/node';
 import JSZip from 'jszip';
 import { openStore, BackupError } from './lib/store.mjs';
+import { openEnemStore } from './lib/enem-store.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
 import { parseRosterRows } from './shared/roster.js';
@@ -35,6 +36,8 @@ class HttpError extends Error {
 
 export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, exportDir, secretBox, aiFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
   const realStore = openStore(dataDir);
+  // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
+  const enem = openEnemStore({ dataDir });
   // `store` sempre aponta para o banco ativo: o real ou, no modo de teste, o banco isolado (lib/test-mode.mjs).
   // Verificações de segurança do aplicativo (atualização, troca de perfil) usam `realStore` e nunca enxergam dados fictícios.
   let testMode = null;
@@ -1324,9 +1327,9 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     presenceHub.close();
     try { store.persistLastSeen([...lastSeen.entries()]); } catch { /* banco já fechado */ }
     if (secure.server) await new Promise((resolve) => { secure.server.close(resolve); secure.server.closeAllConnections?.(); });
-    await new Promise((resolve) => { server.close(() => { testMode.closeAll(); realStore.close(); resolve(); }); server.closeAllConnections?.(); });
+    await new Promise((resolve) => { server.close(() => { testMode.closeAll(); realStore.close(); enem.close(); resolve(); }); server.closeAllConnections?.(); });
   };
-  return { server, store: realStore, testMode, pin, close, secureReady, secure, security, studentUrls, [Symbol.asyncDispose]: close };
+  return { server, store: realStore, enem, testMode, pin, close, secureReady, secure, security, studentUrls, [Symbol.asyncDispose]: close };
 }
 
 // ---------- execução direta: `npm start` ou os arquivos "Iniciar-Atlas"
