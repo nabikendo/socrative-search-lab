@@ -59,6 +59,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.6.0" date="2026-12-01">
+      <description>
+        <p>Nova aba ENEM: gabaritos oficiais de 2020 a 2025, questões completas de 2023 com as figuras originais, conferência de respostas por área e os temas e competências da redação.</p>
+      </description>
+    </release>
     <release version="1.5.1" date="2026-12-01">
       <description>
         <p>Ícone próprio do Atlas e página completa na loja de aplicativos (descrição, licença e notas de versão). Textos com plural correto, como "1 questão".</p>

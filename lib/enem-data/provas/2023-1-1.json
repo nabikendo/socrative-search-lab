@@ -19,7 +19,7 @@
      "region": [
       2,
       25,
-      119,
+      126,
       282,
       327
      ]
@@ -199,8 +199,8 @@
      "region": [
       3,
       290,
-      72,
-      536,
+      83,
+      535,
       357
      ]
     },
@@ -245,23 +245,11 @@
     {
      "type": "figure",
      "src": "2023-1-1/q001-espanhol-1.webp",
-     "alt": "TEXTO I?",
+     "alt": "QUÉ ME PASA?: ??PorQUÉ ME CUESTA TANTO ESTUDIAR? ?pORQUÉ ME CUESTA TANTO CONCENTRARME?PoRQUÉ...... ?pORQUÉ............ ?PORQUé NO CONSIGO APRENDER COMO LOS DEMÁS? TEXTO I?",
      "region": [
       4,
       31,
       105,
-      72,
-      125
-     ]
-    },
-    {
-     "type": "figure",
-     "src": "2023-1-1/q001-espanhol-2.webp",
-     "alt": "QUÉ ME PASA?: ??PorQUÉ ME CUESTA TANTO ESTUDIAR? ?pORQUÉ ME CUESTA TANTO CONCENTRARME?PoRQUÉ...... ?pORQUÉ............ ?PORQUé NO CONSIGO APRENDER COMO LOS DEMÁS?",
-     "region": [
-      4,
-      31,
-      121,
       278,
       375
      ]
@@ -280,7 +268,7 @@
     },
     {
      "type": "text",
-     "text": "O filme Comoestrellasenlatierra abordaotemada dislexia. Relacionando o cartaz do filme com a sinopse, constata-se que o(a)"
+     "text": "O filme Como estrellas en la tierra aborda o tema da dislexia. Relacionando o cartaz do filme com a sinopse, constata-se que o(a)"
     }
    ],
    "alternatives": [
@@ -1275,7 +1263,7 @@
      "region": [
       12,
       289,
-      390,
+      401,
       536,
       547
      ]
@@ -1392,7 +1380,7 @@
     },
     {
      "letter": "E",
-     "text": "imaginar a reação de indiferença de seus contemporâneos com os escravizados libertos."
+     "text": "im aginar a reação de indiferença de seus contemporâneos com os escravizados libertos."
     }
    ]
   },
@@ -1908,7 +1896,7 @@
    "alternatives": [
     {
      "letter": "A",
-     "text": "fusão de manifestações artísticas urbanas contemporâneas com a cultura indígena."
+     "text": "fusão de manifestações ar tísticas urbanas contemporâneas com a cultura indígena."
     },
     {
      "letter": "B",
@@ -2151,8 +2139,8 @@
      "region": [
       18,
       38,
-      509,
-      278,
+      519,
+      271,
       722
      ]
     },
@@ -2247,8 +2235,8 @@
      "region": [
       20,
       68,
-      101,
-      278,
+      108,
+      240,
       388
      ]
     },
@@ -2472,7 +2460,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Escrito durante a Primeira Guerra Mundial, o seguinte trecho faz parte da carta enviada pelo secretário do exterior britânico, Sir ArthurJamesBalfour,aobanqueiro Lord Rotschild, presidente da Liga Sionista, em 2 de novembro de 1917, a carta ficou conhecida como Declaração Balfour: “O governo de Sua Majestade vê com aprovação o estabelecimento na Palestina de um lar nacional para o povo judeu, e fará todos os esforços para facilitar tal objetivo. Nada será feito que possa prejudicar os direitos civis e religiosos das comunidades não judaicas na Palestina.”"
+     "text": "Escrito durante a Primeira Guerra Mundial, o seguinte trecho faz parte da carta enviada pelo secretário do exterior britânico, Sir Arthur James Balfour, ao banqueiro Lord Rotschild, presidente da Liga Sionista, em 2 de novembro de 1917, a carta ficou conhecida como Declaração Balfour: “O governo de Sua Majestade vê com aprovação o estabelecimento na Palestina de um lar nacional para o povo judeu, e fará todos os esforços para facilitar tal objetivo. Nada será feito que possa prejudicar os direitos civis e religiosos das comunidades não judaicas na Palestina.”"
     },
     {
      "type": "source",
@@ -2916,7 +2904,7 @@
     },
     {
      "type": "text",
-     "text": "Otextocriticaa mudança tecnológica em razão da seguinte consequência:"
+     "text": "O texto critica a mudança tecnológica em razão da seguinte consequência:"
     }
    ],
    "alternatives": [
@@ -3081,8 +3069,8 @@
      "region": [
       24,
       298,
-      277,
-      536,
+      289,
+      527,
       436
      ]
     },
@@ -3583,7 +3571,7 @@
      "region": [
       27,
       289,
-      307,
+      318,
       536,
       615
      ]
@@ -3994,7 +3982,7 @@
     },
     {
      "letter": "C",
-     "text": "proteção das florestas nacionais e a ampla transferência de tecnologias."
+     "text": "p roteção das florestas nacionais e a ampla transferência de tecnologias."
     },
     {
      "letter": "D",

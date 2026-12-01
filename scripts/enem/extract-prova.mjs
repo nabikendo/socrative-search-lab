@@ -39,13 +39,20 @@ function joinItems(items) {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-// Linhas em que cada palavra é um trecho separado: espaços dentro de um trecho vêm do espaçamento de letras
-// da justificação ("mast r o" = "mastro") e são removidos.
+// Linhas em que cada palavra é um trecho separado e o PDF partiu palavras pelo espaçamento de letras da
+// justificação ("mast r o" = "mastro", "fo i" = "foi"). Só age quando há letras soltas que não são palavras
+// de uma letra (a, e, o, y…), para não colar frases normais como "aborda o tema".
+const ONE_LETTER_WORDS = new Set([...'aeouyàáâãéêóôúAEOUYÀÁÂÃÉÊÓÔÚ']);
 function fixLetterSpacing(line) {
   const items = unique(line.items);
   if (items.length < 4) return;
   const gaps = items.slice(1).map((it, i) => it.x0 - items[i].x1);
   if (!gaps.every((g) => g > 1.5)) return;
+  const broken = items.filter((it) => {
+    const parts = it.str.trim().split(/\s+/);
+    return parts.length > 1 && parts.some((p) => p.length === 1 && !ONE_LETTER_WORDS.has(p) && /\p{L}/u.test(p));
+  });
+  if (broken.length < 2) return;
   for (const item of line.items) {
     const parts = item.str.trim().split(/\s+/);
     if (parts.length > 1 && parts.some((p) => p.length <= 2)) item.str = parts.join('');
@@ -176,8 +183,12 @@ export function layoutPage(page, pageNumber) {
   const { width, height } = page;
   const top = 55; const bottom = height - 42;
   const items = page.items.filter((it) => it.y0 > top && it.y1 < bottom);
+  // faixa decorativa ao lado do título "QUESTÃO nn": não é figura e não pode se juntar a uma figura vizinha
+  const headings = page.items.filter((it) => HEADING.test(it.str.trim()));
+  const besideHeading = (g) => g.y1 - g.y0 < 8 && headings.some((t) => g.y0 < t.y1 + 3 && g.y1 > t.y0 - 3);
   const graphics = page.graphics.filter((g) => {
     const w = g.x1 - g.x0; const h = g.y1 - g.y0;
+    if (besideHeading(g)) return false;
     if (w * h > width * height * 0.5 || g.y1 < top || g.y0 > bottom) return false;
     if ((w < 3 && h > 150) || (h < 2.5 && w > 200)) return false; // fio entre colunas e fios de página
     return !(w < 1 && h < 1);
@@ -213,6 +224,11 @@ export function layoutPage(page, pageNumber) {
         || (!zone.images && zone.y1 - zone.y0 < 4) // fio ou sublinhado
         || (zone.x1 - zone.x0 < 12 && zone.y1 - zone.y0 < 12); // enfeite de fim de questão
       if (!zone.skip) for (const line of zone.lines) line.zone = zone;
+    }
+    // linha de fórmula colada numa figura (título ou legenda desenhados junto) faz parte dela
+    for (const line of lines.filter((l) => l.formula && !l.zone && !alternativeMarker(l))) {
+      const zone = zones.find((z) => !z.skip && line.y0 < z.y1 + 3 && line.y1 > z.y0 - 3 && Math.min(line.x1, z.x1) - Math.max(line.x0, z.x0) > 0);
+      if (zone) { line.zone = zone; zone.lines.push(line); Object.assign(zone, { x0: Math.min(zone.x0, line.x0), x1: Math.max(zone.x1, line.x1), y0: Math.min(zone.y0, line.y0), y1: Math.max(zone.y1, line.y1) }); }
     }
     const prose = lines.filter((l) => l.size > SOURCE_SIZE && !l.zone);
     const xs0 = prose.map((l) => l.x0).sort((a, b) => a - b); const xs1 = prose.map((l) => l.x1).sort((a, b) => a - b);

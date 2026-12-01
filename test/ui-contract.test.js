@@ -9,7 +9,7 @@ const read = (relative) => fs.readFileSync(path.join(base, relative), 'utf8');
 
 test('painel do professor contém as seis abas e o visual compartilhado', () => {
   const page = read('professor.html');
-  for (const tab of ['turma', 'prova', 'banco', 'descritores', 'resultados', 'ajuda']) {
+  for (const tab of ['turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda']) {
     assert.match(page, new RegExp('data-tab="'+tab+'"'));
     assert.match(page, new RegExp('id="tab-'+tab+'"'));
   }

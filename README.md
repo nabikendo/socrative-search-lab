@@ -34,10 +34,12 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 8. [Dados, backup e atualização](#8-dados-backup-e-atualização)
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
-11. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-12. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-13. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-14. [Licença](#licença)
+11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
+12. [Novidades da versão 1.6.0 (em teste)](#novidades-da-versão-160-em-teste)
+13. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+14. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+15. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+16. [Licença](#licença)
 
 ---
 
@@ -368,6 +370,23 @@ A aba **Descritores** traz a Matriz de Referência do ENEM completa (Inep/MEC, 2
 - o **PDF oficial** da matriz vem junto com o Atlas e abre sem Internet (botão **Abrir a Matriz do ENEM**).
 
 Fonte: Inep/MEC, *Matrizes de Referência do ENEM* (2026). A publicação permite reprodução total ou parcial, desde que citada a fonte.
+
+## Provas e gabaritos do ENEM
+
+A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, sem precisar de Internet:
+
+- **Gabaritos de 2020 a 2025**, dos 8 cadernos de cada ano (todas as cores), com as questões anuladas em destaque e as respostas de inglês e espanhol separadas nas questões 1 a 5;
+- **Questões completas do ENEM 2023** (caderno azul dos dois dias): enunciados, alternativas e as figuras, gráficos e fórmulas recortados da prova original. Filtre por área, busque por palavra e toque em **Ver resposta**;
+- **Conferir respostas:** digite as letras marcadas por um aluno (ou cole a sequência) e veja acertos, erros, em branco e o aproveitamento por área. Questões anuladas contam como acerto, como no ENEM;
+- **Adicionar ao Banco:** copia a questão para o seu Banco, com o gabarito e a referência à prova oficial;
+- **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
+
+Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.6.0 (em teste)
+
+- **Aba ENEM:** gabaritos oficiais de 2020 a 2025, questões completas de 2023 com as figuras originais, conferência de respostas por área e temas e competências da redação (veja a [seção acima](#provas-e-gabaritos-do-enem)).
+- **Do ENEM para o Banco:** qualquer questão oficial vai para o Banco de questões com um clique, já com o gabarito.
 
 ## Novidades da versão 1.5.1
 

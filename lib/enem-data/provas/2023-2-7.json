@@ -280,7 +280,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Há muito tempo são conhecidas espécies de lesmas-do-mar com uma capacidade ímpar: guardar parte da maquinaria das células das algas que consomem — os cloroplastos — e mantê-los funcionais dentro das suas próprias células, obtendo assim parte do seu alimento. Investigadores portugueses descobriram que essas lesmas-do-mar podem ser mais eficientes nesse processo do que as próprias algas que consomem."
+     "text": "Há muito tempo são conhecidas espécies de lesmas-do-mar com uma capacidade ímpar: guardar par te da maquinaria das células das algas que consomem — os cloroplastos — e mantê-los funcionais dentro das suas próprias células, obtendo assim parte do seu alimento. Investigadores portugueses descobriram que essas lesmas-do-mar podem ser mais eficientes nesse processo do que as próprias algas que consomem."
     },
     {
      "type": "source",
@@ -378,23 +378,23 @@
    "alternatives": [
     {
      "letter": "A",
-     "text": "v = 0e a ≠ 0paracima."
+     "text": "v = 0 e a ≠ 0 para cima."
     },
     {
      "letter": "B",
-     "text": "v ≠ 0paracimae a = 0."
+     "text": "v ≠ 0 para cima e a = 0."
     },
     {
      "letter": "C",
-     "text": "v = 0e a ≠ 0parabaixo."
+     "text": "v = 0 e a ≠ 0 para baixo."
     },
     {
      "letter": "D",
-     "text": "v ≠ 0paracimae a ≠ 0paracima."
+     "text": "v ≠ 0 para cima e a ≠ 0 para cima."
     },
     {
      "letter": "E",
-     "text": "v ≠ 0parabaixoe a ≠ 0parabaixo."
+     "text": "v ≠ 0 para baixo e a ≠ 0 para baixo."
     }
    ]
   },
@@ -2239,7 +2239,7 @@
     {
      "type": "figure",
      "src": "2023-2-7/q139-1.webp",
-     "alt": "Vendas Vendas Vendas Produto emabril emmaio emjunho (unidade) (unidade) (unidade) l 80 90 100 ll 190 170 150",
+     "alt": "Vendas Vendas Vendas Produto em abril em maio em junho (unidade) (unidade) (unidade) l 80 90 100 ll 190 170 150",
      "region": [
       17,
       160,
@@ -2546,7 +2546,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Num certo momento de um jogo digital, a tela apresenta a imagem representada na figura. O ponto Q₁ representa a posição de um jogador que está com a bola, os pontos Q₂, Q₃, Q₄, Q₅ e Q₆ também indicam posições dejogadoresdamesmaequipe,eospontos A e B indicam os dois pés da trave mais próxima deles. No momento da partida retratado, o jogador Q₁ tem a posse da bola, que será passada para um dos outros jogadores das posições"
+     "text": "Num certo momento de um jogo digital, a tela apresenta a imagem representada na figura. O ponto Q₁ representa a posição de um jogador que está com a bola, os pontos Q₂, Q₃, Q₄, Q₅ e Q₆ também indicam posições de jogadores da mesma equipe, e os pontos A e B indicam os dois pés da trave mais próxima deles. No momento da partida retratado, o jogador Q₁ tem a posse da bola, que será passada para um dos outros jogadores das posições"
     },
     {
      "type": "figure",
@@ -2716,7 +2716,7 @@
     },
     {
      "type": "text",
-     "text": "Os cabos de aço formam um ângulo α com o plano do chão.\nPor medida de segurança, há apenas três opções de instalação:\n• opção I: h = 11me α = 30°\n• opção II: h = 12me α = 45°\n• opção III: h = 18me α = 60°\nA opção a ser escolhida é aquela em que a medida dos cabos seja a menor possível.\nQual será a medida, em metro, de cada um dos cabos a serem instalados?"
+     "text": "Os cabos de aço formam um ângulo α com o plano do chão.\nPor medida de segurança, há apenas três opções de instalação:\n• opção I: h = 11 m e α = 30°\n• opção II: h = 12 m e α = 45°\n• opção III: h = 18 m e α = 60°\nA opção a ser escolhida é aquela em que a medida dos cabos seja a menor possível.\nQual será a medida, em metro, de cada um dos cabos a serem instalados?"
     }
    ],
    "alternatives": [
@@ -3613,7 +3613,7 @@
     {
      "type": "figure",
      "src": "2023-2-7/q166-1.webp",
-     "alt": "Diasdasemana Caminhar Correr Andardebicicleta Jogar futebol Segunda-feira 1,0 0,5 0,0 2,0 Terça-feira 0,5 1,0 0,5 1,0 Quarta-feira 0,0 1,5 1,0 0,5 Quinta-feira 0,0 2,0 0,0 0,0 Sexta-feira 0,0 0,5 0,0 2,5",
+     "alt": "Dias da semana Caminhar Correr Andar de bicicleta Jogar futebol Segunda-feira 1,0 0,5 0,0 2,0 Terça-feira 0,5 1,0 0,5 1,0 Quarta-feira 0,0 1,5 1,0 0,5 Quinta-feira 0,0 2,0 0,0 0,0 Sexta-feira 0,0 0,5 0,0 2,5",
      "region": [
       26,
       101,
@@ -3629,7 +3629,7 @@
     {
      "type": "figure",
      "src": "2023-2-7/q166-2.webp",
-     "alt": "Atividade física Caminhar Correr Andardebicicleta Jogar futebol Gasto calórico (cal/h) 248 764 356 492",
+     "alt": "Atividade física Caminhar Correr Andar de bicicleta Jogar futebol Gasto calórico (cal/h) 248 764 356 492",
      "region": [
       26,
       101,
@@ -4262,7 +4262,7 @@
     },
     {
      "type": "text",
-     "text": "Com o passar do tempo, à medida que a roda-gigante gira, com velocidade angular constante e no sentido horário, a altura da cadeira onde se encontra a pessoa P, em relação ao solo, vai se alterando.\nO gráfico que melhor representa a variação dessa altura, em função do tempo, contado a partir do instante em que acadeiradapessoa P se encontra na posição mais alta da roda-gigante, é"
+     "text": "Com o passar do tempo, à medida que a roda-gigante gira, com velocidade angular constante e no sentido horário, a altura da cadeira onde se encontra a pessoa P, em relação ao solo, vai se alterando.\nO gráfico que melhor representa a variação dessa altura, em função do tempo, contado a partir do instante em que a cadeira da pessoa P se encontra na posição mais alta da roda-gigante, é"
     }
    ],
    "alternatives": [

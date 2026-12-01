@@ -16,13 +16,25 @@ export function questionId() {
 const text = (value, max) => String(value ?? '').trim().slice(0, max);
 const answered = (value) => Array.isArray(value) ? value.length > 0 : String(value ?? '').trim().length > 0;
 
+export function enemReference(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const exam = String(raw.exam ?? '');
+  const number = Number(raw.number);
+  const language = raw.language === 'ingles' || raw.language === 'espanhol' ? raw.language : null;
+  if (!/^20\d{2}-[12]-[1-9]$/.test(exam) || !Number.isInteger(number) || number < 1 || number > 180) return null;
+  return { exam, number, ...(language ? { language } : {}) };
+}
+
 export function normalizeQuestions(input) {
   if (!Array.isArray(input)) throw new ExamError('questions_required', 'Adicione questões ou anexe um PDF da prova.');
   if (input.length > MAX_QUESTIONS) throw new ExamError('too_many_questions', `No máximo ${MAX_QUESTIONS} questões.`);
   const seen = new Set();
   return input.map((raw, index) => {
     const label = `Questão ${index + 1}`;
-    const body = text(raw?.text, 2000);
+    // Questão oficial do ENEM: guarda de onde veio (ano-dia-caderno, número, idioma) para mostrar as figuras
+    // originais; os textos de apoio do ENEM são longos, então o limite do enunciado é maior.
+    const enem = enemReference(raw?.enem);
+    const body = text(raw?.text, enem ? 6000 : 2000);
     if (!body) throw new ExamError('question_text_required', `${label}: escreva o enunciado.`);
 
     let id = text(raw?.id, 40).replace(/[^\w-]/g, '');
@@ -50,7 +62,7 @@ export function normalizeQuestions(input) {
       levels: (Array.isArray(criterion?.levels) ? criterion.levels : []).slice(0, 8).map((level) => ({ score: Number(level?.score), description: text(level?.description, 400) }))
         .filter((level) => Number.isFinite(level.score) && level.score >= 0 && level.score <= 1000),
     })).filter((criterion) => criterion.label && criterion.levels.length >= 2) : [];
-    const metadata = { ...(SAEB_SKILL_IDS.has(skill) || LEGACY_SKILL_IDS.has(skill) ? { skill } : {}), ...(explanation ? { explanation } : {}), ...(topic ? { topic } : {}), ...(difficulty ? { difficulty } : {}), ...(image ? { image, imageAlt } : {}), ...(rubric.length ? { rubric } : {}), ...(criteria.length ? { criteria } : {}) };
+    const metadata = { ...(enem ? { enem } : {}), ...(SAEB_SKILL_IDS.has(skill) || LEGACY_SKILL_IDS.has(skill) ? { skill } : {}), ...(explanation ? { explanation } : {}), ...(topic ? { topic } : {}), ...(difficulty ? { difficulty } : {}), ...(image ? { image, imageAlt } : {}), ...(rubric.length ? { rubric } : {}), ...(criteria.length ? { criteria } : {}) };
     if (type === 'text') return { id, type, text: body, options: [], weight: Math.round(weight * 100) / 100, ...metadata };
 
     if (type === 'numeric') {
