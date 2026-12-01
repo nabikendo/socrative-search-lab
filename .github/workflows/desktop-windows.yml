@@ -206,11 +206,17 @@ jobs:
           - IA gera questões no estilo ENEM (5 alternativas); botão "Redação ENEM" na prova e correção pelas 5 competências em Resultados
           - Versão para Linux: pacote .deb (Ubuntu, Linux Mint, Linux Educacional, Debian) instalado com dois cliques, e AppImage para as demais distribuições
           - No Linux, o Atlas oferece liberar o firewall (ufw) quando ele estiver ligado
+          - Tela da prova mais limpa: cada questão mostra só o essencial (o resto em "Mais opções") e as ações ficam em Abrir para os alunos, Salvar e "Mais ações"
+          - Mais leve na rede da escola: telas comprimidas (3 a 5 vezes menos dados para os aparelhos dos alunos)
+
+          Correções:
+          - Quem tocava em Enviar logo depois de responder podia ver o aviso falso "respostas não salvas"; verificado com 40 alunos simultâneos
 
           Qual arquivo baixar:
           - Windows: Atlas-Setup-$version-x64.exe
           - Ubuntu, Linux Mint e parecidos: Atlas-$version-amd64.deb
           - Outras distribuições Linux: Atlas-$version-x86_64.AppImage
+          - Celular Android (aluno e professor): Atlas-Android-$version.apk
 
           Versão não assinada digitalmente. Testes automáticos não substituem homologação presencial em sala.
           "@
