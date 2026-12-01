@@ -138,7 +138,25 @@ function addFirewallRule() {
   });
 }
 
-async function allowFirewall() {
+// Linux (Ubuntu, Mint): o firewall ufw costuma vir desligado. Quando está ligado, bloqueia os alunos.
+// O arquivo /etc/ufw/ufw.conf pode ser lido sem senha e diz se o ufw está ativo.
+const hasLinuxFirewall = () => process.platform === 'linux' && (fs.existsSync('/usr/sbin/ufw') || fs.existsSync('/sbin/ufw'));
+function linuxFirewallActive() {
+  try { return /^\s*ENABLED\s*=\s*yes/m.test(fs.readFileSync('/etc/ufw/ufw.conf', 'utf8')); } catch { return false; }
+}
+
+async function allowLinuxFirewall(port) {
+  try {
+    // pkexec abre a janela de senha do próprio sistema (sem terminal).
+    await new Promise((resolve, reject) => execFile('pkexec', ['ufw', 'allow', `${port}/tcp`], (error) => (error ? reject(error) : resolve())));
+    await dialog.showMessageBox(window, { type: 'info', title: 'Firewall liberado', message: `Os alunos já podem se conectar ao Atlas (porta ${port}).` });
+  } catch {
+    await dialog.showMessageBox(window, { type: 'warning', title: 'Não foi possível liberar', message: 'A liberação precisa da senha do administrador do computador.', detail: 'Tente de novo e digite a sua senha quando o sistema pedir. Em computador da escola, peça ajuda à TI.' });
+  }
+}
+
+async function allowFirewall(port) {
+  if (process.platform === 'linux') return allowLinuxFirewall(port);
   if (process.platform !== 'win32') return;
   try {
     await addFirewallRule();
@@ -246,6 +264,7 @@ async function start() {
       })) },
       { label: 'Endereço para os alunos', click: () => dialog.showMessageBox(window, { type: 'info', title: 'Acesso dos alunos', message: 'Endereços na rede local', detail: studentUrls().join('\n') || 'Conecte o computador à rede Wi-Fi da sala.' }) },
       ...(process.platform === 'win32' ? [{ label: 'Liberar no Firewall do Windows', click: () => allowFirewall() }] : []),
+      ...(hasLinuxFirewall() ? [{ label: 'Liberar no firewall do Linux', click: () => allowFirewall(port) }] : []),
       { label: 'Abrir pasta das cópias de provas', click: () => { fs.mkdirSync(exportDir, { recursive: true }); shell.openPath(exportDir); } },
       { label: 'Buscar atualizações', accelerator: 'Alt+U', click: () => checkUpdates() },
       { label: 'Instalar atualização baixada', click: () => installDownloadedUpdate() },
@@ -300,6 +319,15 @@ async function start() {
       detail: 'A liberação pede autorização do administrador e vale apenas para redes Privadas do Windows. Você pode refazê-la no menu Atlas › Liberar no Firewall do Windows.',
     });
     if (response === 0) await allowFirewall();
+  }
+  if (process.platform === 'linux' && app.isPackaged && linuxFirewallActive() && !fs.existsSync(firewallMarker)) {
+    fs.writeFileSync(firewallMarker, new Date().toISOString() + '\n');
+    const { response } = await dialog.showMessageBox(window, {
+      type: 'question', title: 'Conexão dos alunos', buttons: ['Liberar agora', 'Depois'], defaultId: 0, cancelId: 1,
+      message: 'O firewall deste computador está ligado. Permitir que os alunos conectem ao Atlas?',
+      detail: `O sistema vai pedir a sua senha uma vez. Libera só a porta do Atlas (${port}). Você pode refazer no menu Atlas › Liberar no firewall do Linux.`,
+    });
+    if (response === 0) await allowFirewall(port);
   }
   if (app.isPackaged) setTimeout(() => checkUpdates(false), 15_000).unref?.();
 }

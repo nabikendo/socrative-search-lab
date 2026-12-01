@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual atual é o da versão 1.4.0.
 
-**Versão atual: 1.4.0** (estável). Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.4.0](#novidades-da-versão-140).
+**Versão atual: 1.5.0** (estável), para **Windows** e **Linux**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.0](#novidades-da-versão-150).
 
 ---
 
@@ -34,8 +34,9 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 8. [Dados, backup e atualização](#8-dados-backup-e-atualização)
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
-11. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-12. [Licença](#licença)
+11. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+12. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+13. [Licença](#licença)
 
 ---
 
@@ -44,7 +45,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 - Um **computador** (Windows, Mac ou Linux) que ficará ligado durante a prova.
 - Um **roteador Wi‑Fi** (pode estar sem Internet). O computador e os aparelhos dos alunos precisam estar **na mesma rede**.
 - **Internet apenas na primeira instalação**, para baixar o programa. Depois, funciona totalmente offline.
-- No **Windows**, só o instalador do Atlas. Nos pacotes ZIP e no código-fonte, o Atlas usa o **Node.js** (os pacotes já o trazem; veja abaixo).
+- No **Windows** e no **Linux** (Ubuntu, Linux Mint, Linux Educacional), só o instalador do Atlas. Nos pacotes ZIP e no código-fonte, o Atlas usa o **Node.js** (os pacotes já o trazem; veja abaixo).
 
 ## 2. Instalação (uma vez só)
 
@@ -59,6 +60,32 @@ Você não precisa usar terminal, comandos nem saber programar.
 
 O instalador já inclui tudo e funciona **sem Internet**. Para atualizar, veja a seção 8.
 
+### Linux (Ubuntu, Linux Mint, Linux Educacional): instalador .deb (recomendado)
+
+Funciona como no Windows: baixar, dar dois cliques e instalar. Não precisa abrir o terminal.
+
+1. Abra a página **[Releases](../../releases/latest)** e baixe **`Atlas-…-amd64.deb`**. Ele vai para a pasta **Downloads**.
+2. Abra a pasta **Downloads** e dê **dois cliques** no arquivo. Abre a loja de programas do sistema (*Central de Aplicativos* no Ubuntu, *Instalador de pacotes* no Linux Mint).
+3. Clique em **Instalar** e digite a **sua senha** (a mesma que você usa para entrar no computador). Espere terminar.
+4. Abra o **Atlas** pelo menu de aplicativos: clique no menu (ou na tecla com o logotipo do Windows) e digite **Atlas**. Para deixar à mão, clique com o botão direito no ícone e escolha **Adicionar aos favoritos** (ou **Adicionar ao painel**).
+5. Se o firewall do computador estiver ligado, o Atlas pergunta na primeira vez se deve **liberar a rede para os alunos**: clique em **Liberar agora** e digite a sua senha. Para refazer depois: menu **Atlas › Liberar no firewall do Linux**.
+
+> Se o dois-cliques abrir outro programa (por exemplo, o de arquivos compactados), clique com o **botão direito** no arquivo → **Abrir com** → **Instalar software** / **Instalador de pacotes**.
+>
+> No Linux, o endereço dos alunos termina em **`:8080`** (por exemplo, `http://192.168.0.10:8080`). Use sempre o endereço mostrado no painel ou o QR Code.
+
+O instalador já inclui tudo e funciona **sem Internet**. O Atlas avisa sozinho quando há versão nova e pede a sua senha para instalar.
+
+### Outras distribuições Linux: AppImage
+
+Para Fedora, openSUSE e outras distribuições (no Ubuntu e no Mint, prefira o `.deb` acima):
+
+1. Na página **[Releases](../../releases/latest)**, baixe **`Atlas-…-x86_64.AppImage`**.
+2. Clique com o botão direito no arquivo → **Propriedades** → **Permissões** → marque **Permitir executar o arquivo como programa**.
+3. Dê dois cliques no arquivo para abrir o Atlas.
+
+Se não abrir, falta um componente do sistema (FUSE). Peça ajuda à TI ou instale-o no terminal: `sudo apt install libfuse2` (no Ubuntu 24.04: `sudo apt install libfuse2t64`).
+
 ### Celular Android: aplicativo do aluno e do professor
 
 Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`** e instale (o Android pede para permitir a instalação de fontes desconhecidas). O aplicativo **não substitui o computador**: o Atlas continua rodando no computador do professor, e o celular só abre a prova ou o painel.
@@ -69,7 +96,7 @@ Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`
 
 A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). O aplicativo só abre páginas do computador do professor. Requer Android 8 ou mais novo.
 
-### Outros sistemas (ou Windows sem instalador): pacote pronto
+### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
 1. Abra a página **[Releases](../../releases/latest)** deste repositório (barra lateral direita, no GitHub).
 2. Em **Assets**, baixe o arquivo do seu computador:
@@ -217,16 +244,19 @@ O Atlas funciona sem Internet; o que costuma falhar é a rede da sala (e os Chro
 ## 6. Problemas comuns
 
 **Os alunos não conseguem abrir a página.**
-Abra a aba **Ajuda → Testar a conexão** e, se precisar, confira nesta ordem: (1) o computador e os aparelhos estão no **mesmo Wi‑Fi**? (2) os alunos estão usando o endereço com números mostrado no painel, e não `localhost`? (3) o Atlas continua aberto no computador (no pacote ZIP, a janela preta precisa ficar aberta)? (4) no Windows, use **Atlas › Liberar no Firewall do Windows** (no pacote ZIP: Painel de Controle → Firewall do Windows → *Permitir um aplicativo*, marque Node.js). (5) algumas redes de escola bloqueiam a comunicação entre aparelhos: use um roteador próprio ou o "ponto de acesso" do celular.
+Abra a aba **Ajuda → Testar a conexão** e, se precisar, confira nesta ordem: (1) o computador e os aparelhos estão no **mesmo Wi‑Fi**? (2) os alunos estão usando o endereço com números mostrado no painel, e não `localhost`? (3) o Atlas continua aberto no computador (no pacote ZIP, a janela preta precisa ficar aberta)? (4) no Windows, use **Atlas › Liberar no Firewall do Windows** (no pacote ZIP: Painel de Controle → Firewall do Windows → *Permitir um aplicativo*, marque Node.js); no Linux, use **Atlas › Liberar no firewall do Linux**. (5) algumas redes de escola bloqueiam a comunicação entre aparelhos: use um roteador próprio ou o "ponto de acesso" do celular.
 
 **Esqueci o PIN.**
-No instalador do Windows: menu **Atlas › Mostrar PIN do perfil principal**. No pacote ZIP: abra o arquivo `data/pin.txt` com o Bloco de Notas; o PIN também aparece na janela preta ao iniciar.
+No instalador (Windows ou Linux): menu **Atlas › Mostrar PIN do perfil principal**. No pacote ZIP: abra o arquivo `data/pin.txt` com o Bloco de Notas; o PIN também aparece na janela preta ao iniciar.
 
 **Aparece "A porta 8080 já está em uso" (pacote ZIP).**
-O Atlas já está aberto em outra janela. Feche-a e tente de novo. O instalador do Windows escolhe outra porta sozinho.
+O Atlas já está aberto em outra janela. Feche-a e tente de novo. O instalador (Windows ou Linux) escolhe outra porta sozinho.
 
 **O computador entrou em suspensão e os alunos caíram.**
-Com uma prova aberta o Atlas impede a suspensão no instalador do Windows. No pacote ZIP, desative a suspensão do computador durante a aula.
+Com uma prova aberta o Atlas impede a suspensão (instalador do Windows ou do Linux). No pacote ZIP, desative a suspensão do computador durante a aula.
+
+**No Linux, o Atlas não abre depois de instalado.**
+Instale pelo arquivo `.deb` (não pelo AppImage) no Ubuntu, Mint ou Linux Educacional: ele já traz tudo o que o sistema exige. Se usou o AppImage, veja o aviso sobre o FUSE na seção 2.
 
 **"Número não encontrado na lista".**
 O aluno digitou um número que não está na turma importada. Confira a aba **Turma**.
@@ -270,7 +300,7 @@ No pacote ZIP, tudo fica na pasta `data/`; no instalador do Windows, na pasta de
 - **Backup pelo painel (recomendado):** aba **Ajuda → Baixar backup agora**. Para voltar, **Restaurar de um backup…**.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
 - **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para `Documentos\Atlas\Copias`; as 40 mais recentes ficam guardadas.
-- **Atualizar o Atlas:** na versão instalada para Windows, o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar. Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
+- **Atualizar o Atlas:** na versão instalada (Windows, `.deb` ou AppImage no Linux), o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar (no Linux, pede a sua senha para instalar). Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
 - **Desinstalar:** apague a pasta do Atlas.
 
 ## 9. Para quem desenvolve
@@ -313,12 +343,14 @@ O GitHub Actions (`.github/workflows/pacotes.yml`) roda os testes, monta os paco
 
 O projeto fica em `android/` (Java, sem bibliotecas externas) e é compilado por `.github/workflows/android.yml` a cada mudança nessa pasta na branch `main`. Para anexar o APK à release da versão do `package.json`, use `[publish atlas apk]` na mensagem do commit ou rode o fluxo em **Actions → Atlas Android → Run workflow** marcando *publish*. A assinatura vem dos segredos `ATLAS_KEYSTORE_B64` e `ATLAS_KEYSTORE_PASSWORD` do repositório; guarde uma cópia da chave, pois sem ela as próximas versões não instalam por cima das anteriores.
 
-### Publicar o instalador do Windows
+### Publicar o instalador do Windows e do Linux
 
 O instalador (Electron) é gerado por `.github/workflows/desktop-windows.yml` a cada push na branch `main` que mexa no código. Ele roda os testes, empacota, abre o app empacotado para conferir o painel e só então publica, se a mensagem do commit tiver uma marca:
 
 - `[publish atlas stable]` com versão `1.2.0` no `package.json`: cria a release estável (publica `latest.yml` e também `beta.yml`, para quem está no canal beta atualizar);
 - `[publish atlas beta]` com versão `1.2.0-beta.N`: cria um pré-lançamento.
+
+No mesmo fluxo, o job Linux gera o `.deb` e o AppImage, instala o `.deb` num Ubuntu limpo, confere o painel e anexa os dois arquivos (com `latest-linux.yml`/`beta-linux.yml`) à mesma release. Antes de uma estável, o `build.publish` do `package.json` deve estar com `channel: latest` e `releaseType: release`.
 
 A versão precisa ser nova: o GitHub recusa uma tag que já existe, e o atualizador só oferece versões maiores.
 
@@ -334,6 +366,12 @@ A aba **Descritores** traz a Matriz de Referência do ENEM completa (Inep/MEC, 2
 - o **PDF oficial** da matriz vem junto com o Atlas e abre sem Internet (botão **Abrir a Matriz do ENEM**).
 
 Fonte: Inep/MEC, *Matrizes de Referência do ENEM* (2026). A publicação permite reprodução total ou parcial, desde que citada a fonte.
+
+## Novidades da versão 1.5.0
+
+- **Matriz de Referência do ENEM** completa na aba **Descritores**, com questões geradas por IA no estilo ENEM e **Redação ENEM** corrigida pelas 5 competências (veja a [seção acima](#matriz-de-referência-do-enem)).
+- **Atlas para Linux:** instalador `.deb` com dois cliques para Ubuntu, Linux Mint e Linux Educacional, e AppImage para as demais distribuições. Atualiza sozinho, como no Windows.
+- **Firewall no Linux:** quando o firewall está ligado, o Atlas oferece liberar a rede para os alunos (pede a senha uma vez).
 
 ## Novidades da versão 1.4.0
 

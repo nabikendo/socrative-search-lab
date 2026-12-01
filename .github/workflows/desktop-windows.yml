@@ -102,25 +102,41 @@ jobs:
           node-version: '24'
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
-      - name: Gerar AppImage para Linux
-        run: npx electron-builder --linux AppImage --x64 --publish never
-      - name: Verificar o AppImage e o atualizador
+      - name: Gerar o pacote .deb e o AppImage para Linux
+        # sem "npm run build" o pacote sai sem as telas (pasta dist) e o painel não abre
+        run: npm run build && npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Verificar os pacotes e o atualizador
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          APP="release-desktop/Atlas-${VERSION}-x86_64.AppImage"
-          test -s "$APP" && test -s "release-desktop/beta-linux.yml" || { echo "Arquivo ausente: $APP"; exit 1; }
+          case "$VERSION" in *-beta.*) MANIFEST=beta-linux.yml ;; *) MANIFEST=latest-linux.yml ;; esac
+          for f in "release-desktop/Atlas-${VERSION}-x86_64.AppImage" "release-desktop/Atlas-${VERSION}-amd64.deb" "release-desktop/$MANIFEST"; do
+            test -s "$f" || { echo "Arquivo ausente ou vazio: $f"; exit 1; }
+          done
+          grep -q "Atlas-${VERSION}-amd64.deb" "release-desktop/$MANIFEST" || { echo "O manifesto não lista o .deb"; exit 1; }
+      - name: Instalar o .deb como no Ubuntu e conferir o painel
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb ./release-desktop/Atlas-*-amd64.deb
+          xvfb-run -a /opt/Atlas/atlas-provas > atlas.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -s -m 2 http://127.0.0.1:8080/professor | grep -q "Painel do professor"; then echo "Painel aberto na porta 8080"; ok=1; break; fi
+            sleep 1
+          done
+          pkill -f /opt/Atlas/atlas-provas || true
+          if [ -z "$ok" ]; then cat atlas.log; echo "O painel do professor não abriu no Atlas instalado pelo .deb."; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: Atlas-Desktop-Linux
           path: |
             release-desktop/*.AppImage
+            release-desktop/*.deb
             release-desktop/beta-linux.yml
             release-desktop/latest-linux.yml
           if-no-files-found: error
 
   release-linux:
     needs: [build-linux, release-windows]
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish atlas beta]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[publish atlas beta]') || contains(github.event.head_commit.message, '[publish atlas stable]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -129,13 +145,22 @@ jobs:
         with:
           name: Atlas-Desktop-Linux
           path: release-desktop
-      - name: Anexar AppImage à versão beta
+      - name: Anexar os pacotes Linux à versão
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APP=$(ls release-desktop/Atlas-*-x86_64.AppImage)
-          TAG="v$(basename "$APP" | sed -E 's/^Atlas-(.*)-x86_64\.AppImage$/\1/')"
-          gh release upload "$TAG" "$APP" release-desktop/beta-linux.yml --repo "$GITHUB_REPOSITORY" --clobber
+          DEB=$(ls release-desktop/Atlas-*-amd64.deb)
+          VERSION=$(basename "$APP" | sed -E 's/^Atlas-(.*)-x86_64\.AppImage$/\1/')
+          TAG="v$VERSION"
+          case "$VERSION" in
+            *-beta.*) MANIFESTS="release-desktop/beta-linux.yml" ;;
+            *)
+              # quem está no canal beta também recebe a estável (como no Windows)
+              cp release-desktop/latest-linux.yml release-desktop/beta-linux.yml
+              MANIFESTS="release-desktop/latest-linux.yml release-desktop/beta-linux.yml" ;;
+          esac
+          gh release upload "$TAG" "$APP" "$DEB" $MANIFESTS --repo "$GITHUB_REPOSITORY" --clobber
 
   release-windows:
     needs: build-windows
@@ -174,16 +199,22 @@ jobs:
             $files += "release-desktop/latest.yml"
             $files += "release-desktop/beta.yml"
             $notes = @"
-          Atlas $version — versão estável Windows (64 bits).
+          Atlas $version — versão estável para Windows e Linux (64 bits).
 
-          Correção:
-          - A aba Turma mostrava "current is not defined" quando já havia uma turma salva; agora a lista da turma, arquivar e restaurar funcionam
-          - Nova verificação automática (ESLint) procura variáveis não definidas em todo o código antes de cada versão
+          Novidades:
+          - Matriz de Referência do ENEM completa: 4 áreas, 120 habilidades, eixos cognitivos e objetos de conhecimento (aba Descritores)
+          - IA gera questões no estilo ENEM (5 alternativas); botão "Redação ENEM" na prova e correção pelas 5 competências em Resultados
+          - Versão para Linux: pacote .deb (Ubuntu, Linux Mint, Linux Educacional, Debian) instalado com dois cliques, e AppImage para as demais distribuições
+          - No Linux, o Atlas oferece liberar o firewall (ufw) quando ele estiver ligado
 
-          Mantém a correção da 1.3.4 (abas Prova, Banco, Descritores, Resultados e Ajuda em branco).
+          Qual arquivo baixar:
+          - Windows: Atlas-Setup-$version-x64.exe
+          - Ubuntu, Linux Mint e parecidos: Atlas-$version-amd64.deb
+          - Outras distribuições Linux: Atlas-$version-x86_64.AppImage
+
           Versão não assinada digitalmente. Testes automáticos não substituem homologação presencial em sala.
           "@
-            gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --latest --title "Atlas $version para Windows" --notes $notes
+            gh release create $tag @files --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --latest --title "Atlas $version" --notes $notes
             # os pacotes ZIP (com o Node 26 embutido) são montados à parte e anexados a esta mesma versão
             gh workflow run pacotes.yml --repo "$env:GITHUB_REPOSITORY" --ref "$env:GITHUB_REF_NAME" -f tag=$tag
           }

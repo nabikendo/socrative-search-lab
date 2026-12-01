@@ -1,6 +1,6 @@
 {
   "name": "atlas-provas",
-  "version": "1.5.0-beta.3",
+  "version": "1.5.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -38,6 +38,12 @@
     "selfsigned": "^5.5.0"
   },
   "main": "desktop/main.mjs",
+  "desktopName": "atlas-provas.desktop",
+  "author": {
+    "name": "nabikendo",
+    "email": "nabikendo@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/nabikendo/socrative-search-lab",
   "repository": {
     "type": "git",
     "url": "https://github.com/nabikendo/socrative-search-lab.git"
@@ -61,8 +67,8 @@
       "provider": "github",
       "owner": "nabikendo",
       "repo": "socrative-search-lab",
-      "channel": "beta",
-      "releaseType": "prerelease"
+      "channel": "latest",
+      "releaseType": "release"
     },
     "generateUpdatesFilesForAllChannels": true,
     "asar": true,
@@ -74,10 +80,29 @@
     },
     "linux": {
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb"
       ],
       "category": "Education",
+      "synopsis": "Provas em rede local, sem Internet durante a aula",
+      "maintainer": "nabikendo <nabikendo@users.noreply.github.com>",
       "artifactName": "Atlas-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libuuid1",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2 | libasound2t64",
+        "policykit-1 | pkexec"
+      ]
     },
     "nsis": {
       "oneClick": false,
