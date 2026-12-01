@@ -254,6 +254,8 @@ async function start() {
     width: 1200, height: 800, minWidth: 820, minHeight: 600,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e1e' : '#f5f5f7',
     title: `Atlas — ${profile?.name ?? 'Principal'}`,
+    // No Linux a janela usa este ícone (no AppImage não há atalho instalado que o forneça).
+    ...(process.platform === 'linux' ? { icon: path.join(app.getAppPath(), 'build', 'icons', '256x256.png') } : {}),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
   });
   buildMenu = () => Menu.setApplicationMenu(Menu.buildFromTemplate([

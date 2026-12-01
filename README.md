@@ -351,7 +351,7 @@ O instalador (Electron) é gerado por `.github/workflows/desktop-windows.yml` a 
 - `[publish atlas stable]` com versão `1.2.0` no `package.json`: cria a release estável (publica `latest.yml` e também `beta.yml`, para quem está no canal beta atualizar);
 - `[publish atlas beta]` com versão `1.2.0-beta.N`: cria um pré-lançamento.
 
-No mesmo fluxo, o job Linux gera o `.deb` e o AppImage, instala o `.deb` num Ubuntu limpo, confere o painel e anexa os dois arquivos (com `latest-linux.yml`/`beta-linux.yml`) à mesma release. Antes de uma estável, o `build.publish` do `package.json` deve estar com `channel: latest` e `releaseType: release`.
+No mesmo fluxo, o job Linux gera o `.deb` e o AppImage, instala o `.deb` num Ubuntu limpo, confere o painel e anexa os dois arquivos (com `latest-linux.yml`/`beta-linux.yml`) à mesma release. Antes de uma estável, o `build.publish` do `package.json` deve estar com `channel: latest` e `releaseType: release`. A cada versão, acrescente as notas em `build/linux/br.com.atlas.provas.metainfo.xml` (é o que a loja de aplicativos do Linux mostra; o teste `test/linux-metainfo.test.js` cobra). O ícone fica em `build/icon.svg`; os PNG de `build/icon.png` e `build/icons/` são gerados a partir dele.
 
 A versão precisa ser nova: o GitHub recusa uma tag que já existe, e o atualizador só oferece versões maiores.
 

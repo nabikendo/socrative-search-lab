@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Metadados da loja de aplicativos do Linux (AppStream): nome, descrição, licença, notas de versão e capturas.
+     A cada versão estável, acrescente um <release> no topo da lista (o teste test/linux-metainfo.test.js confere). -->
+<component type="desktop-application">
+  <id>br.com.atlas.provas</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Atlas</name>
+  <summary>Provas na sala de aula, sem Internet</summary>
+  <developer id="io.github.nabikendo">
+    <name>nabikendo</name>
+  </developer>
+  <description>
+    <p>
+      O Atlas transforma o computador do professor no servidor da prova. Os alunos abrem a prova pelo navegador
+      do celular, tablet ou Chromebook, no mesmo Wi‑Fi da sala, sem Internet e sem instalar nada nos aparelhos deles.
+    </p>
+    <p>Para o professor:</p>
+    <ul>
+      <li>Importa a turma do Diário de Classe (PDF), de planilha ou de texto colado</li>
+      <li>Monta provas com múltipla escolha, questões abertas, imagens e documentos em PDF</li>
+      <li>Vincula questões às habilidades da Matriz do ENEM e aos descritores do SAEB</li>
+      <li>Acompanha a turma ao vivo e baixa as notas em planilha ou relatório em PDF</li>
+    </ul>
+    <p>Para o aluno: entra com o código da prova e o número da lista, responde uma questão por vez, e as respostas
+      ficam salvas mesmo se o Wi‑Fi cair. Testado com 40 alunos ao mesmo tempo.</p>
+  </description>
+  <launchable type="desktop-id">atlas-provas.desktop</launchable>
+  <url type="homepage">https://github.com/nabikendo/socrative-search-lab</url>
+  <url type="bugtracker">https://github.com/nabikendo/socrative-search-lab/issues</url>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <keywords>
+    <keyword>prova</keyword>
+    <keyword>avaliação</keyword>
+    <keyword>escola</keyword>
+    <keyword>ENEM</keyword>
+    <keyword>SAEB</keyword>
+    <keyword>professor</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Resultados da turma ao vivo</caption>
+      <image>https://raw.githubusercontent.com/nabikendo/socrative-search-lab/main/docs/img/resultados.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Prova do aluno</caption>
+      <image>https://raw.githubusercontent.com/nabikendo/socrative-search-lab/main/docs/img/aluno-desktop.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Importação da turma</caption>
+      <image>https://raw.githubusercontent.com/nabikendo/socrative-search-lab/main/docs/img/turma.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="1.5.1" date="2026-12-01">
+      <description>
+        <p>Ícone próprio do Atlas e página completa na loja de aplicativos (descrição, licença e notas de versão). Textos com plural correto, como "1 questão".</p>
+      </description>
+    </release>
+    <release version="1.5.0" date="2026-12-01">
+      <description>
+        <p>Matriz de Referência do ENEM completa, instalador para Linux, tela da prova mais limpa e menos dados na rede da escola.</p>
+        <ul>
+          <li>Questões no estilo ENEM geradas por IA e redação corrigida pelas 5 competências</li>
+          <li>Pacote .deb instalado com dois cliques e liberação do firewall pelo próprio Atlas</li>
+          <li>Correção: o aviso falso "respostas não salvas" ao entregar</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.4.0" date="2026-11-21"/>
+  </releases>
+</component>

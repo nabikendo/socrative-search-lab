@@ -1,6 +1,6 @@
 {
   "name": "atlas-provas",
-  "version": "1.5.0",
+  "version": "1.5.1-beta.1",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -60,6 +60,7 @@
       "lib/**/*",
       "shared/**/*",
       "dist/**/*",
+      "build/icons/256x256.png",
       "package.json",
       "node_modules/**/*"
     ],
@@ -67,8 +68,8 @@
       "provider": "github",
       "owner": "nabikendo",
       "repo": "socrative-search-lab",
-      "channel": "latest",
-      "releaseType": "release"
+      "channel": "beta",
+      "releaseType": "prerelease"
     },
     "generateUpdatesFilesForAllChannels": true,
     "asar": true,
@@ -76,6 +77,7 @@
       "target": [
         "nsis"
       ],
+      "icon": "build/icon.png",
       "artifactName": "Atlas-Setup-${version}-${arch}.${ext}"
     },
     "linux": {
@@ -83,12 +85,16 @@
         "AppImage",
         "deb"
       ],
+      "icon": "build/icons",
       "category": "Education",
-      "synopsis": "Provas em rede local, sem Internet durante a aula",
+      "synopsis": "Provas na sala de aula, sem Internet",
       "maintainer": "nabikendo <nabikendo@users.noreply.github.com>",
       "artifactName": "Atlas-${version}-${arch}.${ext}"
     },
     "deb": {
+      "fpm": [
+        "build/linux/br.com.atlas.provas.metainfo.xml=/usr/share/metainfo/br.com.atlas.provas.metainfo.xml"
+      ],
       "depends": [
         "libgtk-3-0 | libgtk-3-0t64",
         "libnotify4",
