@@ -202,11 +202,12 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Ícone próprio do Atlas no Windows, no Linux e no instalador
-          - Página completa na loja de aplicativos do Ubuntu e do Linux Mint: descrição, licença GPL, notas de versão, classificação livre e capturas de tela
-          - Textos com plural correto ("1 questão", "1 prova em elaboração")
+          - Aba ENEM: gabaritos oficiais de 2020 a 2025 (todas as cores de caderno), questões completas de 2023 com as figuras originais, conferência de respostas por área, temas e competências da redação
+          - Do ENEM para o Banco: qualquer questão oficial vai para o Banco de questões com um clique, já com o gabarito
+          - Importar turma do SGE (SEDUC-TO), no Atlas instalado: o professor entra no SGE numa janela do Atlas (a senha não fica guardada) e traz a lista de estudantes da turma. Recurso novo: se a leitura falhar, a importação pelo PDF do Diário de Classe continua disponível
+          - Ícone do Atlas no aplicativo Android
 
-          Mantém tudo da 1.5.0: Matriz de Referência do ENEM, instalador para Linux, tela da prova mais limpa e correção do falso aviso "respostas não salvas".
+          Fonte dos dados do ENEM: INEP/MEC. O Atlas não é afiliado ao INEP/MEC.
 
           Qual arquivo baixar:
           - Windows: Atlas-Setup-$version-x64.exe

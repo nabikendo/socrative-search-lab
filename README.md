@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual atual é o da versão 1.4.0.
 
-**Versão atual: 1.5.1** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.5.1](#novidades-da-versão-151).
+**Versão atual: 1.6.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.6.0](#novidades-da-versão-160).
 
 ---
 
@@ -35,7 +35,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.6.0 (em teste)](#novidades-da-versão-160-em-teste)
+12. [Novidades da versão 1.6.0](#novidades-da-versão-160)
 13. [Novidades da versão 1.5.1](#novidades-da-versão-151)
 14. [Novidades da versão 1.5.0](#novidades-da-versão-150)
 15. [Novidades da versão 1.4.0](#novidades-da-versão-140)
@@ -385,10 +385,11 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
 
-## Novidades da versão 1.6.0 (em teste)
+## Novidades da versão 1.6.0
 
 - **Aba ENEM:** gabaritos oficiais de 2020 a 2025, questões completas de 2023 com as figuras originais, conferência de respostas por área e temas e competências da redação (veja a [seção acima](#provas-e-gabaritos-do-enem)).
 - **Do ENEM para o Banco:** qualquer questão oficial vai para o Banco de questões com um clique, já com o gabarito.
+- **Ícone do Atlas no aplicativo Android**, igual ao do computador.
 - **Importar turma do SGE:** no Atlas instalado, entre no SGE numa janela do próprio Atlas e traga a lista de estudantes da turma (veja [Passo 1: Turma](#passo-1-turma-só-na-primeira-vez)). A senha não fica guardada.
 
 ## Novidades da versão 1.5.1
