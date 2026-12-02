@@ -1,14 +1,16 @@
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { parseRosterTextDetailed } from '../../shared/roster.js';
+import { rosterFromPage } from '../../shared/sge-roster.js';
 import { askText, askYesNo } from '../lib/ask.js';
 
 let root;
 let requestTimer;
-const state = { roster: [], classes: [], classId: '', className: '', preview: null, duplicates: [], error: '', search: '', matches: [], history: null, moving: null, targetClassId: '', includeArchived: false, requests:[] };
+const state = { sge: { available: false, opened: false, reading: false, message: '', diagnostic: '' }, importNote: '', roster: [], classes: [], classId: '', className: '', preview: null, duplicates: [], error: '', search: '', matches: [], history: null, moving: null, targetClassId: '', includeArchived: false, requests:[] };
 
 export function mount(el) { root = el; render(); }
 export async function activate() {
+  api('/api/sge/status').then((status) => { state.sge.available = !!status.available; render(); }).catch(() => {});
   state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
   if (!state.classId && state.classes.length) state.classId = state.classes[0].id;
   syncClassName();
@@ -76,16 +78,56 @@ async function readFile(file) {
   return parseRosterTextDetailed(await file.text());
 }
 
-function propose(result) {
+function propose(result, note = '') {
   const { rows, duplicates = [] } = Array.isArray(result) ? { rows: result } : result;
   state.error = rows.length ? '' : 'Não encontrei alunos. Use linhas como "3;Nome do aluno" ou uma planilha com número, nome e turma.';
   state.preview = rows.length ? rows : null;
+  state.importNote = rows.length ? note : '';
   state.duplicates = duplicates;
   if (rows.length) {
     const detected = [...new Set(rows.map((r) => r.className).filter(Boolean))][0];
     if (detected) setTargetClassName(detected);
   }
   render();
+}
+
+// ---------- importação pelo SGE (SEDUC-TO): o professor entra no SGE numa janela do Atlas instalado
+async function openSge() {
+  try { await api('/api/sge/open', { method: 'POST' }); state.sge.opened = true; state.sge.message = ''; state.sge.diagnostic = ''; render(); }
+  catch (error) { toast(error.message); }
+}
+async function readSge() {
+  state.sge.reading = true; state.sge.message = ''; state.sge.diagnostic = ''; render();
+  try {
+    const { page } = await api('/api/sge/read', { method: 'POST' });
+    const result = rosterFromPage(page);
+    if (result.partial) {
+      state.sge.message = `A página do SGE mostra só ${result.partial.shown} de ${result.partial.total} estudantes. No SGE, escolha mostrar todos os registros e clique em “Ler a turma” de novo.`;
+      return;
+    }
+    const notes = [
+      result.skipped && `${plural(result.skipped, 'estudante transferido ou remanejado ficou', 'estudantes transferidos ou remanejados ficaram')} de fora.`,
+      result.numbered && 'O SGE não mostrou o número de chamada: os números seguem a ordem da lista. Confira antes de importar.',
+    ].filter(Boolean);
+    propose({ rows: result.rows.map((row) => ({ ...row, className: result.className || undefined })) }, `Lido do SGE.${notes.length ? ' ' + notes.join(' ') : ''}`);
+  } catch (error) {
+    state.sge.message = error.message;
+    state.sge.diagnostic = error.diagnostic || '';
+  } finally { state.sge.reading = false; render(); }
+}
+function sgePanel() {
+  if (!state.sge.available) return null;
+  return h('div', { class: 'atlas-sge-panel stack-s' },
+    h('div', { class: 'row between' },
+      h('div', { class: 'stack-xs' }, h('strong', {}, 'Importar do SGE'), h('span', { class: 'caption' }, 'Entre no SGE com seu usuário e senha. O Atlas não vê nem guarda a senha.')),
+      h('button', { class: 'btn secondary', type: 'button', onclick: openSge }, state.sge.opened ? 'Mostrar o SGE' : 'Abrir o SGE')),
+    state.sge.opened && h('ol', { class: 'caption sge-steps' },
+      h('li', {}, 'Na janela do SGE, entre com seu usuário e senha.'),
+      h('li', {}, 'Abra Escolha a turma → Estudantes.'),
+      h('li', {}, 'Volte aqui e clique em Ler a turma.')),
+    state.sge.opened && h('div', {}, h('button', { class: 'btn', type: 'button', disabled: state.sge.reading, onclick: readSge }, state.sge.reading ? 'Lendo…' : 'Ler a turma aberta no SGE')),
+    state.sge.message && h('p', { class: 'notice warn', role: 'alert' }, state.sge.message),
+    state.sge.diagnostic && h('details', {}, h('summary', { class: 'caption' }, 'Detalhes para o suporte (sem nomes de estudantes)'), h('p', { class: 'caption' }, state.sge.diagnostic)));
 }
 
 function setTargetClassName(name) {
@@ -241,6 +283,7 @@ function render() {
       ? h('div', { class: 'stack-s' },
         h('h2', { class: 'headline' }, `${plural(state.preview.length, 'aluno encontrado', 'alunos encontrados')}`),
         previewClass(state.preview),
+        state.importNote && h('p', { class: 'notice' }, state.importNote),
         state.duplicates.length > 0 && h('div', { class: 'notice warn' }, `${state.duplicates.length} números de chamada repetidos foram consolidados na prévia: ${state.duplicates.map((d) => `${d.number} (${d.count} ocorrências)`).join(', ')}. Confira os nomes antes de importar.`),
         h('label', { class: 'field' }, h('span', {}, 'Nome da turma'), h('input', { value: state.className, placeholder: 'Ex.: 13.01 / 1ª série', oninput: (e) => setTargetClassName(e.target.value) })),
         studentList(state.preview, 8),
@@ -263,6 +306,7 @@ function render() {
           picker,
           h('label', { class: 'btn', for: 'roster-file' }, 'Escolher arquivo'),
           h('p', { class: 'caption' }, 'Ou arraste e solte aqui · PDF, XLSX, CSV ou TXT')),
+        sgePanel(),
         h('details', {}, h('summary', { class: 'caption', style: 'cursor:pointer' }, 'Ou cole a lista manualmente'),
           h('div', { class: 'stack-s', style: 'margin-top:12px' }, textarea, h('div', {}, h('button', { class: 'btn secondary', onclick: () => propose(parseRosterTextDetailed(textarea.value)) }, 'Ler lista')))),
         state.error && h('p', { class: 'error', role: 'alert' }, state.error)),

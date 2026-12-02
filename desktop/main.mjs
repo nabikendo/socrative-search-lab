@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { createApp } from '../server.mjs';
 import { createProfileManager, MAIN_PROFILE } from './profiles.mjs';
+import { createSgeWindow } from './sge.mjs';
 import { updateSafety } from './update-safety.mjs';
 
 const { autoUpdater } = updater;
@@ -214,7 +215,9 @@ async function start() {
   const secretBox = safeStorage.isEncryptionAvailable()
     ? { encrypt: (text) => safeStorage.encryptString(text).toString('base64'), decrypt: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')) }
     : undefined;
-  atlas = createApp({ dataDir, pin, exportDir, secretBox, clearAppCache: clearWebCache, desktopProfiles: {
+  // Janela do SGE (SEDUC-TO) para importar turmas: o professor faz o login no próprio site.
+  const sge = createSgeWindow();
+  atlas = createApp({ dataDir, pin, exportDir, secretBox, clearAppCache: clearWebCache, sge, desktopProfiles: {
     list: () => manager.list(),
     create: (name, profilePin) => manager.create(name, profilePin),
     rename: (id, name) => { const result = manager.rename(id, name); if (id === activeProfile && window) window.setTitle(`Atlas — ${result.name}`); return result; },
@@ -258,6 +261,7 @@ async function start() {
     ...(process.platform === 'linux' ? { icon: path.join(app.getAppPath(), 'build', 'icons', '256x256.png') } : {}),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
   });
+  window.on('closed', () => sge.close()); // a janela do SGE não fica aberta sozinha
   buildMenu = () => Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'Atlas', submenu: [
       ...(!profile ? [{ label: 'Mostrar PIN do perfil principal', click: () => dialog.showMessageBox(window, { type: 'info', title: 'PIN do professor', message: 'Seu PIN: ' + pin }) }] : []),

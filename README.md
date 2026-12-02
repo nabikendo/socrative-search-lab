@@ -138,6 +138,8 @@ Se ainda não há pacote na página Releases:
 
 Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**, planilha **.xlsx**, **.csv** ou texto colado, no formato `número;nome;turma`. No Diário da SEDUC-TO, a turma do cabeçalho é aplicada aos alunos de todas as páginas. O Atlas mostra uma prévia e destaca números repetidos; confira antes de importar. Cada turma fica salva separadamente, e importar uma lista não apaga as outras.
 
+**Importar do SGE (Atlas instalado no Windows ou no Linux):** na aba **Turma**, clique em **Abrir o SGE**. O site do SGE abre numa janela do próprio Atlas: entre com o **seu usuário e senha** (o Atlas não vê nem guarda a senha), vá em **Escolha a turma → Estudantes**, volte ao Atlas e clique em **Ler a turma aberta no SGE**. O Atlas mostra a prévia com os números de chamada e os nomes, deixa de fora os transferidos e remanejados e só salva depois que você confere. Ao fechar a janela do SGE, o login é apagado. Se a lista do SGE estiver dividida em páginas, escolha mostrar todos os registros antes de ler.
+
 ![Aba Turma](docs/img/turma.png)
 
 ### Passo 2: Prova
@@ -387,6 +389,7 @@ Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/area
 
 - **Aba ENEM:** gabaritos oficiais de 2020 a 2025, questões completas de 2023 com as figuras originais, conferência de respostas por área e temas e competências da redação (veja a [seção acima](#provas-e-gabaritos-do-enem)).
 - **Do ENEM para o Banco:** qualquer questão oficial vai para o Banco de questões com um clique, já com o gabarito.
+- **Importar turma do SGE:** no Atlas instalado, entre no SGE numa janela do próprio Atlas e traga a lista de estudantes da turma (veja [Passo 1: Turma](#passo-1-turma-só-na-primeira-vez)). A senha não fica guardada.
 
 ## Novidades da versão 1.5.1
 
