@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.6.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.6.0](#novidades-da-versão-160).
+**Versão atual: 1.6.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.6.0](#novidades-da-versão-160). Em teste (beta): a [1.7.0](#novidades-da-versão-170-beta), com todas as turmas do SGE de uma vez e visual mais limpo.
 
 ---
 
@@ -35,11 +35,12 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-13. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-14. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-15. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-16. [Licença](#licença)
+12. [Novidades da versão 1.7.0 (beta)](#novidades-da-versão-170-beta)
+13. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+14. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+15. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+16. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+17. [Licença](#licença)
 
 ---
 
@@ -138,7 +139,13 @@ Se ainda não há pacote na página Releases:
 
 Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**, planilha **.xlsx**, **.csv** ou texto colado, no formato `número;nome;turma`. No Diário da SEDUC-TO, a turma do cabeçalho é aplicada aos alunos de todas as páginas. O Atlas mostra uma prévia e destaca números repetidos; confira antes de importar. Cada turma fica salva separadamente, e importar uma lista não apaga as outras.
 
-**Importar do SGE (Atlas instalado no Windows ou no Linux):** na aba **Turma**, clique em **Abrir o SGE**. O site do SGE abre numa janela do próprio Atlas: entre com o **seu usuário e senha** (o Atlas não vê nem guarda a senha), vá em **Escolha a turma → Estudantes**, volte ao Atlas e clique em **Ler a turma aberta no SGE**. O Atlas mostra a prévia com os números de chamada e os nomes, deixa de fora os transferidos e remanejados e só salva depois que você confere. Ao fechar a janela do SGE, o login é apagado. Se a lista do SGE estiver dividida em páginas, escolha mostrar todos os registros antes de ler.
+**Importar do SGE (Atlas instalado no Windows ou no Linux):** na aba **Turma**, clique em **Importar do SGE**. O site do SGE abre numa janela do próprio Atlas: entre com o **seu usuário e senha** (o Atlas não vê nem guarda a senha). Pronto: depois do login, o Atlas percorre **todas as suas turmas**, abre **Estudantes** de cada uma, lê os números de chamada e os nomes e **salva sozinho**. Você não precisa abrir nenhuma turma nem voltar ao Atlas. Uma barra mostra o andamento; no fim aparece uma grade com cada turma: **Nova**, **Atualizada**, **Sem mudanças** ou **Não lida** (com o motivo).
+
+- Turmas que já existem no Atlas com o mesmo nome (ou o mesmo código, como `13.01`) são atualizadas; as outras são criadas com o código curto. O histórico das provas é mantido.
+- Transferidos e remanejados ficam de fora. Listas paginadas são lidas inteiras.
+- Antes da primeira gravação, o Atlas guarda uma **cópia de segurança** (Configurações › Limpeza › Backups de segurança).
+- No fim, a janela do SGE fecha e o login é apagado. Não use a janela do SGE enquanto a leitura acontece.
+- Se alguma turma não for lida, use **Ler uma turma manualmente** no resumo (abra a turma no SGE e clique em **Ler a turma aberta**: aí você confere antes de salvar).
 
 ![Aba Turma](docs/img/turma.png)
 
@@ -201,11 +208,14 @@ Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o
 
 Faça um teste com Internet desligada e alguns alunos fictícios: abra a prova em um aparelho, responda, desligue o Wi‑Fi por um minuto (aparece "Sem conexão" e as respostas ficam guardadas no aparelho), religue, envie e baixe a planilha.
 
+### A aba Turma
+
+As turmas aparecem numa **grade de cartões**; toque numa turma para ver a lista. Cada aluno tem um menu **⋯** com *Editar nome ou número*, *Histórico de provas*, *Adaptações* e *Transferir de turma*. O **⋯** do cartão da turma tem *Atualizar lista por arquivo*, *Arquivar* e *Excluir*; o **⋯** do topo tem *Importar de um arquivo (nova turma)*, *Criar turma vazia* e *Mostrar turmas arquivadas*. A busca procura o aluno em todas as turmas.
+
 ### A aba Ajuda
 
-- **Primeiros passos:** o guia de 5 passos, mais os botões **Criar prova de exemplo** e **Criar alunos de teste** (só funciona se a lista de alunos estiver vazia), para você ensaiar sem alunos de verdade.
+- **Primeiros passos:** o guia rápido, **Rever boas-vindas** e os botões **Criar prova de exemplo** e **Criar alunos de teste** (só funciona se a lista de alunos estiver vazia), para você ensaiar sem alunos de verdade.
 - **Testar a conexão:** uma lista de verificação que se atualiza sozinha: o Atlas está funcionando, qual endereço os alunos devem usar (e se ele responde), se a porta é a padrão, se há prova aberta, se a turma foi importada, onde ficam as cópias automáticas e **quantos aparelhos de alunos já conectaram**. Se nenhum conectou, ela explica o que conferir (Wi‑Fi, Firewall).
-- **Backup e restauração:** **Baixar backup agora** gera um único arquivo `.atlas` com turma, provas, respostas e anexos. **Restaurar de um backup…** devolve tudo a esse estado; antes da troca o Atlas guarda uma cópia do estado atual em `data/backups`.
 - **Dúvidas frequentes.**
 
 ### Presença em tempo real (aba Resultados)
@@ -216,11 +226,22 @@ Na prova, o aluno tem o botão **✋ Pedir ajuda**, avisos aos 5 e a 1 minuto do
 
 ### Configurações (ícone de engrenagem)
 
-- **Geral:** tema, tamanho da fonte e padrões de prova.
+As configurações abrem numa **grade de cartões agrupados**, como os Ajustes do celular. Toque num cartão para abrir; **‹ Configurações** volta para a grade.
+
+| Grupo | Cartões |
+| --- | --- |
+| Geral | Aparência · Provas |
+| Conta | Perfis · Inteligência artificial |
+| Rede e segurança | Segurança · Rede e sobre |
+| Dados | Backup e privacidade · Limpeza · Modo de teste |
+
+- **Aparência:** tema, tamanho da fonte, alto contraste, modo compacto e modo apresentação (chaves liga/desliga).
+- **Provas:** tempo padrão, embaralhar, gabarito após o envio e som ao receber entrega.
+- **Backup e privacidade:** **Baixar backup agora** gera um único arquivo `.atlas` com turmas, provas, respostas e anexos; **Restaurar…** devolve tudo a esse estado (antes da troca o Atlas guarda uma cópia do estado atual). Também ficam aqui as cópias automáticas (frequência e quantidade), o histórico de ações e a anonimização de registros antigos.
 - **Perfis** (aplicativo para computador): cada professor tem seu perfil, com turmas, alunos, avaliações, resultados, preferências e IA separados. Dá para criar, renomear, trocar o PIN, abrir e excluir perfis. Ao excluir, o Atlas oferece salvar uma cópia `.atlas` em `Documentos\Atlas\PerfisExcluidos`.
 - **Inteligência artificial:** escolha qual IA elabora e qual analisa as questões (aba Descritores). A IA é sempre em nuvem (a local foi removida): ChatGPT, Claude, Gemini, DeepSeek, Groq, OpenRouter, Mistral, xAI ou qualquer serviço compatível com OpenAI funcionam com a sua chave de API. Use **Testar conexão** antes de salvar. A chave fica só neste computador (criptografada no aplicativo para Windows) e nunca é mostrada de novo. Com IA na nuvem, o enunciado, o descritor e o texto-base são enviados ao provedor; dados de alunos nunca são.
 - **Segurança:** modo da rede (`http` com proteções, `auto` ou `https`), validade do acesso do aluno e o diagnóstico `/diag/https` para testar os Chromebooks antes de ligar o HTTPS.
-- **Dados e limpeza:** backup, e limpeza com alcance individual (um aluno ou participante), por prova, por turma ou do perfil inteiro: avaliações em elaboração, reiniciar prova em andamento, desconectar participantes, apagar resultados, redefinir turmas e alunos, limpar cache, restaurar configurações, remover chaves de IA e restaurar o perfil de fábrica. Antes de apagar, o Atlas mostra o que será afetado, pede para digitar **APAGAR** e guarda uma cópia de segurança (as 10 mais recentes).
+- **Limpeza:** limpeza com alcance individual (um aluno ou participante), por prova, por turma ou do perfil inteiro: avaliações em elaboração, reiniciar prova em andamento, desconectar participantes, apagar resultados, redefinir turmas e alunos, limpar cache, restaurar configurações, remover chaves de IA e restaurar o perfil de fábrica. Antes de apagar, o Atlas mostra o que será afetado, pede para digitar **APAGAR** e guarda uma cópia de segurança (as 10 mais recentes).
 - **Modo de teste:** cria uma turma, provas e resultados fictícios num banco separado. Uma faixa amarela avisa que o modo está ativo; os dados reais não são lidos nem alterados, e backup, restauração e cópias automáticas ficam bloqueados enquanto ele estiver ligado. Não é possível ativá-lo com uma prova real aberta.
 
 ## 4. Como as notas funcionam
@@ -303,7 +324,7 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 
 No pacote ZIP, tudo fica na pasta `data/`. No Atlas instalado, fica na pasta de dados do seu usuário: `%APPDATA%\Atlas\data` no Windows e `~/.config/Atlas/data` no Linux (cada perfil extra tem a sua pasta ao lado). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
 
-- **Backup pelo painel (recomendado):** aba **Ajuda → Baixar backup agora**. Para voltar, **Restaurar de um backup…**.
+- **Backup pelo painel (recomendado):** **Configurações › Backup e privacidade › Baixar backup agora**. Para voltar, **Restaurar…**.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
 - **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas.
 - **Atualizar o Atlas:** na versão instalada (Windows, `.deb` ou AppImage no Linux), o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar (no Linux, pede a sua senha para instalar). Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
@@ -326,9 +347,9 @@ Scripts úteis: `npm test`, `npm run test:coverage` (cobertura de testes), `npm 
 
 ```text
 server.mjs        servidor HTTP, rotas e regras de acesso
-lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limpeza, modo de teste, SGE e dados do ENEM (lib/enem-data)
+lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limpeza, modo de teste, SGE (sge-import.mjs lê todas as turmas) e dados do ENEM (lib/enem-data)
 shared/           regras de prova, notas, embaralhamento, leitura de listas e matrizes ENEM/SAEB (usadas no servidor e no navegador)
-src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações)
+src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações em grade)
 src/prova.js      tela do aluno, com fila offline
 src/styles/       sistema de design (claro e escuro, sem fontes externas)
 desktop/          aplicativo para computador (Electron): janela, perfis, atualizações, firewall e janela do SGE
@@ -384,6 +405,14 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.7.0 (beta)
+
+- **Todas as turmas do SGE de uma vez:** em **Turma › Importar do SGE**, o professor só faz o login. O Atlas lê cada turma sozinho e salva, sem precisar abrir turma por turma (veja [Passo 1: Turma](#passo-1-turma-só-na-primeira-vez)).
+- **Visual mais limpo**, no estilo dos apps da Apple: fundo neutro, cartões brancos, um só tom de azul e menos texto na tela.
+- **Grades de cartões:** turmas, resultado da importação e configurações aparecem em grade.
+- **Ações num menu ⋯:** cada aluno tem um único botão ⋯ em vez de quatro links.
+- **Configurações agrupadas** (Geral, Conta, Rede e segurança, Dados). Backup, histórico e privacidade saíram da Ajuda e foram para **Configurações › Backup e privacidade**.
 
 ## Novidades da versão 1.6.0
 

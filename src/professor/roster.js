@@ -6,11 +6,12 @@ import { askText, askYesNo } from '../lib/ask.js';
 
 let root;
 let requestTimer;
-const state = { sge: { available: false, opened: false, reading: false, message: '', diagnostic: '' }, importNote: '', roster: [], classes: [], classId: '', className: '', preview: null, duplicates: [], error: '', search: '', matches: [], history: null, moving: null, targetClassId: '', includeArchived: false, requests:[] };
+const state = { job: null, importOpen: false, sge: { available: false, opened: false, reading: false, message: '', diagnostic: '' }, importNote: '', roster: [], classes: [], classId: '', className: '', preview: null, duplicates: [], error: '', search: '', matches: [], history: null, moving: null, targetClassId: '', includeArchived: false, requests:[] };
 
 export function mount(el) { root = el; render(); }
 export async function activate() {
   api('/api/sge/status').then((status) => { state.sge.available = !!status.available; render(); }).catch(() => {});
+  api('/api/sge/import-all').then(({ job }) => { if (job && !state.job) { state.job = { ...job, dismissed: job.phase !== 'login' && job.phase !== 'reading' }; render(); if (jobRunning()) pollJob(); } }).catch(() => {});
   state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
   if (!state.classId && state.classes.length) state.classId = state.classes[0].id;
   syncClassName();
@@ -115,20 +116,6 @@ async function readSge() {
     state.sge.diagnostic = error.diagnostic || '';
   } finally { state.sge.reading = false; render(); }
 }
-function sgePanel() {
-  if (!state.sge.available) return null;
-  return h('div', { class: 'atlas-sge-panel stack-s' },
-    h('div', { class: 'row between' },
-      h('div', { class: 'stack-xs' }, h('strong', {}, 'Importar do SGE'), h('span', { class: 'caption' }, 'Entre no SGE com seu usuário e senha. O Atlas não vê nem guarda a senha.')),
-      h('button', { class: 'btn secondary', type: 'button', onclick: openSge }, state.sge.opened ? 'Mostrar o SGE' : 'Abrir o SGE')),
-    state.sge.opened && h('ol', { class: 'caption sge-steps' },
-      h('li', {}, 'Na janela do SGE, entre com seu usuário e senha.'),
-      h('li', {}, 'Abra Escolha a turma → Estudantes.'),
-      h('li', {}, 'Volte aqui e clique em Ler a turma.')),
-    state.sge.opened && h('div', {}, h('button', { class: 'btn', type: 'button', disabled: state.sge.reading, onclick: readSge }, state.sge.reading ? 'Lendo…' : 'Ler a turma aberta no SGE')),
-    state.sge.message && h('p', { class: 'notice warn', role: 'alert' }, state.sge.message),
-    state.sge.diagnostic && h('details', {}, h('summary', { class: 'caption' }, 'Detalhes para o suporte (sem nomes de estudantes)'), h('p', { class: 'caption' }, state.sge.diagnostic)));
-}
 
 function setTargetClassName(name) {
   state.className = name;
@@ -204,11 +191,12 @@ async function createEmptyClass() {
 function studentList(rows, limit, actions = false) {
   const shown = limit ? rows.slice(0, limit) : rows;
   return h('div', { class: 'list' },
-    shown.map((s) => h('div', { class: 'list-row' }, h('span', { class: 'num' }, s.number), h('span', { class: 'grow' }, s.name), s.className && h('span', { class: 'meta' }, s.className), actions && h('div', { class:'row' },
-      h('button', { class:'btn quiet', onclick:() => renameStudent({ ...s, classId:s.classId || state.classId }) }, 'Editar nome'),
-      s.id && h('button', { class:'btn quiet', onclick:() => showHistory(s) }, 'Histórico'),
-      s.id && h('button', { class:'btn quiet', onclick: () => editAccommodation(s) }, 'Adaptações'),
-      s.id && h('button', { class:'btn quiet', onclick:() => { state.moving=s; state.targetClassId=''; render(); } }, 'Transferir')))),
+    shown.map((s) => h('div', { class: 'list-row' }, h('span', { class: 'num' }, s.number), h('span', { class: 'grow' }, s.name), s.className && h('span', { class: 'meta' }, s.className), actions && menu(`Ações de ${s.name}`, [
+      ['Editar nome ou número', () => renameStudent({ ...s, classId: s.classId || state.classId })],
+      s.id && ['Histórico de provas', () => showHistory(s)],
+      s.id && ['Adaptações', () => editAccommodation(s)],
+      s.id && ['Transferir de turma', () => { state.moving = s; state.targetClassId = ''; render(); }],
+    ]))),
     limit && rows.length > limit && h('div', { class: 'list-row meta' }, `e mais ${rows.length - limit}…`));
 }
 
@@ -229,99 +217,197 @@ async function handleRosterFile(file) {
   if (!file) return;
   try { propose(await readFile(file)); } catch (error) { state.error = error.message || 'Não consegui ler este arquivo.'; render(); }
 }
+// ---------- importar TODAS as turmas do SGE: o professor só faz o login; o Atlas lê e salva cada turma
+let jobTimer;
+async function startImportAll() {
+  try {
+    state.job = (await api('/api/sge/import-all', { method: 'POST' })).job;
+    state.sge.message = ''; render(); pollJob();
+  } catch (error) { toast(error.message); }
+}
+async function cancelImportAll() {
+  try { state.job = (await api('/api/sge/import-all/cancel', { method: 'POST' })).job; render(); } catch (error) { toast(error.message); }
+}
+const jobRunning = () => state.job && (state.job.phase === 'login' || state.job.phase === 'reading');
+function pollJob() {
+  clearTimeout(jobTimer);
+  jobTimer = setTimeout(async () => {
+    try {
+      const before = state.job?.done;
+      state.job = (await api('/api/sge/import-all')).job;
+      if (!jobRunning() || state.job?.done !== before) {
+        state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
+        if (!state.classes.some((c) => c.id === state.classId)) { state.classId = state.classes[0]?.id || ''; syncClassName(); }
+        await loadClassRoster();
+      }
+      render();
+    } catch { /* tenta de novo no próximo ciclo */ }
+    if (jobRunning()) pollJob();
+  }, 1500);
+}
+
+const STATUS = { created: ['Nova', 'ok'], updated: ['Atualizada', 'ok'], unchanged: ['Sem mudanças', ''], error: ['Não lida', 'warn'] };
+function jobCard() {
+  const job = state.job;
+  if (!job || job.dismissed) return null;
+  const close = h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.job = { ...job, dismissed: true }; render(); } }, 'Fechar');
+  if (job.phase === 'login') return h('section', { class: 'card stack-s sge-job' },
+    h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Entre no SGE'), h('span', { class: 'spinner', 'aria-hidden': 'true' })),
+    h('p', { class: 'sub' }, 'Na janela do SGE que abriu, entre com seu usuário e senha. Depois do login, o Atlas lê todas as suas turmas e salva sozinho. Não precisa abrir nenhuma turma.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn secondary', type: 'button', onclick: openSge }, 'Mostrar a janela do SGE'),
+      h('button', { class: 'btn quiet', type: 'button', onclick: cancelImportAll }, 'Cancelar')));
+  if (job.phase === 'reading') return h('section', { class: 'card stack-s sge-job' },
+    h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `Lendo turmas do SGE · ${job.done} de ${job.total}`), h('span', { class: 'spinner', 'aria-hidden': 'true' })),
+    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(job.total), 'aria-valuenow': String(job.done) }, h('div', { style: `width:${job.total ? Math.round((job.done / job.total) * 100) : 0}%` })),
+    h('p', { class: 'caption' }, job.current ? `Agora: ${job.current}. Não use a janela do SGE enquanto isso.` : 'Preparando…'),
+    job.results.length > 0 && resultsGrid(job.results),
+    h('div', {}, h('button', { class: 'btn quiet', type: 'button', onclick: cancelImportAll }, 'Parar')));
+  if (job.phase === 'done') {
+    const count = (s) => job.results.filter((r) => r.status === s).length;
+    const parts = [[count('created'), 'nova', 'novas'], [count('updated'), 'atualizada', 'atualizadas'], [count('unchanged'), 'sem mudanças', 'sem mudanças'], [count('error'), 'não lida', 'não lidas']]
+      .filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
+    return h('section', { class: 'card stack-s sge-job' },
+      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `${plural(job.results.length, 'turma lida', 'turmas lidas')} do SGE`), close),
+      h('p', { class: 'sub' }, `${parts.join(' · ')}.${job.backup ? ' Antes, o Atlas guardou uma cópia de segurança (Configurações › Limpeza).' : ''} A janela do SGE foi fechada e o login apagado.`),
+      resultsGrid(job.results),
+      count('error') > 0 && h('details', { class: 'stack-s' }, h('summary', { class: 'caption' }, 'Ler uma turma manualmente'), sgeManual()));
+  }
+  return h('section', { class: 'card stack-s sge-job' },
+    h('div', { class: 'row between' }, h('h2', { class: 'headline' }, job.phase === 'cancelled' ? 'Importação interrompida' : 'Não consegui importar do SGE'), close),
+    job.message && h('p', { class: 'notice warn', role: 'alert' }, job.message),
+    job.results.length > 0 && resultsGrid(job.results),
+    h('div', {}, h('button', { class: 'btn', type: 'button', onclick: startImportAll }, 'Tentar de novo')));
+}
+function resultsGrid(results) {
+  return h('div', { class: 'tile-grid compact' }, results.map((r) => {
+    const [label, tone] = STATUS[r.status] || ['', ''];
+    const extra = r.status === 'error' ? r.message : [plural(r.students || 0, 'aluno', 'alunos'), r.added ? `+${r.added}` : '', r.removed ? `−${r.removed}` : ''].filter(Boolean).join(' · ');
+    return h('div', { class: 'tile', title: [r.message, ...(r.notes || []), r.diagnostic].filter(Boolean).join('\n') },
+      h('div', { class: 'row between' }, h('strong', { class: 'tile-title' }, r.name), h('span', { class: `badge ${tone}` }, label)),
+      h('span', { class: 'caption' }, extra));
+  }));
+}
+function sgeManual() {
+  return h('div', { class: 'stack-s' },
+    h('p', { class: 'caption' }, 'Abra a turma no SGE (Escolha a turma › Estudantes) e clique em ler. Você confere a lista antes de salvar.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn secondary', type: 'button', onclick: openSge }, state.sge.opened ? 'Mostrar o SGE' : 'Abrir o SGE'),
+      h('button', { class: 'btn secondary', type: 'button', disabled: state.sge.reading, onclick: readSge }, state.sge.reading ? 'Lendo…' : 'Ler a turma aberta')),
+    state.sge.message && h('p', { class: 'notice warn', role: 'alert' }, state.sge.message),
+    state.sge.diagnostic && h('details', {}, h('summary', { class: 'caption' }, 'Detalhes para o suporte (sem nomes de estudantes)'), h('p', { class: 'caption' }, state.sge.diagnostic)));
+}
+
+// Menu "⋯": um botão discreto que abre as ações (estilo dos apps da Apple).
+function menu(label, items) {
+  return h('details', { class: 'kebab' },
+    h('summary', { class: 'menu-btn', 'aria-label': label, title: label }, '⋯'),
+    h('div', { class: 'menu-pop', role: 'menu' }, items.filter(Boolean).map(([text, fn, danger]) => h('button', { type: 'button', role: 'menuitem', class: danger ? 'danger' : '', onclick: (e) => { e.currentTarget.closest('details').open = false; Promise.resolve(fn()).catch((error) => toast(error.message)); } }, text))));
+}
+document.addEventListener('click', (e) => { for (const open of document.querySelectorAll('details.kebab[open]')) if (!open.contains(e.target)) open.open = false; });
+
+async function toggleArchive() {
+  const current = state.classes.find((c) => c.id === state.classId);
+  const archived = !!current?.archived;
+  if (!await askYesNo(`${archived ? 'Restaurar' : 'Arquivar'} a turma ${current?.name}? ${archived ? 'Ela voltará à lista ativa.' : 'Ela não aparecerá para novas provas até ser restaurada.'}`)) return;
+  await api(`/api/classes/${state.classId}/archive`, { method: 'POST', body: { archived: !archived } });
+  state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
+  if (!state.classes.some((c) => c.id === state.classId)) { state.classId = state.classes[0]?.id || ''; syncClassName(); await loadClassRoster(); }
+  render();
+}
+
+function importCard(textarea, picker) {
+  return h('section', { class: 'card stack-s atlas-import-card' },
+    h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Importar lista de um arquivo'),
+      state.classes.length > 0 && h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.importOpen = false; render(); } }, 'Fechar')),
+    h('p', { class: 'sub' }, 'Diário de Classe da SEDUC-TO (PDF), Excel, CSV ou texto. Você confere antes de salvar.'),
+    h('label', { class: 'field' }, h('span', {}, 'Turma'), h('input', { value: state.className, placeholder: 'Ex.: 13.01', oninput: (e) => setTargetClassName(e.target.value) })),
+    h('div', { class: 'atlas-upload-panel',
+      ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('dragging'); },
+      ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('dragging'); },
+      ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('dragging'); handleRosterFile(e.dataTransfer?.files?.[0]); },
+    }, picker, h('label', { class: 'btn', for: 'roster-file' }, 'Escolher arquivo'), h('p', { class: 'caption' }, 'ou arraste o arquivo para cá')),
+    h('details', {}, h('summary', { class: 'caption' }, 'Colar a lista'),
+      h('div', { class: 'stack-s', style: 'margin-top:12px' }, textarea, h('div', {}, h('button', { class: 'btn secondary', onclick: () => propose(parseRosterTextDetailed(textarea.value)) }, 'Ler lista')))),
+    state.sge.available && h('details', {}, h('summary', { class: 'caption' }, 'Ler só a turma aberta no SGE'), sgeManual()),
+    state.error && h('p', { class: 'error', role: 'alert' }, state.error));
+}
+
 function render() {
   const currentClass = state.classes.find((item) => item.id === state.classId);
   const textarea = h('textarea', { placeholder: '3;Nome do aluno\n5;Outro aluno', 'aria-label': 'Colar lista de alunos' });
-  const picker = h('input', { type: 'file', accept: '.pdf,.csv,.txt,.xlsx', id: 'roster-file', onchange: async (e) => {
+  const picker = h('input', { type: 'file', accept: '.pdf,.csv,.txt,.xlsx', id: 'roster-file', hidden: true, onchange: async (e) => {
     const file = e.target.files[0]; e.target.value = '';
     await handleRosterFile(file);
   } });
+  const total = state.classes.reduce((sum, c) => sum + (c.students || 0), 0);
+  const searching = state.search.trim().length > 0;
 
   clear(root, h('div', { class: 'stack' },
-    h('div', { class: 'stack-s' },
-      h('div', { class: 'atlas-roster-heading' }, h('div', {}, h('h1', { class: 'title' }, 'Turma'), h('p', { class: 'sub' }, 'Importe sua lista de frequência e organize avaliações por turma.')),
-        h('button', { class: 'btn secondary', onclick: () => createEmptyClass().catch((error) => toast(error.message)) }, 'Criar turma')),
-      state.classes.length > 0 && h('div', { class: 'class-grid', 'aria-label': 'Turmas salvas' },
-        state.classes.map((item) => h('button', {
-          type: 'button', class: 'btn secondary class-tile', 'aria-pressed': String(item.id === state.classId),
-          onclick: async () => {
-            state.classId = item.id;
-            state.className = item.name;
-            await loadClassRoster();
-            render();
-          },
-        }, h('strong', {}, item.name), h('span', {}, `${item.students} alunos${item.archived ? ' · Arquivada' : ''}`)))),
-      (state.classes.length > 0 || state.includeArchived) && h('label', { class:'row caption' }, h('input', { type:'checkbox', checked:state.includeArchived, onchange:async (e) => { state.includeArchived=e.target.checked; state.classes=(await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c)=>c.id===state.classId)) state.classId=state.classes[0]?.id || ''; await loadClassRoster(); render(); } }), 'Mostrar turmas arquivadas'),
-      state.roster.length > 0 && h('p', { class: 'lead' }, `${plural(state.roster.length, 'aluno cadastrado', 'alunos cadastrados')}${state.className ? ` em ${state.className}` : ''}.`)),
+    h('div', { class: 'page-head' },
+      h('p', { class: 'lead' }, state.classes.length ? `${plural(state.classes.length, 'turma', 'turmas')} · ${plural(total, 'aluno', 'alunos')}` : 'Comece trazendo suas turmas.'),
+      h('div', { class: 'row' },
+        state.sge.available && h('button', { class: 'btn', type: 'button', disabled: jobRunning(), onclick: startImportAll }, 'Importar do SGE'),
+        menu('Mais opções da turma', [
+          ['Importar de um arquivo (nova turma)', () => { state.importOpen = true; setTargetClassName(''); render(); }],
+          ['Criar turma vazia', createEmptyClass],
+          [state.includeArchived ? 'Esconder turmas arquivadas' : 'Mostrar turmas arquivadas', async () => { state.includeArchived = !state.includeArchived; state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c) => c.id === state.classId)) state.classId = state.classes[0]?.id || ''; syncClassName(); await loadClassRoster(); render(); }],
+        ]))),
 
-    !state.classes.length && !state.preview && h('ol', { class: 'steps' },
-      step('1', 'Importe a lista de alunos', 'PDF do Diário de Classe, planilha XLSX ou texto.'),
-      step('2', 'Crie a prova', 'Na aba Prova, monte ou importe questões e selecione a turma.'),
-      step('3', 'Abra para os alunos', 'Compartilhe o código e QR Code e acompanhe os envios em tempo real.')),
-    state.classes.length > 0 && h('div', { class:'card stack-s' }, h('h2', { class:'headline' }, 'Buscar aluno'),
-      h('input', { type:'search', value:state.search, placeholder:'Nome ou número de chamada', oninput:(e) => { clearTimeout(state.searchTimer); const term=e.target.value; state.searchTimer=setTimeout(() => searchStudents(term).catch((error)=>toast(error.message)), 250); } }),
-      state.matches.length ? studentList(state.matches, 30, true) : state.search.trim() && h('p', { class:'caption' }, 'Nenhum aluno encontrado.')),
+    jobCard(),
 
-    state.requests.length>0 && h('div',{class:'card stack-s'},h('h2',{class:'headline'},`Pedidos para entrar (${state.requests.length})`),
-      h('p',{class:'sub'},'Confira a identidade do estudante antes de autorizar. Depois da liberação, ele deve tentar entrar novamente.'),
-      h('div',{class:'list'},state.requests.map((request)=>h('div',{class:'list-row'},h('span',{class:'num'},request.number),h('span',{class:'grow'},`${request.name} · ${request.className||request.examTitle}`),
-        h('button',{class:'btn secondary',onclick:()=>answerRequest(request,true)},'Autorizar'),h('button',{class:'btn quiet',onclick:()=>answerRequest(request,false)},'Recusar'))))),
+    state.requests.length > 0 && h('section', { class: 'card stack-s' }, h('h2', { class: 'headline' }, `Pedidos para entrar (${state.requests.length})`),
+      h('p', { class: 'sub' }, 'Confira a identidade do estudante antes de autorizar. Depois da liberação, ele deve tentar entrar novamente.'),
+      h('div', { class: 'list' }, state.requests.map((request) => h('div', { class: 'list-row' }, h('span', { class: 'num' }, request.number), h('span', { class: 'grow' }, `${request.name} · ${request.className || request.examTitle}`),
+        h('button', { class: 'btn secondary', onclick: () => answerRequest(request, true) }, 'Autorizar'), h('button', { class: 'btn quiet', onclick: () => answerRequest(request, false) }, 'Recusar'))))),
 
-    state.moving && h('div', { class:'card row' }, h('span', { class:'grow' }, `Transferir ${state.moving.name} — nº ${state.moving.number}`),
-      h('select', { value:state.targetClassId, onchange:(e)=>{state.targetClassId=e.target.value;} }, h('option',{value:''},'Turma de destino'), state.classes.filter((c)=>!c.archived && c.id!== (state.moving.classId || state.classId)).map((c)=>h('option',{value:c.id},c.name))),
-      h('button',{class:'btn secondary',disabled:!state.targetClassId,onclick:()=>moveStudent()},'Confirmar'),
-      h('button',{class:'btn quiet',onclick:()=>{state.moving=null;render();}},'Cancelar')),
+    !state.classes.length && !state.preview && !jobRunning() && h('section', { class: 'card empty-hero stack-s' },
+      h('h2', { class: 'title-m' }, 'Suas turmas aparecem aqui'),
+      h('p', { class: 'sub' }, state.sge.available ? 'Clique em “Importar do SGE”, entre com seu usuário e o Atlas traz todas as turmas de uma vez. Ou importe o Diário de Classe em PDF.' : 'Importe o Diário de Classe em PDF, uma planilha ou cole a lista.')),
 
-    state.history && h('div', { class:'card stack-s' }, h('div',{class:'row between'},h('h2',{class:'headline'},`Histórico de ${state.history.student.name}`),h('button',{class:'btn quiet',onclick:()=>{state.history=null;render();}},'Fechar')),
-      skillTimeline(state.history.entries),
-      recoveryPlan(state.history.recovery),
-      state.history.error ? h('p',{class:'caption'},state.history.error) : state.history.entries.length ? h('div',{class:'list'},state.history.entries.map((entry)=>h('div',{class:'list-row'},h('span',{class:'grow'},`${entry.title} · ${entry.className || 'Turma não informada'}`),h('span',{class:'badge'},entry.status==='submitted'?'Entregue':'Em andamento'),h('span',{class:'caption'},new Date(entry.startedAt).toLocaleDateString('pt-BR'))))) : h('p',{class:'caption'},'Ainda não há provas registradas para este estudante.')),
-
-
+    state.classes.length > 0 && h('div', { class: 'tile-grid', 'aria-label': 'Turmas' },
+      state.classes.map((item) => h('button', {
+        type: 'button', class: 'tile class-card', 'aria-pressed': String(item.id === state.classId && !searching),
+        onclick: async () => { state.classId = item.id; state.className = item.name; state.search = ''; state.matches = []; state.importOpen = false; await loadClassRoster(); render(); },
+      }, h('strong', { class: 'tile-title' }, item.name), h('span', { class: 'caption' }, `${plural(item.students, 'aluno', 'alunos')}${item.archived ? ' · arquivada' : ''}`)))),
 
     state.preview
-      ? h('div', { class: 'stack-s' },
-        h('h2', { class: 'headline' }, `${plural(state.preview.length, 'aluno encontrado', 'alunos encontrados')}`),
+      ? h('section', { class: 'card stack-s' },
+        h('h2', { class: 'headline' }, plural(state.preview.length, 'aluno encontrado', 'alunos encontrados')),
         previewClass(state.preview),
         state.importNote && h('p', { class: 'notice' }, state.importNote),
         state.duplicates.length > 0 && h('div', { class: 'notice warn' }, `${state.duplicates.length} números de chamada repetidos foram consolidados na prévia: ${state.duplicates.map((d) => `${d.number} (${d.count} ocorrências)`).join(', ')}. Confira os nomes antes de importar.`),
-        h('label', { class: 'field' }, h('span', {}, 'Nome da turma'), h('input', { value: state.className, placeholder: 'Ex.: 13.01 / 1ª série', oninput: (e) => setTargetClassName(e.target.value) })),
+        h('label', { class: 'field' }, h('span', {}, 'Nome da turma'), h('input', { value: state.className, placeholder: 'Ex.: 13.01', oninput: (e) => setTargetClassName(e.target.value) })),
         studentList(state.preview, 8),
-        h('p', { class: 'caption' }, 'A lista será salva separadamente; as outras turmas e o histórico das provas serão preservados.'),
         h('div', { class: 'row' },
           h('button', { class: 'btn', onclick: () => confirmImport().catch((e) => toast(e.message)) }, state.classId ? 'Conferir mudanças' : `Importar ${state.preview.length}`),
           h('button', { class: 'btn secondary', onclick: () => { state.preview = null; state.duplicates = []; render(); } }, 'Cancelar')))
-      : h('div', { class: 'card stack-s atlas-import-card' },
-        h('div', { class: 'row between' }, h('div', {}, h('h2', { class: 'headline' }, 'Importar lista'),
-          h('p', { class: 'sub' }, 'Carregue ou digite a lista de estudantes cadastrados.')),
-          h('span', { class: 'badge ok' }, 'Processamento local')),
-        h('p', { class: 'notice' }, 'Formatos com detecção automática: Diário de Classe SEDUC-TO (PDF), Excel (.xlsx), CSV ou texto. Revise os números e nomes antes de salvar.'),
-        h('label', { class: 'field' }, h('span', {}, 'Nome da turma (identificado automaticamente quando disponível)'), h('input', { value: state.className, placeholder: 'Ex.: 13.01/EM.MAT-ANL', oninput: (e) => setTargetClassName(e.target.value) })),
-        h('div', { class: 'atlas-upload-panel',
-          ondragover: (e) => { e.preventDefault(); e.currentTarget.classList.add('dragging'); },
-          ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('dragging'); },
-          ondrop: (e) => { e.preventDefault(); e.currentTarget.classList.remove('dragging'); handleRosterFile(e.dataTransfer?.files?.[0]); }
-        },
-          h('div', { class: 'eyebrow' }, 'Arquivo da lista de alunos'),
-          picker,
-          h('label', { class: 'btn', for: 'roster-file' }, 'Escolher arquivo'),
-          h('p', { class: 'caption' }, 'Ou arraste e solte aqui · PDF, XLSX, CSV ou TXT')),
-        sgePanel(),
-        h('details', {}, h('summary', { class: 'caption', style: 'cursor:pointer' }, 'Ou cole a lista manualmente'),
-          h('div', { class: 'stack-s', style: 'margin-top:12px' }, textarea, h('div', {}, h('button', { class: 'btn secondary', onclick: () => propose(parseRosterTextDetailed(textarea.value)) }, 'Ler lista')))),
-        state.error && h('p', { class: 'error', role: 'alert' }, state.error)),
+      : (state.importOpen || (!state.classes.length && !jobRunning())) && importCard(textarea, picker),
 
-    state.classId && !state.preview && h('div', { class: 'stack-s' },
-      h('button', { class: 'btn danger', onclick: () => deleteSelectedClass().catch((error) => toast(error.message)) }, 'Excluir turma'),
-      h('div',{class:'row between'},h('h2', { class: 'headline' }, 'Lista atual'), state.classId && h('button',{class:'btn quiet',onclick:async()=>{
-        const current=state.classes.find((c)=>c.id===state.classId);
-        const archived=!!current?.archived;
-        if (!await askYesNo(`${archived?'Restaurar':'Arquivar'} a turma ${current?.name}? ${archived?'Ela voltará à lista ativa.':'Ela não aparecerá para novas provas até ser restaurada.'}`)) return;
-        await api(`/api/classes/${state.classId}/archive`,{method:'POST',body:{archived:!archived}});
-        state.classes=(await api(`/api/classes${state.includeArchived?'?all=1':''}`)).classes;
-        if (!state.classes.some((c)=>c.id===state.classId)) {state.classId=state.classes[0]?.id||''; syncClassName(); await loadClassRoster();}
-        render();
-      }}, currentClass?.archived?'Restaurar turma':'Arquivar turma')), studentList(state.roster.map((s)=>({...s,classId:state.classId})), undefined, true))));
+    state.moving && h('section', { class: 'card row' }, h('span', { class: 'grow' }, `Transferir ${state.moving.name} — nº ${state.moving.number}`),
+      h('select', { value: state.targetClassId, onchange: (e) => { state.targetClassId = e.target.value; } }, h('option', { value: '' }, 'Turma de destino'), state.classes.filter((c) => !c.archived && c.id !== (state.moving.classId || state.classId)).map((c) => h('option', { value: c.id }, c.name))),
+      h('button', { class: 'btn secondary', disabled: !state.targetClassId, onclick: () => moveStudent() }, 'Confirmar'),
+      h('button', { class: 'btn quiet', onclick: () => { state.moving = null; render(); } }, 'Cancelar')),
+
+    state.history && h('section', { class: 'card stack-s' }, h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `Histórico de ${state.history.student.name}`), h('button', { class: 'btn quiet', onclick: () => { state.history = null; render(); } }, 'Fechar')),
+      skillTimeline(state.history.entries),
+      recoveryPlan(state.history.recovery),
+      state.history.error ? h('p', { class: 'caption' }, state.history.error) : state.history.entries.length ? h('div', { class: 'list' }, state.history.entries.map((entry) => h('div', { class: 'list-row' }, h('span', { class: 'grow' }, `${entry.title} · ${entry.className || 'Turma não informada'}`), h('span', { class: 'badge' }, entry.status === 'submitted' ? 'Entregue' : 'Em andamento'), h('span', { class: 'caption' }, new Date(entry.startedAt).toLocaleDateString('pt-BR'))))) : h('p', { class: 'caption' }, 'Ainda não há provas registradas para este estudante.')),
+
+    state.classes.length > 0 && !state.preview && (state.classId || searching) && h('section', { class: 'card stack-s roster-card' },
+      h('div', { class: 'row between roster-head' },
+        h('div', {}, h('h2', { class: 'headline' }, searching ? 'Busca em todas as turmas' : currentClass?.name || 'Turma'),
+          h('p', { class: 'caption' }, searching ? plural(state.matches.length, 'resultado', 'resultados') : `${plural(state.roster.length, 'aluno', 'alunos')}${currentClass?.archived ? ' · arquivada' : ''}`)),
+        h('div', { class: 'row' },
+          h('input', { type: 'search', class: 'search-inline', value: state.search, placeholder: 'Buscar aluno', 'aria-label': 'Buscar aluno em todas as turmas', oninput: (e) => { clearTimeout(state.searchTimer); const term = e.target.value; state.searchTimer = setTimeout(() => searchStudents(term).catch((error) => toast(error.message)), 250); } }),
+          !searching && currentClass && menu(`Ações da turma ${currentClass.name}`, [
+            ['Atualizar lista por arquivo', () => { state.importOpen = true; render(); }],
+            [currentClass.archived ? 'Restaurar turma' : 'Arquivar turma', toggleArchive],
+            ['Excluir turma', deleteSelectedClass, true],
+          ]))),
+      searching
+        ? (state.matches.length ? studentList(state.matches, 30, true) : h('p', { class: 'caption' }, 'Nenhum aluno encontrado.'))
+        : state.roster.length ? studentList(state.roster.map((s) => ({ ...s, classId: state.classId, className: '' })), undefined, true) : h('p', { class: 'caption' }, 'Esta turma ainda não tem alunos.'))));
 }
 
 const step = (n, title, text) => h('li', { class: 'step' }, h('span', { class: 'step-n' }, n), h('div', {}, h('div', { class: 'headline', style: 'font-size:17px' }, title), h('div', { class: 'sub' }, text)));

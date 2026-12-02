@@ -847,7 +847,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // Presença em tempo real, pedido de ajuda e segurança da rede (lib/classroom.mjs).
   registerClassroomRoutes({ route, readJson, readBody, HttpError, limit, store, presence, security, secure, csvCell, lanUrls, studentSession });
   registerEnemRoutes({ route, readJson, HttpError, enem, store });
-  registerSgeRoutes({ route, HttpError, sge, isLoopback, clientIp });
+  registerSgeRoutes({ route, HttpError, sge, isLoopback, clientIp, store, safetyBackup: () => createSafetyBackup(store, 'sge') });
   route('GET', '/api/question-bank', { admin: true }, () => ({ questions: store.listBankQuestions() }));
   route('POST', '/api/question-bank', { admin: true }, async ({ req }) => {
     try { return { question: store.saveBankQuestion(await readJson(req)) }; }

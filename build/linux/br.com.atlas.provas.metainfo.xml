@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.7.0" date="2026-12-02">
+      <description>
+        <p>Importar do SGE traz todas as turmas de uma vez: o professor só faz o login, e o Atlas lê e salva cada turma sozinho, com uma cópia de segurança antes.</p>
+        <p>Visual mais limpo: fundo neutro, turmas e configurações em grade de cartões, ações de cada aluno num menu e configurações agrupadas.</p>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-01">
       <description>
         <p>Nova aba ENEM: gabaritos oficiais de 2020 a 2025, questões completas de 2023 com as figuras originais, conferência de respostas por área e os temas e competências da redação.</p>

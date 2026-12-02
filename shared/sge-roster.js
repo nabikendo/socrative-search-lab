@@ -90,7 +90,8 @@ export function describePage(page) {
 // escolhidas e as tabelas. Em tabelas paginadas (DataTables), lê todas as linhas carregadas, não só a página atual.
 export function collectSgePage() {
   const text = (el) => (el?.innerText ?? el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const tables = [...document.querySelectorAll('table')].map((table) => {
+  // tabelas marcadas como antigas (turma anterior, na importação de todas as turmas) ficam de fora
+  const tables = [...document.querySelectorAll('table:not([data-atlas-old])')].map((table) => {
     const headerRow = table.tHead?.rows[table.tHead.rows.length - 1] || [...table.rows].find((r) => r.querySelector('th'));
     const headers = headerRow ? [...headerRow.cells].map(text) : [];
     let bodyRows = [...(table.tBodies[0]?.rows || table.rows)].filter((r) => r !== headerRow && !r.querySelector('th'));
