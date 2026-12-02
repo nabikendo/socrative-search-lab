@@ -4,7 +4,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 | Professor | Aluno |
 | --- | --- |
-| Mantém turmas e históricos separados, importa o Diário de Classe, reutiliza questões, relaciona itens a descritores do SAEB, abre provas e acompanha a turma ao vivo. Pode habilitar feedback imediato e relatórios individuais em PDF. | Digita o código e o número da lista, confirma o nome e responde **uma questão por vez**, com grade de questões, marcação para revisar e rascunho. As respostas são salvas a cada alteração, mesmo se o Wi‑Fi cair. |
+| Mantém turmas e históricos separados, importa a turma do Diário de Classe ou do SGE, reutiliza questões, relaciona itens às habilidades do ENEM e aos descritores do SAEB, consulta provas e gabaritos oficiais do ENEM, abre provas e acompanha a turma ao vivo. Pode habilitar feedback imediato e relatórios individuais em PDF. | Digita o código e o número da lista, confirma o nome e responde **uma questão por vez**, com grade de questões, marcação para revisar e rascunho. As respostas são salvas a cada alteração, mesmo se o Wi‑Fi cair. |
 
 ![Prova do aluno no computador](docs/img/aluno-desktop.png)
 
@@ -16,7 +16,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 ![Painel de resultados](docs/img/resultados.png)
 
-> As imagens mostram dados de exemplo e são de versões anteriores; o visual atual é o da versão 1.4.0.
+> As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
 **Versão atual: 1.6.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.6.0](#novidades-da-versão-160).
 
@@ -131,8 +131,8 @@ Se ainda não há pacote na página Releases:
 
 ### Antes da aula
 
-1. Dê dois cliques em `Iniciar-Atlas`. **Deixe a janela preta aberta** durante toda a aula; para encerrar, basta fechá-la.
-2. O navegador abre em `/professor`. Digite o **PIN** que aparece na janela preta (6 números). O PIN é sempre o mesmo, fica guardado no arquivo `data/pin.txt`.
+- **Atlas instalado (Windows ou Linux):** abra o **Atlas** pelo menu de aplicativos. O painel do professor abre na própria janela, sem pedir PIN neste computador. Deixe o Atlas aberto durante toda a aula; fechar a janela desliga a prova para os alunos.
+- **Pacote ZIP ou código:** dê dois cliques em `Iniciar-Atlas`. **Deixe a janela preta aberta** durante toda a aula; para encerrar, basta fechá-la. O navegador abre em `/professor`: digite o **PIN** que aparece na janela preta (6 números). O PIN é sempre o mesmo e fica guardado no arquivo `data/pin.txt`.
 
 ### Passo 1: Turma (só na primeira vez)
 
@@ -238,12 +238,12 @@ O Atlas funciona sem Internet; o que costuma falhar é a rede da sala (e os Chro
 
 - **Roteador próprio:** o Wi‑Fi da escola muitas vezes impede que os aparelhos se enxerguem. Um roteador simples, sem Internet, resolve.
 - **Teste dos alunos:** antes da prova, peça que abram o endereço do professor terminado em `/teste`. A página mede a conexão e avisa o professor que o aparelho chegou.
-- **Endereço curto:** o Atlas usa a porta 80 quando possível, então o endereço fica só `http://192.168.x.x/prova`. Se a 80 estiver ocupada, usa a 8080 e o diagnóstico avisa; o QR Code sempre leva a porta certa.
-- **Firewall do Windows:** na primeira abertura o Atlas oferece liberar a rede. Para refazer: menu **Atlas › Liberar no Firewall do Windows**.
-- **Computador acordado:** com uma prova aberta, o Windows não entra em suspensão.
+- **Endereço curto:** no Windows, o Atlas usa a porta 80 quando possível, então o endereço fica só `http://192.168.x.x/prova`. No Linux, ou se a 80 estiver ocupada, usa a 8080 (`http://192.168.x.x:8080/prova`) e o diagnóstico avisa; o QR Code sempre leva a porta certa.
+- **Firewall:** na primeira abertura o Atlas oferece liberar a rede para os alunos. Para refazer: menu **Atlas › Liberar no Firewall do Windows** (no Linux, **Atlas › Liberar no firewall do Linux**).
+- **Computador acordado:** com uma prova aberta, o Atlas instalado impede que o computador entre em suspensão (Windows e Linux).
 - **Saiu da página:** o aluno é avisado de que o professor sabe quando ele sai da prova. Em **Resultados** aparece “Fora da prova” em tempo real, quantas vezes saiu e por quanto tempo. Ao abrir o aluno, a lista mostra o horário de cada saída; os números também vão para a planilha e para o relatório individual. Nada é bloqueado no aparelho do aluno, e o Atlas só registra o fato de a página ter perdido o foco (nunca o que o aluno viu). É um sinal para conversar, não prova de colagem: abrir o PDF em outra aba também conta. Saídas muito curtas e saídas durante uma pausa não entram na conta.
 - **Tempo restante:** quando a prova tem horário de encerramento, o aluno vê o tempo restante pelo relógio do computador do professor.
-- **Cópia automática:** ao encerrar a prova (pelo botão ou pelo horário programado), planilha e backup vão para `Documentos\Atlas\Copias` (menu **Atlas › Abrir pasta das cópias de provas**). Se a pasta Documentos sincroniza com a nuvem, a cópia já sai do computador. O Atlas guarda as 40 cópias mais recentes e apaga as mais antigas.
+- **Cópia automática:** ao encerrar a prova (pelo botão ou pelo horário programado), planilha e backup vão para a pasta **Documentos › Atlas › Copias** (menu **Atlas › Abrir pasta das cópias de provas**). Se a pasta Documentos sincroniza com a nuvem, a cópia já sai do computador. O Atlas guarda as 40 cópias mais recentes e apaga as mais antigas.
 - **Plano B no papel:** na aba **Prova**, menu **Mais ações › Imprimir prova** e **Imprimir gabarito**.
 - **Antes de confiar numa prova valendo nota:** teste com um Chromebook da escola de verdade, desligando o Wi‑Fi por um minuto no meio da prova.
 
@@ -294,20 +294,20 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 - Cada aluno envia a prova **uma única vez**; só o professor reabre.
 - Textos dos alunos e documentos DOCX são exibidos com proteção contra código malicioso, e os arquivos enviados são validados pelo conteúdo.
 - Nenhuma fonte, script ou imagem vem da Internet.
-- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (`Documentos\Atlas\Copias`) contém nomes e respostas: se essa pasta sincroniza com a nuvem, cuide de quem tem acesso à sua conta.
+- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, cuide de quem tem acesso à sua conta.
 - O aluno é avisado de que o professor vê quando ele sai da página da prova; só o horário, a contagem e a duração ficam guardados.
 - No modo padrão (`http`) a rede da sala não usa criptografia: use um Wi‑Fi com senha própria e não compartilhe o código da prova fora da turma. Os modos `https` e `auto` fazem cada aparelho aceitar um aviso de certificado; teste nos Chromebooks da escola antes de usar.
 - Tentativas repetidas de adivinhar números de alunos são barradas, sem travar a sala: até 40 alunos podem entrar ao mesmo tempo, mesmo que a rede os mostre com um único endereço.
 
 ## 8. Dados, backup e atualização
 
-No pacote ZIP, tudo fica na pasta `data/`; no instalador do Windows, na pasta de dados do Atlas do seu usuário (`%APPDATA%\Atlas\data`). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
+No pacote ZIP, tudo fica na pasta `data/`. No Atlas instalado, fica na pasta de dados do seu usuário: `%APPDATA%\Atlas\data` no Windows e `~/.config/Atlas/data` no Linux (cada perfil extra tem a sua pasta ao lado). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
 
 - **Backup pelo painel (recomendado):** aba **Ajuda → Baixar backup agora**. Para voltar, **Restaurar de um backup…**.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
-- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para `Documentos\Atlas\Copias`; as 40 mais recentes ficam guardadas.
+- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas.
 - **Atualizar o Atlas:** na versão instalada (Windows, `.deb` ou AppImage no Linux), o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar (no Linux, pede a sua senha para instalar). Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
-- **Desinstalar:** apague a pasta do Atlas.
+- **Desinstalar:** no Windows, **Configurações › Aplicativos › Atlas › Desinstalar**; no Linux, remova o Atlas pela loja de programas (ou apague o arquivo AppImage); no pacote ZIP, apague a pasta. Os dados das turmas e provas **não** são apagados ao desinstalar: para removê-los, apague também a pasta de dados indicada acima (faça um backup antes).
 
 ## 9. Para quem desenvolve
 
@@ -320,30 +320,30 @@ npm test        # testes automáticos
 npm start       # compila e inicia o servidor (porta 8080)
 ```
 
-Requer Node.js **24 ou mais novo** (recomendado: **26 LTS**; os pacotes ZIP já trazem o Node 26, e o instalador do Windows traz o Electron 43, que embute o Node 24). Variáveis opcionais: `PORT`, `ATLAS_PIN`, `ATLAS_DATA_DIR`, `ATLAS_EXPORT_DIR` (pasta das cópias automáticas). Em vez de variáveis de ambiente, dá para criar um arquivo `atlas.env` ao lado do `server.mjs`, com linhas como `PORT=8080` e `ATLAS_PIN=123456`.
+Requer Node.js **24 ou mais novo** (recomendado: **26 LTS**; os pacotes ZIP já trazem o Node 26, e os instaladores do Windows e do Linux trazem o Electron 43, que embute o Node 24). Variáveis opcionais: `PORT`, `ATLAS_PIN`, `ATLAS_DATA_DIR`, `ATLAS_EXPORT_DIR` (pasta das cópias automáticas). Em vez de variáveis de ambiente, dá para criar um arquivo `atlas.env` ao lado do `server.mjs`, com linhas como `PORT=8080` e `ATLAS_PIN=123456`.
 
 Scripts úteis: `npm test`, `npm run test:coverage` (cobertura de testes), `npm run dev:server` (reinicia sozinho ao salvar).
 
 ```text
 server.mjs        servidor HTTP, rotas e regras de acesso
-lib/              banco SQLite (node:sqlite) e leitura de DOCX
-shared/           regras de prova, notas, embaralhamento e leitura de listas (usadas no servidor e no navegador)
-src/professor/    painel do professor (Turma, Prova, Resultados, Ajuda)
+lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limpeza, modo de teste, SGE e dados do ENEM (lib/enem-data)
+shared/           regras de prova, notas, embaralhamento, leitura de listas e matrizes ENEM/SAEB (usadas no servidor e no navegador)
+src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações)
 src/prova.js      tela do aluno, com fila offline
 src/styles/       sistema de design (claro e escuro, sem fontes externas)
+desktop/          aplicativo para computador (Electron): janela, perfis, atualizações, firewall e janela do SGE
+android/          aplicativo Android (WebView) que abre a prova ou o painel do computador do professor
+build/            ícone e arquivos da loja de aplicativos do Linux
+public/matrizes/  PDF oficial da Matriz de Referência do ENEM
 scripts/          verificação do Node e montagem dos pacotes prontos (package.sh)
-.github/workflows pacotes.yml publica os pacotes ZIP a cada tag `v*`; desktop-windows.yml gera o instalador do Windows
-test/             testes da API
+.github/workflows desktop-windows.yml (instaladores Windows e Linux), android.yml (APK), pacotes.yml (pacotes ZIP), ci.yml (testes)
+test/             testes automáticos
 docs/             AUDIT.md (auditoria de segurança), ROADMAP.md (próximos passos)
 ```
 
-### Publicar uma nova versão com os pacotes prontos
+### Pacotes prontos (ZIP)
 
-```bash
-git tag v1.1.0 && git push origin v1.1.0
-```
-
-O GitHub Actions (`.github/workflows/pacotes.yml`) roda os testes, monta os pacotes para Windows, Mac (Apple e Intel) e Linux, com o Node.js dentro, e os anexa à página Releases. A publicação estável do instalador do Windows já dispara esse fluxo sozinha. Também dá para rodar manualmente em **Actions → Pacotes prontos para usar → Run workflow**.
+O fluxo `.github/workflows/pacotes.yml` roda os testes, monta os pacotes para Windows, Mac (Apple e Intel) e Linux, com o Node.js dentro, e os anexa à página Releases. A publicação de uma versão estável (veja abaixo) já dispara esse fluxo sozinha. Também dá para rodar manualmente em **Actions → Pacotes prontos para usar → Run workflow**, informando a versão (por exemplo, `v1.6.0`).
 
 ### Publicar o aplicativo Android
 
