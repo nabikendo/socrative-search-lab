@@ -200,6 +200,32 @@ try {
       await context.close();
     }
   }
+  // Prova de recuperação: abre a prova encerrada do modo de teste, confere a lista e cria o rascunho.
+  for (const [device, options] of Object.entries(VIEWPORTS)) {
+    const context = await browser.newContext({ ...options, colorScheme: device === 'celular' ? 'dark' : 'light', locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+    await context.addCookies(cookies);
+    const page = await context.newPage();
+    await page.goto(`${base}/professor#inicio`);
+    await page.waitForSelector('#app:not([hidden])');
+    await page.evaluate((id) => {
+      globalThis.sessionStorage.setItem('atlas.resultsExam', id);
+      globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' }));
+    }, exams.find((exam) => exam.status === 'closed').id);
+    const card = page.locator('details.recovery');
+    await card.locator('summary').click();
+    await settle(page);
+    await card.locator('input[type=checkbox]:not(:checked)').first().check();
+    await page.waitForTimeout(4500); // a tela se atualiza a cada 4 s: a escolha precisa continuar lá
+    await card.scrollIntoViewIfNeeded();
+    await shot(page, `${device}-recuperacao-escolha`, device === 'computador');
+    const label = await card.locator('button').textContent();
+    await card.locator('button').click();
+    await page.waitForFunction(() => globalThis.document.querySelector('#tab-prova input[placeholder^="Ex.: Ligações"]')?.value.startsWith('Recuperação'), null, { timeout: 10000 });
+    await settle(page);
+    await shot(page, `${device}-recuperacao-rascunho`, device === 'computador');
+    console.log(`Prova de recuperação (${device}): ${label}`);
+    await context.close();
+  }
   console.log(`Capturas salvas em ${out}`);
 } finally {
   await browser.close();

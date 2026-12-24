@@ -197,6 +197,7 @@ Na aba **Resultados**, em tempo real:
 - quantos alunos estão online e quantos já enviaram, e **quem está fora da página da prova** agora (veja a seção 5);
 - a **média** da turma;
 - o **desempenho por questão** (% de acerto e o erro mais comum), para ver o que a turma não aprendeu;
+- **Prova de recuperação**: o Atlas ordena as questões que a turma menos acertou (no celular, no computador ou no papel corrigido pela câmera), você escolhe quais entram e ele cria o rascunho na aba **Prova**;
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
