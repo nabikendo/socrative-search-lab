@@ -12,6 +12,7 @@ import JSZip from 'jszip';
 import { openStore, BackupError } from './lib/store.mjs';
 import { openEnemStore } from './lib/enem-store.mjs';
 import { registerEnemRoutes } from './lib/enem-routes.mjs';
+import { registerQuestionPackRoutes } from './lib/question-packs.mjs';
 import { registerSgeRoutes } from './lib/sge-routes.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
@@ -861,6 +862,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // Presença em tempo real, pedido de ajuda e segurança da rede (lib/classroom.mjs).
   registerClassroomRoutes({ route, readJson, readBody, HttpError, limit, store, presence, security, secure, csvCell, lanUrls, studentSession });
   registerEnemRoutes({ route, readJson, HttpError, enem, store });
+  registerQuestionPackRoutes({ route, readJson, HttpError, store });
   registerSgeRoutes({ route, HttpError, sge, isLoopback, clientIp, store, safetyBackup: () => createSafetyBackup(store, 'sge') });
   route('GET', '/api/question-bank', { admin: true }, () => ({ questions: store.listBankQuestions() }));
   route('POST', '/api/question-bank', { admin: true }, async ({ req }) => {

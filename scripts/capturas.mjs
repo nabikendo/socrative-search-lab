@@ -200,6 +200,65 @@ try {
       await context.close();
     }
   }
+  // Questões prontas: pelo painel, do Banco até a prova salva; depois, a tela do aluno com equação, tabela e gráfico.
+  {
+    const context = await browser.newContext({ ...VIEWPORTS.computador, locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+    await context.addCookies(cookies);
+    const page = await context.newPage();
+    await page.goto(`${base}/professor#inicio`);
+    await page.waitForSelector('#app:not([hidden])');
+    const goto = async (name) => { await page.evaluate((tab) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab })), name); await settle(page); };
+    const topicos = ['Cinética química', 'Equilíbrio químico', 'Eletroquímica'];
+    await goto('banco');
+    await page.getByRole('button', { name: 'Questões prontas' }).click();
+    await page.waitForSelector('dialog.atlas-bank-editor[open]');
+    await settle(page);
+    await shot(page, 'banco-prontas-escolher', false);
+    await page.getByRole('button', { name: 'Adicionar ao Banco' }).click();
+    await page.waitForSelector('dialog.atlas-bank-editor', { state: 'detached' });
+    await settle(page);
+    for (const [i, topico] of topicos.entries()) {
+      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+      await settle(page);
+      await shot(page, `banco-prontas-tema-${i + 1}`);
+      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+    }
+    // Marca duas de cada tema e leva todas juntas para uma prova nova.
+    for (const topico of topicos) {
+      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+      for (const n of [1, 2]) await page.locator('#tab-banco .atlas-bank-pick input').nth(n).check();
+      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+    }
+    await settle(page);
+    await shot(page, 'banco-prontas-selecionadas', false);
+    await page.locator('#bank-selection').getByRole('button', { name: 'Adicionar à prova' }).click();
+    await settle(page);
+    const inEditor = await page.locator('#tab-prova textarea').count();
+    console.log(`Questões prontas no editor da prova: ${inEditor} campos de texto`);
+    await shot(page, 'banco-prontas-na-prova');
+
+    // Prova só com as questões prontas que têm tabela ou gráfico, vista pelo aluno no celular.
+    const { questions: bank } = await page.evaluate(() => fetch('/api/question-bank').then((r) => r.json()));
+    const visual = bank.filter((q) => /^qui2-/.test(q.id) && /\[gráfico|^\|/m.test(q.text));
+    const opened = await page.evaluate(async ({ classId, questions }) => {
+      const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+      const { exam } = await post('/api/exams', { title: '[TESTE] Química 2ª série', classId, questions });
+      return post(`/api/exams/${exam.id}/open`, {});
+    }, { classId: draft.classId, questions: visual });
+    const student = await browser.newContext({ ...VIEWPORTS.celular, locale: 'pt-BR' });
+    const exam = await student.newPage();
+    await exam.goto(`${base}/prova#c=${opened.code}&n=${encodeURIComponent(numbers[0])}`);
+    await exam.waitForSelector('#confirm:not([hidden])');
+    await exam.click('#confirm-yes');
+    await exam.waitForSelector('#exam:not([hidden])');
+    for (let i = 0; i < visual.length; i++) {
+      await settle(exam);
+      await shot(exam, `aluno-quimica-${visual[i].id}`);
+      if (i < visual.length - 1) await exam.locator('#q-card .q-nav .btn:not(.secondary):not(.quiet)').first().click();
+    }
+    await student.close();
+    await context.close();
+  }
   console.log(`Capturas salvas em ${out}`);
 } finally {
   await browser.close();

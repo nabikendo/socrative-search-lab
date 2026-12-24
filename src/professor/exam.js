@@ -30,23 +30,23 @@ export async function activate() {
   if (pendingBankQuestion) {
     sessionStorage.removeItem('atlas.bank.pending');
     try {
-      const question = JSON.parse(pendingBankQuestion);
+      const questions = [JSON.parse(pendingBankQuestion)].flat(); // uma questão ou várias
       if (state.model.locked || ['open','paused'].includes(state.model.status)) {
         state.model = blank();
-        state.model.title = 'Nova avaliação — ' + (question.topic || 'questões do banco');
+        state.model.title = 'Nova avaliação — ' + (questions[0].topic || 'questões do banco');
         toast('A prova anterior está bloqueada. Uma nova avaliação foi criada para receber a questão.');
       }
       const m = state.model;
       {
         m.pdfOnly = false;
         if (!m.id && m.questions.length === 1 && !m.questions[0].text) m.questions = [];
-        m.questions.push({ ...question, id: questionId(),
+        for (const question of questions) m.questions.push({ ...question, id: questionId(),
           correctIndex: typeof question.correct === 'string' && question.options ? question.options.indexOf(question.correct) : null,
           correctIndexes: Array.isArray(question.correct) ? question.correct.map((answer) => question.options.indexOf(answer)).filter((index) => index >= 0) : [],
           numericAnswer: question.type === 'numeric' ? question.correct : '' });
         state.dirty = true;
         render();
-        toast('Questão incluída no editor. Revise e salve a prova.');
+        toast(questions.length > 1 ? `${questions.length} questões incluídas no editor. Revise e salve a prova.` : 'Questão incluída no editor. Revise e salve a prova.');
       }
     } catch { toast('Não foi possível transferir a questão do banco.'); }
   }

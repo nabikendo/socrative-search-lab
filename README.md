@@ -163,7 +163,7 @@ Na aba **Prova**:
 8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
 9. Clique em **Salvar**. Imprimir, duplicar, ensaiar, criar versão ou segunda chamada e excluir ficam no menu **Mais ações**.
 
-Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
+Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 2ª série (cinética, equilíbrio e eletroquímica), com gabarito e resolução. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
 **Atalho para colar várias questões de uma vez**, uma por linha, em "Colar várias questões em texto":
 
