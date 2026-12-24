@@ -3,10 +3,12 @@ import qrcode from 'qrcode-generator';
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { questionId, parseQuestionsText, parsePdfQuestionText } from '../../shared/exam.js';
-import { printExam } from './print.js';
+import { printExam, printStudentCards } from './print.js';
+import { printAnswerSheets, openPaperScanner } from './paper.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { fillRichText, hasRich } from '../lib/rich-text.js';
 
 let root;
 let timer;
@@ -258,6 +260,8 @@ function render() {
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma folha por aluno, com o número dele. Depois você corrige fotografando as folhas.', onclick: guard(async () => printSheets(await savedExam(m))) }, 'Imprimir folhas de resposta'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => openPaperScanner(await savedExam(m))) }, 'Corrigir folhas pela câmera'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'second-call')) }, 'Criar segunda chamada'),
           m.id && !isOpen && !isPaused && h('button', { class: 'btn danger', onclick: guard(() => deleteExam(m)) }, 'Excluir'))))));
@@ -296,8 +300,28 @@ function openBanner(m) {
       h('div', { class: 'hero-code' }, m.accessCode),
       h('p', {}, 'Endereço para os alunos: ', h('strong', {}, url)),
       state.urls.length > 1 && h('p', { class: 'caption' }, 'Outros endereços deste computador: ', state.urls.slice(1).map((u) => `${u}/prova`).join(' · ')),
-      h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
+      h('div', { class: 'row' },
+        h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
+        h('button', { class:'btn secondary', type:'button', title:'Um cartão por aluno: o aluno aponta a câmera e entra sem digitar código nem número', onclick: () => printCards(m, url).catch((error) => toast(error.message)) }, 'Imprimir cartões com QR por aluno')),
       h('span', { id: 'live', class: 'badge ok' }, liveText())));
+}
+
+// A folha e a leitura usam a prova como está salva (a ordem das questões é a da prova impressa).
+async function savedExam(m) {
+  if (state.dirty) return save();
+  return (await api(`/api/exams/${encodeURIComponent(m.id)}`)).exam;
+}
+async function printSheets(exam) {
+  const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
+  if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
+  const className = state.classes.find((item) => item.id === exam.classId)?.name || '';
+  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className });
+}
+async function printCards(m, url) {
+  const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
+  if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
+  const className = state.classes.find((item) => item.id === m.classId)?.name || '';
+  await printStudentCards({ title: m.title, code: m.accessCode, url, students, className });
 }
 
 function localDateTime(value) {
@@ -326,62 +350,57 @@ function scheduleCard(m) {
 }
 
 function questionText(question, index, locked) {
-  const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado',
-    'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); } });
+  // Pré-visualização das fórmulas ($…$), do jeito que o aluno vai ver; some quando o enunciado não tem fórmula.
+  const preview = h('div', { class: 'math-preview', 'aria-live': 'polite', hidden: true });
+  let previewTimer;
+  const refreshPreview = () => {
+    const show = hasRich(question.text) || (question.options || []).some(hasRich);
+    preview.hidden = !show;
+    if (!show) return;
+    const options = (question.options || []).filter((option) => String(option).trim());
+    preview.replaceChildren(h('span', { class: 'caption' }, 'Como o aluno vê'), fillRichText(h('div', { class: 'math-preview-text' }), question.text),
+      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : null);
+  };
+  const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado (fórmulas entre $, por exemplo $x^2$ ou $\\ce{H2O}$)',
+    'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); clearTimeout(previewTimer); previewTimer = setTimeout(refreshPreview, 250); } });
   const insert = (value) => {
     input.setRangeText(value, input.selectionStart, input.selectionEnd, 'end');
     question.text = input.value;
     touch();
+    refreshPreview();
     input.focus();
   };
-  return h('div', { class: 'stack-s' }, input, !locked && h('div', { class: 'row' },
+  refreshPreview();
+  return h('div', { class: 'stack-s' }, input, preview, !locked && h('div', { class: 'row math-tools' },
+    h('button', { class: 'btn quiet', title: 'Escreva em LaTeX: x^2, \\frac{a}{b}, \\sqrt{x}, \\Delta H', onclick: async () => {
+      const value = await askText('Fórmula em LaTeX (ex.: x^2 + 3x - 4 = 0, \\frac{n}{V}, \\Delta H = -286\\,kJ)');
+      if (value?.trim()) insert(`$${value.trim()}$`);
+    } }, 'Fórmula'),
+    h('button', { class: 'btn quiet', title: 'Fórmulas e reações químicas com índices automáticos', onclick: async () => {
+      const value = await askText('Fórmula ou reação química (ex.: H2SO4, 2 H2 + O2 -> 2 H2O, Fe^3+)');
+      if (value?.trim()) insert(`$\\ce{${value.trim().replace(/[{}]/g, '')}}$`);
+    } }, 'Química'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const top = await askText('Numerador');
       if (!top) return;
       const bottom = await askText('Denominador');
-      if (bottom) insert(`(${top})⁄(${bottom})`);
+      if (bottom) insert(`$\\frac{${top}}{${bottom}}$`);
     } }, 'Fração'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const value = await askText('Expressão dentro da raiz');
-      if (value) insert(`√(${value})`);
+      if (value) insert(`$\\sqrt{${value}}$`);
     } }, 'Raiz'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const value = await askText('Expoente inteiro');
       if (value && /^-?\d+$/.test(value)) insert([...value].map((character) => character === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(character)]).join(''));
     } }, 'Potência'),
-    h('button', { class: 'btn quiet', onclick: async () => {
-      const values = await askText('Valores do gráfico de barras, separados por ponto e vírgula', '2;5;3');
-      if (!values) return;
-      const points = values.split(';').map((value) => value.trim().replace(',', '.'));
-      const numbers = points.map(Number);
-      if (numbers.length > 12 || points.some((value, i) => !value || !Number.isFinite(numbers[i]))) { toast('Informe até 12 valores numéricos.'); return; }
-      if (question.image && !await askYesNo('Substituir a imagem atual por este gráfico?')) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 320;
-      const context = canvas.getContext('2d');
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, 720, 320);
-      context.font = '16px sans-serif';
-      const min = Math.min(0, ...numbers);
-      const max = Math.max(0, ...numbers);
-      const range = max - min || 1;
-      const y = (number) => 254 - 205 * (number - min) / range;
-      context.fillStyle = '#111';
-      context.fillRect(24, y(0), 672, 1);
-      const width = 672 / numbers.length;
-      numbers.forEach((number, i) => {
-        const left = 24 + i * width;
-        context.fillStyle = '#51439f';
-        context.fillRect(left + 10, Math.min(y(0), y(number)), width - 20, Math.abs(y(number) - y(0)));
-        context.fillStyle = '#111';
-        context.fillText(`${String.fromCharCode(65 + i)}: ${points[i]}`, left + 4, 289, width - 8);
-      });
-      question.image = canvas.toDataURL('image/png');
-      question.imageAlt = `Gráfico de barras. ${points.map((value, i) => `${String.fromCharCode(65 + i)}: ${value}`).join('; ')}.`;
-      touch();
-      render();
-    } }, 'Gráfico de barras')));
+    h('button', { class: 'btn quiet', title: 'Tabela: uma linha por linha da tabela, colunas separadas por |', onclick: () => {
+      insert('\n| Substância | Ponto de fusão (°C) | Ponto de ebulição (°C) |\n| Água | 0 | 100 |\n| Etanol | -114 | 78 |\n');
+    } }, 'Tabela'),
+    h('button', { class: 'btn quiet', title: 'Gráfico: troque "barras" por "linhas" ou "pizza" e escreva um item por linha', onclick: () => {
+      insert('\n[gráfico de barras: Título do gráfico]\nItem A: 12\nItem B: 7,5\nItem C: 20\n[/gráfico]\n');
+    } }, 'Gráfico')),
+    !locked && h('p', { class: 'caption' }, 'Fórmulas entre $ (como $x^2$ ou $\\ce{H2O}$). Tabela: linhas com | entre as colunas. Gráfico: [gráfico de barras], [gráfico de linhas] ou [gráfico de pizza], um "item: valor" por linha e [/gráfico] no fim.'));
 }
 
 function questionCard(q, index) {

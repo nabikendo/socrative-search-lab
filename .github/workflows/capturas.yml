@@ -1,0 +1,46 @@
+name: Capturas de tela
+
+# Fotografa as telas do professor, do aluno e do projetor (celular e computador, claro e escuro)
+# com dados fictícios do modo de teste. Não publica nada: as imagens ficam no artefato da execução.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - '*.html'
+      - 'scripts/capturas.mjs'
+      - 'shared/**'
+      - '.github/workflows/capturas.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npm i --no-save --no-audit --no-fund playwright-core@1
+      - name: Fotografar as telas
+        run: CHROME="$(command -v google-chrome || command -v chromium)" node scripts/capturas.mjs capturas
+      - name: Imagens no registro (para quem não consegue baixar o artefato)
+        if: always()
+        run: |
+          for f in capturas/*.jpg; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f")
+            base64 -w 3000 "$f" | sed "s|^|ATLASIMG $name |"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-de-tela
+          path: capturas/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Teste do Atlas rodando dentro do app (celular sem computador), num emulador já ligado.
+# Liga o servidor do app, entra como professor pelo próprio aparelho, cria turma e prova e faz um aluno responder.
+set -euo pipefail
+APK="${1:?caminho do APK}"
+PKG=br.com.atlas.provas
+adb install -r "$APK"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+# o Node do app roda sozinho? (mesma pasta e mesmas bibliotecas que o serviço usa)
+LIBDIR="$(dirname "$(adb shell pm path "$PKG" | head -1 | sed 's/^package://' | tr -d '\r')")/lib/x86_64"
+echo "Bibliotecas em $LIBDIR"
+cat > /tmp/atlas-node-check.sh <<CHECK
+export LD_LIBRARY_PATH=$LIBDIR HOME=/data/data/$PKG/files TMPDIR=/data/data/$PKG/cache
+$LIBDIR/libatlasnode.so -e 'const s = require("node:sqlite"); const d = new s.DatabaseSync(":memory:"); console.log("Node", process.version, "sqlite", d.prepare("select 1 as x").get().x, new Intl.DurationFormat("pt-BR").format({ minutes: 2 }))'
+echo "saída do node: \$?"
+CHECK
+adb shell "run-as $PKG sh" < /tmp/atlas-node-check.sh || echo "O Node do app não rodou direto."
+adb shell am start -W -n "$PKG/.MainActivity" --ez atlas_ligar true
+adb forward tcp:8080 tcp:8080
+log() {
+  echo "--- arquivos do app"; adb shell run-as "$PKG" ls -la files files/dados 2>&1 | head -30 || true
+  echo "--- log do servidor"; adb shell run-as "$PKG" cat files/atlas-servidor.log 2>&1 | tail -40 || true
+  echo "--- processos do app"; APPUID=$(adb shell stat -c %U /data/data/$PKG 2>/dev/null | tr -d '\r' || true); adb shell ps -A -o USER,PID,PPID,STAT,NAME,ARGS | grep -E "u0_a|USER" | grep -vE "com\.google|com\.android|android\.process" | head -20 || true
+  echo "--- servidor rodando direto (20 s)"
+  cat > /tmp/atlas-server-check.sh <<CHECK
+export LD_LIBRARY_PATH=$LIBDIR HOME=/data/data/$PKG/files TMPDIR=/data/data/$PKG/cache PORT=8090 ATLAS_HTTPS_PORT=8490 ATLAS_DATA_DIR=/data/data/$PKG/files/teste-dados
+cd /data/data/$PKG/files/atlas-app/v*
+ls | head
+timeout 20 $LIBDIR/libatlasnode.so --disable-warning=ExperimentalWarning server.mjs 2>&1 | head -40
+echo "saída: \$?"
+CHECK
+  adb shell "run-as $PKG sh" < /tmp/atlas-server-check.sh || true
+  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
+}
+ok=""
+for i in $(seq 1 90); do
+  if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then ok=1; break; fi
+  sleep 2
+done
+if [ -z "$ok" ]; then echo "O Atlas não ligou no emulador."; log; exit 1; fi
+echo "Atlas ligado no emulador:"; curl -fsS http://127.0.0.1:8080/api/health; echo
+
+J='content-type: application/json'
+C=$(mktemp)
+# o adb forward chega ao servidor como 127.0.0.1: é o professor no próprio celular (sem PIN)
+curl -fsS -c "$C" -X POST -H "$J" -H 'origin: http://127.0.0.1:8080' http://127.0.0.1:8080/api/auth/local -d '{}' >/dev/null
+api() { curl -fsS -b "$C" -H "$J" -H 'origin: http://127.0.0.1:8080' "$@"; }
+CLASS=$(api -X POST http://127.0.0.1:8080/api/classes -d '{"name":"1ª A","roster":[{"number":"1","name":"Ana"},{"number":"2","name":"Bruno"}]}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).class.id')
+EXAM=$(api -X POST http://127.0.0.1:8080/api/exams -d "{\"title\":\"Prova no celular\",\"classId\":\"$CLASS\",\"questions\":[{\"type\":\"choice\",\"text\":\"pH ácido?\",\"options\":[\"3\",\"7\"],\"correct\":\"3\"}]}" | node -pe 'JSON.parse(require("fs").readFileSync(0)).exam.id')
+CODE=$(api -X POST "http://127.0.0.1:8080/api/exams/$EXAM/open" -d '{}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).code')
+echo "Prova aberta, código $CODE"
+START=$(curl -fsS -H "$J" -X POST http://127.0.0.1:8080/api/session/start -d "{\"code\":\"$CODE\",\"number\":\"1\",\"deviceId\":\"emulador-aluno-0001\"}")
+echo "Aluno entrou: $(echo "$START" | node -pe 'const s=JSON.parse(require("fs").readFileSync(0)); s.student?.name || Object.keys(s).join(",")')"
+curl -fsS -o /dev/null -w 'Tela da prova: %{http_code}\n' http://127.0.0.1:8080/prova
+curl -fsS -o /dev/null -w 'Painel: %{http_code}\n' http://127.0.0.1:8080/professor
+api "http://127.0.0.1:8080/api/exams/$EXAM/results" | node -e 'const d=JSON.parse(require("fs").readFileSync(0)); console.log(`Resultados: ${d.results.length} aluno(s), ${d.participants.length} na turma`); if (!d.results.length) process.exit(1)'
+echo "Endereço para os alunos:"; api http://127.0.0.1:8080/api/network 2>/dev/null | head -c 400 || true; echo
+adb shell am start --activity-clear-top -n "$PKG/.MainActivity" --ez atlas_desligar true
+sleep 6
+if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "O Atlas não desligou."; exit 1; fi
+echo "Desligou certo."
+log

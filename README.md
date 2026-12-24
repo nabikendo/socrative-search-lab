@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.6.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.6.0](#novidades-da-versão-160). Em teste (beta): a [1.7.0](#novidades-da-versão-170-beta), com todas as turmas do SGE de uma vez e visual mais limpo.
+**Versão atual: 1.7.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.7.0](#novidades-da-versão-170): visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code, correção de prova de papel pela câmera e o Atlas rodando só no celular.
 
 ---
 
@@ -35,7 +35,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.7.0 (beta)](#novidades-da-versão-170-beta)
+12. [Novidades da versão 1.7.0](#novidades-da-versão-170)
 13. [Novidades da versão 1.6.0](#novidades-da-versão-160)
 14. [Novidades da versão 1.5.1](#novidades-da-versão-151)
 15. [Novidades da versão 1.5.0](#novidades-da-versão-150)
@@ -406,8 +406,15 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
 
-## Novidades da versão 1.7.0 (beta)
+## Novidades da versão 1.7.0
 
+- **Visual no padrão Apple** no computador, no celular e no projetor: letras do sistema, listas agrupadas, barra de abas embaixo no celular (com **Mais** para o resto) e barra lateral no computador. Modo escuro, alto contraste e menos transparência seguem o aparelho.
+- **App Android novo**, com o mesmo painel do computador: baixa planilhas e relatórios para a pasta Downloads/Atlas e imprime direto do celular.
+- **Celular sem computador:** no app Android, toque em **Este celular › Ligar o Atlas neste celular**. O celular guarda as provas, as turmas e as respostas, e os alunos entram pelo endereço que aparece na tela. O roteador do próprio celular aceita poucos aparelhos; para a turma toda, use o Wi‑Fi da sala.
+- **Fórmulas nas questões:** escreva entre cifrões, como `$x^2$` ou `$\ce{H2SO4}$` (química), e veja como o aluno vai ver. Os botões **Fórmula**, **Química**, **Fração** e **Raiz** ajudam. A IA também gera questões com fórmulas.
+- **Tabelas e gráficos nas questões:** linhas com `|` viram tabela, e os blocos `[gráfico de barras: …]`, de linhas ou de pizza viram gráfico, na tela e na impressão.
+- **Cartões com QR Code por aluno:** com a prova aberta, imprima um cartão para cada aluno. Ele aponta a câmera e entra sem digitar código nem número (ainda confirma o próprio nome).
+- **Correção de prova de papel pela câmera:** em **Prova › Mais ações**, imprima uma folha de respostas por aluno. Depois, em **Resultados › Corrigir folhas pela câmera**, fotografe as folhas: o Atlas lê o número do aluno e as bolinhas, mostra para conferir e lança a nota.
 - **Todas as turmas do SGE de uma vez:** em **Turma › Importar do SGE**, o professor só faz o login. O Atlas lê cada turma sozinho e salva, sem precisar abrir turma por turma (veja [Passo 1: Turma](#passo-1-turma-só-na-primeira-vez)).
 - **Visual mais limpo**, no estilo dos apps da Apple: fundo neutro, cartões brancos, um só tom de azul e menos texto na tela.
 - **Grades de cartões:** turmas, resultado da importação e configurações aparecem em grade.

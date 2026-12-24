@@ -1,5 +1,6 @@
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
+import { richText } from '../lib/rich-text.js';
 import { askText, askYesNo } from '../lib/ask.js';
 
 let root;
@@ -105,11 +106,11 @@ function questionCard(question) {
       h('span', { class: 'badge' }, difficulty),
       question.skill && h('span', { class: 'badge' }, question.skill),
       h('span', { class: 'caption right' }, '#'+question.bankId)),
-    h('div', { class: 'atlas-bank-question-title' }, question.text),
+    richText(question.text, { class: 'atlas-bank-question-title' }, 'div'),
     question.image && h('img', { src: question.image, alt: question.imageAlt || 'Imagem associada à questão', style: 'max-width:100%;max-height:240px;object-fit:contain;justify-self:start' }),
     question.options?.length ? h('div', { class: 'atlas-bank-answers' }, question.options.map((answer, index) => h('div', { class: 'atlas-bank-answer'+(correct.includes(answer) ? ' correct' : '') },
       h('span', { class: 'atlas-bank-letter' }, String.fromCharCode(65+index)),
-      h('span', {}, answer),
+      richText(answer),
       correct.includes(answer) && h('span', { class: 'right', 'aria-label': 'Gabarito correto' }, '✓'))))
       : question.type === 'numeric' ? h('div', { class: 'atlas-bank-note' }, 'Resposta numérica: ', question.correct === undefined ? 'sem gabarito' : String(question.correct))
       : h('div', { class: 'atlas-bank-note' }, question.rubric?.length ? 'Questão discursiva com rubrica de correção.' : 'Questão discursiva: correção manual.'),

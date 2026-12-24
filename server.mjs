@@ -36,6 +36,20 @@ class HttpError extends Error {
   constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
 }
 
+// Interfaces de rede. No celular (app Android), o sistema pode recusar essa leitura ao Node; o app então
+// grava os endereços do Wi-Fi ou do roteador do celular num arquivo (ATLAS_LAN_IPS_FILE) e eles entram aqui.
+export function networkInterfaces() {
+  let list = {};
+  try { list = os.networkInterfaces(); } catch { list = {}; }
+  const file = process.env.ATLAS_LAN_IPS_FILE;
+  if (!file) return list;
+  let extra = [];
+  try { extra = fs.readFileSync(file, 'utf8').split(/\s+/).filter((ip) => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip)); } catch { return list; }
+  const known = new Set(Object.values(list).flat().map((i) => i?.address));
+  const fresh = extra.filter((ip) => !known.has(ip)).map((address) => ({ address, family: 'IPv4', internal: false, netmask: '255.255.255.0', mac: '00:00:00:00:00:00', cidr: `${address}/24` }));
+  return fresh.length ? { ...list, android: fresh } : list;
+}
+
 export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
   const realStore = openStore(dataDir);
   // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
@@ -153,7 +167,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       return {
         sessionId: s.id, number: s.number, name: s.name || roster.get(s.number)?.name || 'Aluno fora da lista', className: s.className || roster.get(s.number)?.className || '',
         away: { now: awayNow.has(s.id) && isOnline(s) && s.status !== 'submitted', count: awaySummary[s.id]?.count || 0, seconds: awaySummary[s.id]?.seconds || 0, events: awaySummary[s.id]?.events || [] },
-        status: s.status, online: isOnline(s), startedAt: s.startedAt, submittedAt: s.submittedAt,
+        status: s.status, paper: s.paper, online: !s.paper && isOnline(s), startedAt: s.startedAt, submittedAt: s.submittedAt,
         answered: Object.values(given).filter((value)=>Array.isArray(value)?value.length>0:String(value??'').trim().length>0).length, total: exam.questions.length,
         score: result.score, max: result.max, pending: result.pending, detail: result.detail, answers: given, grades: grades[s.id] || {},
       };
@@ -279,7 +293,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
 
   const lanIps = () => {
     const rank = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
-    return Object.values(os.networkInterfaces()).flat().filter((i) => i?.family === 'IPv4' && !i.internal)
+    return Object.values(networkInterfaces()).flat().filter((i) => i?.family === 'IPv4' && !i.internal)
       .map((i) => i.address).sort((a, b) => rank(a) - rank(b));
   };
   function lanUrls(port, scheme = 'http') {
@@ -984,10 +998,39 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     store.removeDocument(exam.id);
     return { ok: true };
   });
+  // Prova feita no papel e corrigida pela câmera: o painel lê a folha de respostas e manda as letras marcadas.
+  // Só questões de múltipla escolha entram; as demais ficam para o professor corrigir como sempre.
+  route('POST', '/api/exams/:id/paper', { admin: true }, async ({ req, params }) => {
+    const exam = needExam(params.id);
+    if (!exam.questions.length) throw new HttpError(400, 'paper_pdf_only', 'Esta avaliação é só em PDF e não tem questões para corrigir.');
+    const input = await readJson(req);
+    const number = String(input.number ?? '').trim();
+    const roster = exam.classId ? store.classRoster(exam.classId) : store.getRoster();
+    const student = roster.find((entry) => entry.number === number);
+    if (!student) throw new HttpError(404, 'student_not_found', `O número ${number || '?'} não está na turma desta prova.`);
+    const marks = input.answers && typeof input.answers === 'object' && !Array.isArray(input.answers) ? input.answers : {};
+    const choices = new Map(exam.questions.filter((q) => q.type === 'choice').map((q) => [q.id, q]));
+    let session = store.findSession(exam.id, student.number);
+    if (session && !session.paper && !input.overwrite) {
+      throw new HttpError(409, 'paper_already_online', `${student.name} já ${session.status === 'submitted' ? 'enviou' : 'começou'} esta prova pelo Atlas. Confirme para usar as respostas do papel.`);
+    }
+    if (!session) session = store.createSession(exam.id, student.number, student);
+    let saved = 0;
+    for (const [questionId, question] of choices) {
+      const index = marks[questionId];
+      const option = Number.isInteger(index) && index >= 0 && index < question.options.length ? question.options[index] : '';
+      store.saveAnswer(session.id, questionId, option);
+      if (option) saved += 1;
+    }
+    store.markPaper(session.id);
+    store.submit(session.id);
+    store.addAudit('paper_scanned', exam.id, `Aluno ${student.number}: ${saved} de ${choices.size} marcadas`);
+    return { ok: true, sessionId: session.id, name: student.name, number: student.number, saved, total: choices.size };
+  });
   route('GET', '/api/exams/:id/results', { admin: true }, ({ params }) => {
     const exam = needExam(params.id);
     const participants = exam.classId ? store.classRoster(exam.classId) : store.getRoster();
-    return { exam: { id: exam.id, title: exam.title, status: exam.status, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
+    return { exam: { id: exam.id, title: exam.title, status: exam.status, classId: exam.classId || null, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
   });
   route('GET', '/api/reports/compare', {admin:true}, ({url}) => {
     const ids=[...new Set(String(url.searchParams.get('ids')||'').split(',').filter(Boolean))].slice(0,2);
@@ -1129,7 +1172,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   route('GET', '/api/diagnostics', { admin: true }, async ({ req }) => {
     const port = req.socket.localPort;
     const VIRTUAL = /docker|veth|vmnet|vbox|virtual|wsl|hyper-v|vethernet|tailscale|zerotier|loopback|tun|tap/i;
-    const interfaces = Object.entries(os.networkInterfaces()).flatMap(([name, list]) => (list || [])
+    const interfaces = Object.entries(networkInterfaces()).flatMap(([name, list]) => (list || [])
       .filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address, virtual: VIRTUAL.test(name), linkLocal: i.address.startsWith('169.254.') })));
     const urls = await Promise.all(lanUrls(port).map(async (url) => {
       try { const r = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1500) }); return { url, reachable: r.ok }; }
@@ -1145,7 +1188,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   });
   route('GET','/api/diagnostics/report.txt',{admin:true},({req,res})=>{
     const port=req.socket.localPort;let disk='Indisponível';try{const stat=fs.statfsSync(dataDir);disk=`${(stat.bavail*stat.bsize/1024**3).toFixed(1)} GB livres de ${(stat.blocks*stat.bsize/1024**3).toFixed(1)} GB`;}catch{}
-    const lines=['Atlas - diagnóstico sem dados de estudantes',`Versão: ${JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version}`,`Node: ${process.versions.node}`,`Electron: ${process.versions.electron||'servidor independente'}`,`Sistema: ${process.platform} ${process.arch}`,`Porta local: ${port}`,`Interface IPv4 disponível: ${Object.values(os.networkInterfaces()).flat().filter(n=>n?.family==='IPv4'&&!n.internal).length}`,`Espaço livre na unidade de dados: ${disk}`,`Servidor HTTP: ativo`];
+    const lines=['Atlas - diagnóstico sem dados de estudantes',`Versão: ${JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version}`,`Node: ${process.versions.node}`,`Electron: ${process.versions.electron||'servidor independente'}`,`Sistema: ${process.platform} ${process.arch}`,`Porta local: ${port}`,`Interface IPv4 disponível: ${Object.values(networkInterfaces()).flat().filter(n=>n?.family==='IPv4'&&!n.internal).length}`,`Espaço livre na unidade de dados: ${disk}`,`Servidor HTTP: ativo`];
     res.writeHead(200,{'content-type':'text/plain; charset=utf-8','content-disposition':'attachment; filename="atlas-diagnostico.txt"','cache-control':'no-store'});res.end(lines.join('\n'));return null;
   });
 
@@ -1180,7 +1223,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   });
 
   // ---------- arquivos estáticos
-  const TYPES = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+  const TYPES = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
   const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
   function serveStatic(req, res, pathname) {
     let rel = decodeURIComponent(pathname).replace(/\/+$/, '') || '/';
@@ -1337,7 +1380,10 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
 }
 
 // ---------- execução direta: `npm start` ou os arquivos "Iniciar-Atlas"
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// O caminho do arquivo é comparado já sem atalhos de pasta: no Android, /data/user/0 aponta para /data/data
+// e o Node guarda o caminho real (sem isso, o servidor do celular fechava na hora, sem erro).
+const realPath = (file) => { try { return fs.realpathSync(file); } catch { return path.resolve(file); } };
+if (process.argv[1] && realPath(process.argv[1]) === realPath(fileURLToPath(import.meta.url))) {
   // atlas.env (opcional, ao lado do server.mjs): linhas PORT=8080, ATLAS_PIN=123456, ATLAS_EXPORT_DIR=D:\\Copias
   try { process.loadEnvFile(path.join(root, 'atlas.env')); } catch { /* sem arquivo: usa os padrões */ }
   const port = Number(process.env.PORT || 8080);

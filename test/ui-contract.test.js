@@ -72,3 +72,19 @@ test('entregar logo após responder espera a gravação em andamento (sem falso 
   assert.match(code, /function flush\(\) \{\s*if \(state\.flushing\) return state\.flushPromise;/);
   assert.match(code, /await flush\(\);\s*if \(Object\.keys\(state\.pending\)\.length\)/);
 });
+
+test('todas as telas usam o visual no padrão Apple (hig.css por último) e o celular tem a aba Mais', () => {
+  for (const page of ['professor.html', 'prova.html', 'projetor.html', 'teste.html', 'index.html']) {
+    const links = [...read(page).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(links.at(-1), '/src/styles/hig.css', `${page}: hig.css precisa ser a última folha de estilo`);
+  }
+  const page = read('professor.html');
+  assert.match(page, /id="more-open"/);
+  for (const tab of ['banco', 'enem', 'descritores', 'ajuda']) assert.match(page, new RegExp('class="tab-secondary" data-tab="' + tab + '"'));
+  const css = read('src/styles/hig.css');
+  assert.match(css, /prefers-reduced-transparency: reduce/);
+  assert.match(css, /prefers-contrast: more/);
+  assert.match(css, /prefers-color-scheme: dark/);
+  assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
+  assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
+});

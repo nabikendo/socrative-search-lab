@@ -43,6 +43,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    // O Node do Atlas (libatlasnode.so) precisa ficar extraído na pasta de bibliotecas para poder ser executado.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     lint {
         checkReleaseBuilds false
         abortOnError false

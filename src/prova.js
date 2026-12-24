@@ -4,6 +4,8 @@ import { timeWarning, secondsLeft, reviewSummary, newDeviceId } from '../shared/
 import { $, h, clear, plural, toast } from './lib/dom.js';
 import { orderForStudent } from '../shared/shuffle.js';
 import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
+import { richText } from './lib/rich-text.js';
+import { plainRich } from '../shared/rich-text.js';
 
 initializeThemeButton();
 const appearanceDialog = document.getElementById('student-settings-dialog');
@@ -68,10 +70,10 @@ $('#review-button').addEventListener('click', async () => {
     const review = await api('/api/session/review', { method: 'POST', body: reviewCredentials });
     clear($('#review-results'), h('strong', {}, `Nota: ${review.score} / ${review.max}${review.pending ? ' · correção pendente' : ''}`),
       review.questions.map((question) => h('article', { class: 'card' },
-        h('strong', {}, question.text),
+        richText(question.text, {}, 'strong'),
         h('p', {}, `Sua resposta: ${question.answer || 'Sem resposta'}`),
         h('p', {}, question.annulled ? 'Questão anulada' : `Gabarito: ${question.correct ?? 'Correção manual'}`),
-        question.explanation && h('p', {}, question.explanation))));
+        question.explanation && richText(question.explanation, {}, 'p'))));
   } catch (error) { clear($('#review-results'), error.message); }
 });
 async function refreshJoinStatus() {
@@ -89,6 +91,28 @@ function showJoin() {
   refreshJoinStatus();
   clearInterval(joinTimer);
   joinTimer = setInterval(refreshJoinStatus, 5000);
+}
+
+// Cartão com QR Code por aluno: /prova#c=1234&n=12 preenche o código e o número e vai direto para "Você é …?".
+// O endereço fica sem esses dados logo em seguida (não aparece no histórico nem se a página for compartilhada).
+function takeCardLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const code = params.get('c') || '';
+  const number = params.get('n') || '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  return /^\d{4}$/.test(code) && /^\d{1,4}$/.test(number) ? { code, number } : null;
+}
+let cardLink = takeCardLink();
+async function useCardLink() {
+  const card = cardLink;
+  cardLink = null;
+  show('join');
+  $('#code').value = card.code;
+  $('#number').value = card.number;
+  await refreshJoinStatus();
+  clearInterval(joinTimer);
+  joinTimer = setInterval(refreshJoinStatus, 5000);
+  if (!$('#join-button').disabled) $('#join-form').requestSubmit();
 }
 
 let candidate = null;
@@ -219,13 +243,13 @@ function renderQuestion() {
     control = h('fieldset', { class: 'opts', style: 'border:0;padding:0;margin:0', 'aria-labelledby': 'q-text' },
       q.options.map((option, i) => h('label', { class: 'opt' },
         h('input', { type: 'radio', name: q.id, value: option, checked: currentAnswer(q.id) === option, disabled: state.closed || state.paused || !!state.feedback[q.id], onchange: () => saveChoice(q.id, option) }),
-        h('span', { class: 'letter' }, letter(i)), h('span', {}, option))));
+        h('span', { class: 'letter' }, letter(i)), richText(option))));
   } else if(q.type==='multi') {
     const selected=currentAnswer(q.id);
     control=h('fieldset',{class:'opts',style:'border:0;padding:0;margin:0','aria-labelledby':'q-text'},
       q.options.map((option,i)=>h('label',{class:'opt'},
         h('input',{type:'checkbox',name:q.id,value:option,checked:selected.includes(option),disabled:state.closed||state.paused||!!state.feedback[q.id],onchange:()=>saveMultiAnswer(q.id,option)}),
-        h('span',{class:'letter'},letter(i)),h('span',{},option))));
+        h('span',{class:'letter'},letter(i)),richText(option))));
   } else {
     let timer;
     control = q.type==='numeric' ? h('input', { type:'number',step:'any',name:q.id,placeholder:'Digite o valor',value:currentAnswer(q.id),disabled:state.closed||state.paused,'aria-labelledby':'q-text',oninput:(event)=>{clearTimeout(timer);const value=event.target.value;setAnswer(q.id,value,true);markSaving();timer=setTimeout(()=>saveTextAnswer(q.id,value),1000);},onblur:(event)=>{clearTimeout(timer);saveTextAnswer(q.id,event.target.value);} }) : h('textarea', {
@@ -245,13 +269,13 @@ function renderQuestion() {
         h('button',{type:'button',title:'Ouvir enunciado e alternativas','aria-label':'Ouvir questão',onclick:()=>speakQuestion(q)},'🔊'),
         h('button',{type:'button','aria-pressed':String(document.documentElement.dataset.contrast==='high'),title:'Alternar alto contraste',onclick:toggleHighContrast},'◐ Contraste'),
         h('button', { type: 'button', 'aria-pressed': String(flagged), title: 'Marcar para revisar depois (R)', onclick: toggleFlag }, flagged ? '⚑ Revisar' : '⚐ Revisar'))),
-    h('div', { class: 'q-text', id: 'q-text' }, q.text),
+    richText(q.text, { class: 'q-text', id: 'q-text' }, 'div'),
     q.image&&h('img',{src:q.image,alt:q.imageAlt||'Imagem da questão',style:'display:block;max-width:100%;max-height:55vh;object-fit:contain;border-radius:10px'}),
     control,
     q.type==='multi'&&state.exam.feedback&&!state.feedback[q.id]&&hasAnswer(currentAnswer(q.id))&&h('button',{class:'btn secondary',disabled:state.closed||state.paused,onclick:()=>checkMultiAnswer(q)},'Confirmar resposta e ver feedback'),
     state.exam.feedback && state.feedback[q.id] && sameAnswer(state.feedback[q.id].answer,currentAnswer(q.id)) && h('div', { class: `notice ${state.feedback[q.id].correct && !feedbackIsCorrect(q,state.feedback[q.id]) ? 'warn' : ''}` },
       h('strong', {}, state.feedback[q.id].correct ? (feedbackIsCorrect(q,state.feedback[q.id]) ? 'Resposta correta!' : `Resposta correta: ${Array.isArray(state.feedback[q.id].correct)?state.feedback[q.id].correct.join(', '):state.feedback[q.id].correct}`) : 'Orientação do professor'),
-      state.feedback[q.id].explanation && h('p', {}, state.feedback[q.id].explanation)),
+      state.feedback[q.id].explanation && richText(state.feedback[q.id].explanation, {}, 'p')),
     h('div', { class: 'q-nav' },
       h('button', { class: 'btn secondary', type: 'button', disabled: state.index === 0, onclick: () => go(state.index - 1) }, '← Anterior'),
       h('button', { class: 'btn quiet', type: 'button', disabled: state.closed || state.paused || !hasAnswer(currentAnswer(q.id)), onclick: clearAnswer }, q.type === 'choice' ? 'Limpar seleção' : 'Limpar resposta'),
@@ -274,7 +298,7 @@ function setScale(delta) {
 function speakQuestion(question) {
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Leitura em voz alta não está disponível neste aparelho.');return;}
   speechSynthesis.cancel();
-  const text=[question.text,...(question.options||[])].join('. ');
+  const text=[question.text,...(question.options||[])].map(plainRich).join('. ');
   const speech=new SpeechSynthesisUtterance(text);speech.lang='pt-BR';speechSynthesis.speak(speech);
 }
 function toggleHighContrast() {
@@ -750,6 +774,7 @@ function watchReopen(credentials) {
       try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
     }
   }
+  if (cardLink) { await useCardLink(); return; }
   const last = readJson('atlas.last-receipt');
   if (!saved && last?.receipt && last.credentials) {
     reviewCredentials = last.credentials;
@@ -770,7 +795,7 @@ function syncHelp(on) {
   helpOn = on;
   const button = $('#help-button');
   button.setAttribute('aria-pressed', String(on));
-  button.textContent = on ? '✋ Ajuda pedida (cancelar)' : '✋ Pedir ajuda';
+  button.replaceChildren(h('span', { class: 'help-icon', 'aria-hidden': 'true' }, '✋'), h('span', { class: 'help-label' }, on ? 'Ajuda pedida (cancelar)' : 'Pedir ajuda'));
   const status = $('#help-status');
   if (on) { status.textContent = 'Seu pedido de ajuda foi enviado. Aguarde o professor.'; status.hidden = false; }
   else if (answered) { status.textContent = 'O professor viu seu pedido.'; status.hidden = false; setTimeout(() => { if (!helpOn) status.hidden = true; }, 8000); }

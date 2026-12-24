@@ -202,10 +202,13 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Aba ENEM: gabaritos oficiais de 2020 a 2025 (todas as cores de caderno), questões completas de 2023 com as figuras originais, conferência de respostas por área, temas e competências da redação
-          - Do ENEM para o Banco: qualquer questão oficial vai para o Banco de questões com um clique, já com o gabarito
-          - Importar turma do SGE (SEDUC-TO), no Atlas instalado: o professor entra no SGE numa janela do Atlas (a senha não fica guardada) e traz a lista de estudantes da turma. Recurso novo: se a leitura falhar, a importação pelo PDF do Diário de Classe continua disponível
-          - Ícone do Atlas no aplicativo Android
+          - Visual no padrão Apple no computador, no celular e no projetor, com modo escuro e alto contraste
+          - App Android novo, com o mesmo painel do computador (baixa planilhas e imprime direto do celular)
+          - Celular sem computador: o app Android pode rodar o Atlas sozinho, guardando provas, turmas e respostas
+          - Fórmulas (matemática e química), tabelas e gráficos nas questões, também nas geradas por IA
+          - Cartões com QR Code por aluno para entrar na prova sem digitar código nem número
+          - Correção de prova de papel pela câmera: folha de respostas por aluno, fotografada no painel
+          - Importar do SGE traz todas as turmas de uma vez
 
           Fonte dos dados do ENEM: INEP/MEC. O Atlas não é afiliado ao INEP/MEC.
 

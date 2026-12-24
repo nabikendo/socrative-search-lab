@@ -59,10 +59,10 @@
     <control>keyboard</control>
   </supports>
   <releases>
-    <release version="1.7.0" date="2026-12-02">
+    <release version="1.7.0" date="2026-12-24">
       <description>
-        <p>Importar do SGE traz todas as turmas de uma vez: o professor só faz o login, e o Atlas lê e salva cada turma sozinho, com uma cópia de segurança antes.</p>
-        <p>Visual mais limpo: fundo neutro, turmas e configurações em grade de cartões, ações de cada aluno num menu e configurações agrupadas.</p>
+        <p>Visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code por aluno e correção de prova de papel pela câmera.</p>
+        <p>Importar do SGE traz todas as turmas de uma vez. No Android, o celular pode rodar o Atlas sozinho, sem computador.</p>
       </description>
     </release>
     <release version="1.6.0" date="2026-12-01">

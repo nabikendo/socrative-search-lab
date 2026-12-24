@@ -2,4 +2,18 @@
 <resources>
     <color name="ic_launcher_gradient_start">#6A5AF9</color>
     <color name="ic_launcher_gradient_end">#3FB6F5</color>
+    <!-- Cores semânticas no padrão Apple (as mesmas de src/styles/hig.css). -->
+    <color name="atlas_grouped">#F2F2F7</color>
+    <color name="atlas_cell">#FFFFFF</color>
+    <color name="atlas_bar">#F9F9F9</color>
+    <color name="atlas_label">#000000</color>
+    <color name="atlas_label_2">#636366</color>
+    <color name="atlas_label_3">#6E6E73</color>
+    <color name="atlas_placeholder">#8E8E93</color>
+    <color name="atlas_separator">#C6C6C8</color>
+    <color name="atlas_fill">#1F767680</color>
+    <color name="atlas_tint">#0068D6</color>
+    <color name="atlas_tint_press">#0057B3</color>
+    <color name="atlas_green">#1E7B34</color>
+    <color name="atlas_red">#D70015</color>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores do Atlas no padrão Apple: fundo agrupado cinza-claro (claro) ou preto (escuro), barras do sistema na mesma cor. -->
+<resources>
+    <style name="Theme.Atlas" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/atlas_grouped</item>
+        <item name="android:colorAccent">@color/atlas_tint</item>
+        <item name="android:colorPrimary">@color/atlas_tint</item>
+        <item name="android:statusBarColor">@color/atlas_grouped</item>
+        <item name="android:navigationBarColor">@color/atlas_grouped</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Atlas.Web">
+        <item name="android:statusBarColor">@color/atlas_bar</item>
+    </style>
+</resources>
