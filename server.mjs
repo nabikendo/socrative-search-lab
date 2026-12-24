@@ -440,7 +440,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const student = exam.classId ? store.classRoster(exam.classId).find((r) => r.number === String(input.number ?? '').trim()) : store.findStudent(String(input.number ?? '').trim());
     if (!student) throw new HttpError(404, 'student_not_found', 'Número não encontrado na lista.');
 
-    if (applicationEnded(exam, student.id)) throw new HttpError(409, 'exam_closed', 'O tempo de prova terminou.');
+    // Depois do fim da turma, o tempo extra vale para quem já tinha entrado: ninguém começa a prova aí.
+    if (store.findSession(exam.id, student.number) ? applicationEnded(exam, student.id) : timeIsUp(exam)) throw new HttpError(409, 'exam_closed', 'O tempo de prova terminou.');
     // Vínculo por aparelho (mitigação obrigatória em HTTP): o primeiro aparelho que entra com o número fica
     // vinculado; outro aparelho só entra depois que o professor libera. As respostas nunca são apagadas.
     const device = { deviceId: cleanDeviceId(input.deviceId), label: deviceLabel(req.headers['user-agent']), ip: clientIp(req) };
@@ -961,12 +962,12 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // Quantos alunos ainda fazem a prova com tempo extra (sem nomes) e se o horário da turma já acabou.
   route('GET', '/api/exams/:id/extra-time', { admin: true }, ({ params }) => {
     const exam = needExam(params.id);
-    const running = store.extraTimePending(exam).filter((item) => item.entered && !timeIsUp(exam, item));
+    const running = store.extraTimePending(exam).filter((item) => !timeIsUp(exam, item));
     return { running: running.length, minutes: Math.max(0, ...running.map((item) => item.extraMinutes)), classEnded: timeIsUp(exam) };
   });
   route('POST', '/api/exams/:id/close', { admin: true }, async ({ req, params }) => {
     const exam=needExam(params.id);
-    if ((await readJson(req)).keepExtraTime === true && ['open','paused'].includes(exam.status) && store.extraTimePending(exam).some((item) => item.entered)) {
+    if ((await readJson(req)).keepExtraTime === true && ['open','paused'].includes(exam.status) && store.extraTimePending(exam).length) {
       store.endClassTime(exam.id); watchedExamId = exam.id; // a cópia automática sai quando o último prazo terminar
       store.addAudit('exam_closed', exam.id, 'Prova encerrada para a turma; segue aberta até o fim do tempo extra.');
       return { ok: true, extraTime: true };
@@ -1380,11 +1381,12 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     store.activateSchedules();
     // prova encerrada pelo horário: também guarda a cópia automática
     const open = store.getOpenExam();
-    if (open) watchedExamId = open.id;
-    else if (watchedExamId) {
+    if (watchedExamId && watchedExamId !== open?.id) {
       const ended = store.getExam(watchedExamId);
-      if (ended?.status === 'closed') { watchedExamId = null; saveCopy(ended); } else if (!ended || ended.status !== 'paused') watchedExamId = null;
+      if (ended?.status !== 'paused') watchedExamId = null;
+      if (ended?.status === 'closed') saveCopy(ended); // inclui a prova fechada porque o professor abriu outra
     }
+    if (open) watchedExamId = open.id;
   }, 1000);
   scheduleTimer.unref();
   const close = async () => {

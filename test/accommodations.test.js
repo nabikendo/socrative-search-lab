@@ -114,6 +114,36 @@ test('Encerrar mantendo o tempo extra: a turma para, quem tem tempo extra contin
   await post(`/api/exams/${exam.id}/close`);
 });
 
+test('quem tem tempo extra e não entrou não segura a prova aberta nem começa depois do fim da turma', async () => {
+  const { klass, exam, code, bruno, answer, submit } = await classroom('Faltou');
+  app.store.raw.tx(() => app.store.raw.run('INSERT INTO class_roster(class_id,student_id,number,name,position) VALUES(?,?,?,?,?)', klass.id, 'st-faltou', '3', 'CARLA', 2));
+  await post(`/api/classes/${klass.id}/students/3/accommodation`, { extraMinutes: 60 });
+  assert.equal((await prof(`/api/exams/${exam.id}/extra-time`)).data.minutes, 30, 'conta só quem está fazendo');
+  await post(`/api/exams/${exam.id}/close`, { keepExtraTime: true });
+  assert.equal((await answer(bruno)).status, 200);
+  assert.equal((await call('/api/session/start', { method: 'POST', body: { code, number: '3' } })).data.error, 'exam_closed');
+  await submit(bruno);
+  app.store.activateSchedules();
+  assert.equal(app.store.getExam(exam.id).status, 'closed');
+});
+
+test('abrir outra prova durante o tempo extra não perde a cópia automática da anterior', async () => {
+  const exportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-copia-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-copia-dados-'));
+  const other = createApp({ dataDir, exportDir, pin: '123456', securePort: false });
+  try {
+    const { store } = other;
+    const klass = store.saveClass('Turma cópia', [{ number: '1', name: 'ANA' }]);
+    const questions = [{ type: 'choice', text: 'Q1', options: ['A', 'B'], correct: 'A', weight: 1 }];
+    const [first, second] = ['Primeira', 'Segunda'].map((title) => store.saveExam({ title, questions, classId: klass.id }));
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 1300)); // o servidor confere a cada segundo
+    store.openExam(first.id); await tick();
+    store.openExam(second.id); await tick();
+    assert.ok(fs.readdirSync(exportDir).some((file) => /^Primeira-.*\.csv$/.test(file)));
+    assert.ok(!fs.readdirSync(exportDir).some((file) => file.startsWith('Segunda')));
+  } finally { await other.close(); for (const folder of [exportDir, dataDir]) fs.rmSync(folder, { recursive: true, force: true }); }
+});
+
 test('Encerrar para todos, e encerrar quando ninguém tem tempo extra, fecha na hora', async () => {
   const first = await classroom('Todos');
   await post(`/api/exams/${first.exam.id}/close`);
