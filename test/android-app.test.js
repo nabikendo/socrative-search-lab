@@ -64,7 +64,7 @@ test('Ajustes do app: cada linha do painel existe nas Configurações, e a tela 
 
 test('a aparência escolhida no app chega à prova e ao painel, também num Atlas antigo no computador', () => {
   const web = java('WebActivity');
-  for (const name of ['String appearance()', 'void setAppearance(String change)', 'String systemTheme()']) assert.ok(web.includes(`@JavascriptInterface\n        public ${name}`), name);
+  for (const name of ['String appearance()', 'void setAppearance(String change)', 'String systemTheme()']) assert.match(web, new RegExp(`@JavascriptInterface\\s+public ${name.replace(/[()]/g, '\\$&')}`), name); // \s+: no Windows a linha termina em CRLF
   assert.match(web, /if \(!pageAdopted && sameServer\(Uri\.parse\(url\)\)\)/);
   const theme = read('src/lib/theme.js');
   for (const key of ['atlas.theme', 'atlas.fontsize', 'atlas.highcontrast', 'atlas.compact']) assert.ok(theme.includes(`'${key}'`) && web.includes(`'${key}'`), key);
