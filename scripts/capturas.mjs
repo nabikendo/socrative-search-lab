@@ -1,0 +1,122 @@
+// Capturas de tela das telas do Atlas, para conferir o visual sem abrir o aplicativo.
+// Uso (precisa de "npm run build" antes e do Chrome instalado):
+//   npm i --no-save playwright-core && CHROME=/usr/bin/google-chrome node scripts/capturas.mjs capturas
+// Roda o servidor num banco temporário, liga o modo de teste (dados fictícios) e salva PNGs na pasta indicada.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = path.resolve(process.argv[2] || 'capturas');
+const port = Number(process.env.CAPTURAS_PORT || 8099);
+const base = `http://localhost:${port}`;
+fs.mkdirSync(out, { recursive: true });
+
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-capturas-'));
+const server = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(root, 'server.mjs')], {
+  cwd: root,
+  env: { ...process.env, PORT: String(port), ATLAS_DATA_DIR: dataDir, ATLAS_PIN: '246810', ATLAS_HTTPS_PORT: String(port + 400), ATLAS_EXPORT_DIR: path.join(dataDir, 'copias') },
+  stdio: ['ignore', 'inherit', 'inherit'],
+});
+
+async function waitForServer() {
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(`${base}/api/health`)).ok) return; } catch { /* ainda subindo */ }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error('O servidor não respondeu.');
+}
+
+const VIEWPORTS = {
+  celular: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  computador: { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 },
+};
+const TABS = ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes'];
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
+const shot = (page, name, full = true) => page.screenshot({ path: path.join(out, `${name}.png`), fullPage: full, animations: 'disabled' });
+const settle = (page) => page.waitForTimeout(700);
+
+try {
+  await waitForServer();
+
+  // Professor: entra sozinho (este computador), marca as boas-vindas como vistas e liga o modo de teste.
+  const setup = await browser.newContext();
+  const admin = await setup.newPage();
+  await admin.goto(`${base}/professor`);
+  await admin.waitForSelector('#app:not([hidden])');
+  await admin.evaluate(async () => {
+    const send = (url, method, body) => fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    await send('/api/teacher-settings', 'PUT', { welcomeSeen: true });
+    await send('/api/test-mode', 'POST', { action: 'enable' });
+  });
+  const { exams } = await admin.evaluate(() => fetch('/api/exams').then((r) => r.json()));
+  const draft = exams.find((exam) => exam.status === 'draft') || exams[0];
+  const { code } = await admin.evaluate((id) => fetch(`/api/exams/${id}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json()), draft.id);
+  const cookies = await setup.cookies();
+  await setup.close();
+
+  for (const [device, options] of Object.entries(VIEWPORTS)) {
+    for (const scheme of ['light', 'dark']) {
+      const context = await browser.newContext({ ...options, colorScheme: scheme, locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+      await context.addCookies(cookies);
+      const page = await context.newPage();
+      await page.goto(`${base}/professor#inicio`);
+      await page.waitForSelector('#app:not([hidden])');
+      await settle(page);
+      const tabs = scheme === 'light' ? TABS : ['inicio', 'prova', 'resultados', 'configuracoes'];
+      for (const tab of tabs) {
+        await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab);
+        await settle(page);
+        await shot(page, `${device}-${scheme}-professor-${tab}`, device === 'computador');
+        if (device === 'celular' && scheme === 'light') await shot(page, `${device}-${scheme}-professor-${tab}-inteira`);
+      }
+      // menu "Mais" do celular, quando existir
+      if (device === 'celular' && await page.locator('#more-open').isVisible().catch(() => false)) {
+        await page.locator('#more-open').click();
+        await settle(page);
+        await shot(page, `${device}-${scheme}-professor-mais`, false);
+      }
+      await page.goto(`${base}/projetor?exam=${encodeURIComponent(draft.id)}`);
+      await settle(page);
+      await shot(page, `${device}-${scheme}-projetor`, false);
+      await page.goto(`${base}/teste`);
+      await settle(page);
+      await shot(page, `${device}-${scheme}-teste`, false);
+
+      // Aluno: entra na prova aberta com o primeiro número que existir na lista.
+      const student = await browser.newContext({ ...options, colorScheme: scheme, locale: 'pt-BR' });
+      const exam = await student.newPage();
+      await exam.goto(`${base}/prova`);
+      await exam.waitForSelector('#join:not([hidden])');
+      await exam.waitForSelector('#join-button:not([disabled])');
+      await settle(exam);
+      await shot(exam, `${device}-${scheme}-aluno-entrada`, false);
+      for (let number = 1; number <= 40; number++) {
+        await exam.fill('#code', code);
+        await exam.fill('#number', String(number + (scheme === 'dark' ? 10 : 0) + (device === 'computador' ? 20 : 0)));
+        await exam.click('#join-button');
+        await exam.waitForTimeout(500);
+        if (await exam.locator('#confirm:not([hidden])').count()) break;
+      }
+      await shot(exam, `${device}-${scheme}-aluno-confirmar`, false);
+      await exam.click('#confirm-yes');
+      await exam.waitForSelector('#exam:not([hidden])');
+      await settle(exam);
+      await shot(exam, `${device}-${scheme}-aluno-prova`, false);
+      await exam.locator('#q-card input[type=radio]').first().check({ force: true }).catch(() => {});
+      await settle(exam);
+      await shot(exam, `${device}-${scheme}-aluno-prova-respondida`, device === 'celular');
+      await student.close();
+      await context.close();
+    }
+  }
+  console.log(`Capturas salvas em ${out}`);
+} finally {
+  await browser.close();
+  server.kill();
+  fs.rmSync(dataDir, { recursive: true, force: true });
+}
