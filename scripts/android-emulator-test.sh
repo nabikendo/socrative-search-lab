@@ -20,8 +20,17 @@ adb forward tcp:8080 tcp:8080
 log() {
   echo "--- arquivos do app"; adb shell run-as "$PKG" ls -la files files/dados 2>&1 | head -30 || true
   echo "--- log do servidor"; adb shell run-as "$PKG" cat files/atlas-servidor.log 2>&1 | tail -40 || true
-  echo "--- processos"; adb shell ps -A | grep -iE "atlas" || true
-  echo "--- logcat"; adb logcat -d -s AtlasServer:V DEBUG:V libc:V AndroidRuntime:E | tail -60 || true
+  echo "--- processos do app"; APPUID=$(adb shell stat -c %U /data/data/$PKG 2>/dev/null | tr -d '\r' || true); adb shell ps -A -o USER,PID,PPID,STAT,NAME,ARGS | grep -E "u0_a|USER" | grep -vE "com\.google|com\.android|android\.process" | head -20 || true
+  echo "--- servidor rodando direto (20 s)"
+  cat > /tmp/atlas-server-check.sh <<CHECK
+export LD_LIBRARY_PATH=$LIBDIR HOME=/data/data/$PKG/files TMPDIR=/data/data/$PKG/cache PORT=8090 ATLAS_HTTPS_PORT=8490 ATLAS_DATA_DIR=/data/data/$PKG/files/teste-dados
+cd /data/data/$PKG/files/atlas-app/v*
+ls | head
+timeout 20 $LIBDIR/libatlasnode.so --disable-warning=ExperimentalWarning server.mjs 2>&1 | head -40
+echo "saída: \$?"
+CHECK
+  adb shell "run-as $PKG sh" < /tmp/atlas-server-check.sh || true
+  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -E "AtlasServer|libatlasnode|SIGSYS|seccomp|F DEBUG| $APPPID " | grep -v AppsFilter | tail -80 || true
 }
 ok=""
 for i in $(seq 1 90); do
