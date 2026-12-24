@@ -96,12 +96,13 @@ export async function openPaperScanner(exam, { onSaved } = {}) {
     });
     const doubtful = result.answers.filter((answer, index) => exam.questions[index]?.type === 'choice' && answer.status !== 'ok').length;
     const save = h('button', { class: 'btn', type: 'button', onclick: () => send(false) }, 'Salvar');
-    card.replaceChildren(
+    card.replaceChildren(...[
       h('div', { class: 'row between' },
         h('div', {}, h('strong', {}, student.name), h('span', { class: 'caption' }, ` · nº ${student.number}`)),
         save),
-      doubtful ? h('p', { class: 'caption' }, `${doubtful} questão(ões) em branco ou com duas marcas. Confira antes de salvar.`) : null,
-      h('div', { class: 'paper-answers' }, rows));
+      doubtful ? h('p', { class: 'caption' }, `${doubtful} questão(ões) em branco ou com duas marcas. Confira antes de salvar.`) : false,
+      h('div', { class: 'paper-answers' }, rows),
+    ].filter(Boolean));
 
     async function send(overwrite) {
       save.disabled = true;

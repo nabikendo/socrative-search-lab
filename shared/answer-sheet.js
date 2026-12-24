@@ -30,7 +30,9 @@ export function answerSheetSvg({ title, className = '', student, questions }) {
   parts.push(`<text x="26" y="${idCell(0).y + 1.2}" font-size="2.6" fill="#666">Não rabisque</text>`);
   const used = Math.ceil(questions.length / ROWS_PER_COLUMN);
   for (let column = 0; column < used; column++) {
-    for (let option = 0; option < LETTERS.length; option++) {
+    const rows = questions.slice(column * ROWS_PER_COLUMN, (column + 1) * ROWS_PER_COLUMN);
+    const widest = Math.max(0, ...rows.filter((q) => q.type === 'choice').map((q) => q.options.length));
+    for (let option = 0; option < widest; option++) {
       const c = bubbleCenter(column * ROWS_PER_COLUMN, option);
       parts.push(`<text x="${c.x}" y="${columnHeaderY + 1}" font-size="3.2" font-weight="600" text-anchor="middle">${LETTERS[option]}</text>`);
     }
