@@ -148,7 +148,7 @@ public class AtlasServer extends Service {
             ProcessBuilder builder = new ProcessBuilder(
                 new File(getApplicationInfo().nativeLibraryDir, NODE).getAbsolutePath(),
                 "--disable-warning=ExperimentalWarning",
-                new File(app, "server.mjs").getAbsolutePath());
+                new File(app, "server.mjs").getCanonicalPath());
             builder.directory(app);
             builder.redirectErrorStream(true);
             builder.redirectOutput(log);

@@ -1380,7 +1380,10 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
 }
 
 // ---------- execução direta: `npm start` ou os arquivos "Iniciar-Atlas"
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// O caminho do arquivo é comparado já sem atalhos de pasta: no Android, /data/user/0 aponta para /data/data
+// e o Node guarda o caminho real (sem isso, o servidor do celular fechava na hora, sem erro).
+const realPath = (file) => { try { return fs.realpathSync(file); } catch { return path.resolve(file); } };
+if (process.argv[1] && realPath(process.argv[1]) === realPath(fileURLToPath(import.meta.url))) {
   // atlas.env (opcional, ao lado do server.mjs): linhas PORT=8080, ATLAS_PIN=123456, ATLAS_EXPORT_DIR=D:\\Copias
   try { process.loadEnvFile(path.join(root, 'atlas.env')); } catch { /* sem arquivo: usa os padrões */ }
   const port = Number(process.env.PORT || 8080);
