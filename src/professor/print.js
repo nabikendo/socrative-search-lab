@@ -3,10 +3,11 @@ import { h } from '../lib/dom.js';
 import { richText, mathReady } from '../lib/rich-text.js';
 
 // Plano B para o dia em que a rede não colabora: imprime a prova (ou o gabarito) a partir do painel.
-export async function printExam(title, questions, { key = false } = {}) {
+// `large`: letra ampliada (18 pt). A folha é igual às outras e não diz de quem é; `copies` repete a prova inteira.
+export async function printExam(title, questions, { key = false, large = false, copies = 1 } = {}) {
   const letter = (index) => String.fromCharCode(65 + index);
   const isCorrect = (question, option) => Array.isArray(question.correct) ? question.correct.includes(option) : question.correct === option;
-  const sheet = h('div', { id: 'print-sheet', dataset: { title: key ? `${title} — gabarito` : title } },
+  const copy = () => h('div', { class: 'print-copy' },
     h('h1', {}, key ? `${title} — gabarito` : title),
     !key && h('p', { class: 'print-id' }, 'Nome: ________________________________   Nº: _____   Turma: __________   Data: ___/___/______'),
     questions.map((question, index) => h('section', { class: 'print-q' },
@@ -18,6 +19,7 @@ export async function printExam(title, questions, { key = false } = {}) {
         : question.type === 'numeric'
           ? h('p', {}, key ? `Resposta: ${question.correct}` : 'Resposta: ______________________')
           : !key && [0, 1, 2, 3].map(() => h('div', { class: 'print-line' })))));
+  const sheet = h('div', { id: 'print-sheet', class: large ? 'print-large' : '', dataset: { title: key ? `${title} — gabarito` : title } }, Array.from({ length: copies }, copy));
   await printSheet(sheet);
 }
 

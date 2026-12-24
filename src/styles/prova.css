@@ -37,6 +37,7 @@
 .opt:has(input:focus-visible) { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .opt span:last-child { overflow-wrap: anywhere; }
 .q-card textarea { font-size: calc(17px * var(--fs, 1)); min-height: 150px; }
+.q-card input[type="number"] { font-size: calc(17px * var(--fs, 1)); }
 .q-nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
 
 /* painel lateral */
@@ -61,7 +62,7 @@ dialog.sheet[open] { display: flex; }
 .sheet-body { flex: 1; overflow: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
 .pdf-pages { margin: 0 auto; display: grid; gap: 12px; }
 .pdf-page { width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 1px 8px rgba(0, 0, 0, 0.14); }
-.doc-html { max-width: 760px; margin: 0 auto; background: var(--surface); padding: 24px; border-radius: 10px; overflow-wrap: anywhere; line-height: 1.55; }
+.doc-html { font-size: calc(1em * var(--fs, 1)); max-width: 760px; margin: 0 auto; background: var(--surface); padding: 24px; border-radius: 10px; overflow-wrap: anywhere; line-height: 1.55; }
 .doc-html img { max-width: 100%; height: auto; }
 .doc-html table { border-collapse: collapse; display: block; overflow-x: auto; }
 .doc-html td, .doc-html th { border: 1px solid var(--line); padding: 6px 10px; }

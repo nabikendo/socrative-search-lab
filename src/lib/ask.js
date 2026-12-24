@@ -33,6 +33,20 @@ export function askText(message, value = '', { title, okLabel = 'OK', inputMode 
   return open({ title, message, field, okLabel });
 }
 
+// Escolha entre dois caminhos: devolve o `value` do botão tocado, ou null em Cancelar/Esc.
+export function askChoice(message, choices, { title } = {}) {
+  return new Promise((resolve) => {
+    const finish = (value) => { dialog.close(); dialog.remove(); resolve(value); };
+    const dialog = h('dialog', { class: 'confirm-dialog ask-dialog', 'aria-label': title || message },
+      h('div', { class: 'stack-s' }, title && h('h2', { class: 'headline' }, title), h('p', {}, message),
+        choices.map(({ label, value, danger }, i) => h('button', { class: `btn${danger ? ' danger' : i ? ' secondary' : ''}`, type: 'button', onclick: () => finish(value) }, label)),
+        h('button', { class: 'btn quiet', type: 'button', onclick: () => finish(null) }, 'Cancelar')));
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(null); });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 export function askYesNo(message, { title, okLabel = 'Confirmar', cancelLabel = 'Cancelar', danger = false } = {}) {
   return open({ title, message, okLabel, cancelLabel, danger });
 }

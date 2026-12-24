@@ -17,6 +17,7 @@ import { registerSgeRoutes } from './lib/sge-routes.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
 import { parseRosterRows } from './shared/roster.js';
+import { MAX_EXTRA_MINUTES, studentEndsAt, timeIsUp } from './shared/exam-clock.js';
 import { skillLabel } from './shared/skills.js';
 import { openAiSettings } from './lib/ai-settings.mjs';
 import { registerAiRoutes } from './lib/ai-routes.mjs';
@@ -146,12 +147,10 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     }
     return session;
   }
-  function accommodation(studentId) {
-    return studentId ? store.getAccommodation(studentId) : {};
-  }
-  function applicationEnded(exam, studentId) {
-    return exam.scheduledEnd && Date.now() >= Date.parse(exam.scheduledEnd) + Number(accommodation(studentId).extraMinutes || 0) * 60_000;
-  }
+  const accommodation = (studentId) => (studentId ? store.getAccommodation(studentId) : null);
+  const applicationEnded = (exam, studentId) => timeIsUp(exam, accommodation(studentId));
+  // O aparelho do aluno recebe só o que muda a tela dele; o tempo extra já vem embutido no fim da prova (endsAt).
+  const screenOptions = (studentId) => { const { largeText = false, highContrast = false } = accommodation(studentId) || {}; return { largeText, highContrast }; };
   const needExam = (id) => store.getExam(id) ?? (() => { throw new HttpError(404, 'exam_not_found'); })();
   const needSession = (id) => store.getSession(id) ?? (() => { throw new HttpError(404, 'session_not_found'); })();
 
@@ -443,7 +442,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const student = exam.classId ? store.classRoster(exam.classId).find((r) => r.number === String(input.number ?? '').trim()) : store.findStudent(String(input.number ?? '').trim());
     if (!student) throw new HttpError(404, 'student_not_found', 'Número não encontrado na lista.');
 
-    if (applicationEnded(exam, student.id)) throw new HttpError(409, 'exam_closed', 'Seu tempo de prova terminou.');
+    // Depois do fim da turma, o tempo extra vale para quem já tinha entrado: ninguém começa a prova aí.
+    if (store.findSession(exam.id, student.number) ? applicationEnded(exam, student.id) : timeIsUp(exam)) throw new HttpError(409, 'exam_closed', 'O tempo de prova terminou.');
     // Vínculo por aparelho (mitigação obrigatória em HTTP): o primeiro aparelho que entra com o número fica
     // vinculado; outro aparelho só entra depois que o professor libera. As respostas nunca são apagadas.
     const device = { deviceId: cleanDeviceId(input.deviceId), label: deviceLabel(req.headers['user-agent']), ip: clientIp(req) };
@@ -471,7 +471,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     presenceState.set(session.id, 'online');
     if (event) presenceLog(exam.id, event, session, { ip: device.ip, device: device.label });
     presenceHub.notify(exam.id);
-    return { session: { id: session.id, token: session.token }, student: { number: student.number, name: student.name, className: student.className, accommodation: accommodation(session.studentId) }, exam: publicExam(exam), answers: store.getAnswers(session.id) };
+    return { session: { id: session.id, token: session.token }, student: { number: student.number, name: student.name, className: student.className, accommodation: screenOptions(session.studentId) }, exam: publicExam(exam), answers: store.getAnswers(session.id) };
   });
   route('POST', '/api/session/heartbeat', async ({ req }) => {
     const session = studentSession(await readJson(req));
@@ -485,7 +485,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       presenceHub.notify(session.examId);
     }
     const exam = store.getExam(session.examId);
-    const endsAt = exam?.scheduledEnd ? Date.parse(exam.scheduledEnd) + Number(accommodation(session.studentId).extraMinutes || 0) * 60_000 : null;
+    const endsAt = studentEndsAt(exam, accommodation(session.studentId));
     return { ok: true, serverNow: Date.now(), endsAt, examOpen: exam?.status === 'open' && !applicationEnded(exam, session.studentId), examPaused:exam?.status==='paused', studentPaused:session.status==='paused', submitted: session.status === 'submitted',
       receipt: session.submittedAt ? { number: session.id, submittedAt: session.submittedAt } : null, help: helpRequests.has(session.id) };
   });
@@ -522,7 +522,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     explicitlyLeft.delete(session.id);
     return {
       session: { id: session.id, token: session.token },
-      student: { number: session.number, name: session.name, className: session.className, accommodation: accommodation(session.studentId) },
+      student: { number: session.number, name: session.name, className: session.className, accommodation: screenOptions(session.studentId) },
       exam: publicExam(exam), answers: store.getAnswers(session.id),
       paused: exam.status === 'paused' || session.status === 'paused',
       timeEnded: !!applicationEnded(exam, session.studentId),
@@ -799,14 +799,18 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     } catch (error) { throw new HttpError(409, 'student_move_failed', error.message); }
   });
   route('GET', '/api/students/search', { admin:true }, ({ url }) => ({ students: store.searchStudents(url.searchParams.get('q') || '') }));
+  // Adaptações por número de chamada: só o painel do professor lê (tela de adaptações e impressão).
+  route('GET', '/api/classes/:id/accommodations', { admin: true }, ({ params }) => {
+    if (!store.getClass(params.id)) throw new HttpError(404, 'class_not_found');
+    return { accommodations: store.classAccommodations(params.id) };
+  });
   route('POST', '/api/classes/:id/students/:number/accommodation', { admin: true }, async ({ req, params }) => {
     const input = await readJson(req);
     const student = store.classRoster(params.id).find((entry) => entry.number === params.number);
     if (!student?.id) throw new HttpError(404, 'student_not_found');
     const extraMinutes = Number(input.extraMinutes);
-    if (!Number.isInteger(extraMinutes) || extraMinutes < 0 || extraMinutes > 180) throw new HttpError(400, 'invalid_extra_time', 'Informe de 0 a 180 minutos adicionais.');
-    store.setAccommodation(student.id, { extraMinutes, largeText: input.largeText === true, highContrast: input.highContrast === true });
-    return { ok: true };
+    if (!Number.isInteger(extraMinutes) || extraMinutes < 0 || extraMinutes > MAX_EXTRA_MINUTES) throw new HttpError(400, 'invalid_extra_time', `Informe de 0 a ${MAX_EXTRA_MINUTES} minutos adicionais.`);
+    return { ok: true, accommodation: store.setAccommodation(student.id, { ...input, extraMinutes }) };
   });
   route('GET', '/api/students/:id/history', { admin:true }, ({ params }) => {
     const history = store.studentHistory(params.id);
@@ -963,7 +967,21 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     return { ok: true, removed, backup };
   });
   route('POST', '/api/exams/:id/open', { admin: true }, ({ params }) => { const exam=needExam(params.id);const code=store.openExam(params.id);store.addAudit('exam_opened',exam.id,'Prova aberta para os alunos.');return { ok: true, code }; });
-  route('POST', '/api/exams/:id/close', { admin: true }, ({ params }) => { const exam=needExam(params.id);store.closeExam(params.id);store.addAudit('exam_closed',exam.id,'Prova encerrada pelo professor.');watchedExamId=null;saveCopy(needExam(params.id));return { ok: true }; });
+  // Quantos alunos ainda fazem a prova com tempo extra (sem nomes) e se o horário da turma já acabou.
+  route('GET', '/api/exams/:id/extra-time', { admin: true }, ({ params }) => {
+    const exam = needExam(params.id);
+    const running = store.extraTimePending(exam).filter((item) => !timeIsUp(exam, item));
+    return { running: running.length, minutes: Math.max(0, ...running.map((item) => item.extraMinutes)), classEnded: timeIsUp(exam) };
+  });
+  route('POST', '/api/exams/:id/close', { admin: true }, async ({ req, params }) => {
+    const exam=needExam(params.id);
+    if ((await readJson(req)).keepExtraTime === true && ['open','paused'].includes(exam.status) && store.extraTimePending(exam).length) {
+      store.endClassTime(exam.id); watchedExamId = exam.id; // a cópia automática sai quando o último prazo terminar
+      store.addAudit('exam_closed', exam.id, 'Prova encerrada para a turma; segue aberta até o fim do tempo extra.');
+      return { ok: true, extraTime: true };
+    }
+    store.closeExam(params.id);store.addAudit('exam_closed',exam.id,'Prova encerrada pelo professor.');watchedExamId=null;saveCopy(needExam(params.id));return { ok: true };
+  });
   route('POST', '/api/exams/:id/pause', { admin:true }, ({ params }) => {
     const exam=needExam(params.id);
     if (exam.status!=='open') throw new HttpError(409,'exam_not_open');
@@ -1056,8 +1074,10 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       answered: results.reduce((n, result) => n + (result.answers[q.id] ? 1 : 0), 0),
       total: results.length,
     }));
+    // Acabou o horário da turma: a sala vê "encerrada", mesmo que alguém ainda esteja no tempo extra.
+    const status = exam.status === 'open' && timeIsUp(exam) ? 'closed' : exam.status;
     return {
-      title: exam.title, status: exam.status, code: exam.status === 'open' ? exam.accessCode : null,
+      title: exam.title, status, code: status === 'open' ? exam.accessCode : null,
       total, started: results.length, online: results.filter((r) => r.online).length,
       submitted: results.filter((r) => r.status === 'submitted').length,
       questions, scheduledStart: exam.scheduledStart, scheduledEnd: exam.scheduledEnd,
@@ -1369,11 +1389,12 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     store.activateSchedules();
     // prova encerrada pelo horário: também guarda a cópia automática
     const open = store.getOpenExam();
-    if (open) watchedExamId = open.id;
-    else if (watchedExamId) {
+    if (watchedExamId && watchedExamId !== open?.id) {
       const ended = store.getExam(watchedExamId);
-      if (ended?.status === 'closed') { watchedExamId = null; saveCopy(ended); } else if (!ended || ended.status !== 'paused') watchedExamId = null;
+      if (ended?.status !== 'paused') watchedExamId = null;
+      if (ended?.status === 'closed') saveCopy(ended); // inclui a prova fechada porque o professor abriu outra
     }
+    if (open) watchedExamId = open.id;
   }, 1000);
   scheduleTimer.unref();
   const close = async () => {
