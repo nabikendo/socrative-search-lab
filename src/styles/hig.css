@@ -661,7 +661,7 @@ html:root .list-row.clickable { border-radius: 0; }
 .chart-bar { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
 .chart-zero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--text-3); }
 .chart-bar-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3ch; text-align: right; }
-.chart-lines { width: 100%; max-width: 560px; height: auto; display: block; }
+.chart-lines { width: 100%; max-width: 560px; height: auto; display: block; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; }
 .chart-axis { fill: var(--text-2); font: calc(12px * var(--fs, 1)) var(--hig-font); }
 .chart-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
