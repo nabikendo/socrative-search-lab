@@ -82,6 +82,11 @@ test('tempos: ritmo do 2º dia do ENEM (90 questões em 5 horas) e textos', () =
   assert.deepEqual([formatClock(4830), formatClock(95), formatClock(18000)], ['1:20:30', '1:35', '5:00:00']);
 });
 
+test('o editor devolve a área e a referência da questão oficial ao salvar', () => {
+  const editor = fs.readFileSync(new URL('../src/professor/exam.js', import.meta.url), 'utf8');
+  assert.match(editor.slice(editor.indexOf('function payload()')), /area: q\.area \|\| '', \.\.\.\(q\.enem \? \{ enem: q\.enem \} : \{\}\)/);
+});
+
 test('embaralhar um simulado mistura dentro de cada área, sem misturar as áreas', () => {
   const questions = Array.from({ length: 40 }, (_, i) => choice(`q${i}`, { area: i < 20 ? 'CN' : 'MT' }));
   const order = orderForStudent(questions, 'aluno-1', questionArea);
@@ -117,6 +122,14 @@ test('pausar a turma não gasta o tempo; retomar grava o novo fim', async () => 
   await post(`/api/exams/${exam.id}/close`, { keepExtraTime: true });
   near(Date.parse(app.store.getExam(exam.id).scheduledEnd), Date.now(), 'fim da turma');
   await post(`/api/exams/${exam.id}/close`);
+  // encerrar durante a pausa e reabrir: os minutos parados voltam
+  const again = await simulado('Pausa e reabertura');
+  await post(`/api/exams/${again.exam.id}/pause`);
+  set(again.exam.id, 'scheduled_end', 10); set(again.exam.id, 'paused_at', -30);
+  await post(`/api/exams/${again.exam.id}/close`);
+  await post(`/api/exams/${again.exam.id}/open`);
+  near(Date.parse(app.store.getExam(again.exam.id).scheduledEnd), Date.now() + 40 * MIN, 'fim depois de reabrir');
+  await post(`/api/exams/${again.exam.id}/close`);
   // prova agendada sem duração: o horário de fim é fixo, como antes
   const fixed = { scheduledEnd: '2027-03-01T12:00:00.000Z', pausedAt: '2027-03-01T11:00:00.000Z', durationMinutes: null };
   assert.equal(pausedFor(fixed), 0);
