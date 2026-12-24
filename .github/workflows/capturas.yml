@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - '*.html'
       - 'scripts/capturas.mjs'
+      - 'shared/**'
       - '.github/workflows/capturas.yml'
 
 permissions:

@@ -22,7 +22,7 @@ export async function printExam(title, questions, { key = false } = {}) {
 }
 
 // Mostra a folha só na impressão; no app Android usa a impressão do sistema (window.print não existe lá).
-async function printSheet(sheet) {
+export async function printSheet(sheet) {
   const done = () => { sheet.remove(); document.body.classList.remove('printing'); };
   document.body.append(sheet);
   document.body.classList.add('printing');

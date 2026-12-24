@@ -5,6 +5,7 @@ import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { openPaperScanner } from './paper.js';
 
 let root;
 let timer;
@@ -43,7 +44,8 @@ async function refresh(force) {
 }
 
 const awayTime = (seconds) => (seconds >= 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${seconds} s`);
-const badge = (r) => r.status === 'submitted' ? h('span', { class: 'badge ok' }, 'Enviada')
+const badge = (r) => r.paper ? h('span', { class: 'badge ok' }, 'Papel')
+  : r.status === 'submitted' ? h('span', { class: 'badge ok' }, 'Enviada')
   : r.status === 'paused' ? h('span',{class:'badge warn'},'Pausada pelo professor')
   : r.away?.now ? h('span', { class: 'badge warn' }, 'Fora da prova')
   : r.online ? h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'color:var(--ok)' }), 'Online')
@@ -68,7 +70,8 @@ function render() {
         h('h2', { class: 'headline' }, open ? 'Aguardando os alunos entrarem…' : 'Ainda não há respostas'),
         h('p', { class: 'sub' }, open
           ? `Os alunos entram com o código ${d.exam.accessCode || ''} e o número da lista. Esta tela se atualiza sozinha.`
-          : 'Abra a prova para os alunos na aba Prova. As respostas aparecem aqui ao vivo.'))));
+          : 'Abra a prova para os alunos na aba Prova. As respostas aparecem aqui ao vivo.'),
+        d.exam.questions.some((q) => q.type === 'choice') && h('div', { class: 'row' }, paperButton(d.exam)))));
     return;
   }
   const left = h('div', { class: 'atlas-results-column' },
@@ -109,8 +112,15 @@ function summary(d) {
       }},state.alertsEnabled?'Avisos ligados':'Avisar quando entregarem'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.csv` }, 'Baixar CSV'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.xlsx` }, 'Baixar XLSX'),
-      h('a', { class: 'btn quiet', href: `/api/exams/${d.exam.id}/report.pdf` }, 'Relatório para impressão')),
+      h('a', { class: 'btn quiet', href: `/api/exams/${d.exam.id}/report.pdf` }, 'Relatório para impressão'),
+      paperButton(d.exam)),
     d.exam.status === 'closed' && d.exam.questions.length > 0 && [annulmentForm(d.exam), releaseForm(d.exam)]);
+}
+
+// Prova feita no papel: o professor fotografa as folhas de resposta e o Atlas lê as bolinhas.
+function paperButton(exam) {
+  if (!exam.questions.some((q) => q.type === 'choice')) return null;
+  return h('button', { class: 'btn quiet', type: 'button', onclick: () => openPaperScanner(exam, { onSaved: () => refresh(true) }).catch((error) => toast(error.message)) }, 'Corrigir folhas pela câmera');
 }
 
 function schoolExport(exam) {

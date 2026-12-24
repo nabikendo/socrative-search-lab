@@ -4,6 +4,7 @@ import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { questionId, parseQuestionsText, parsePdfQuestionText } from '../../shared/exam.js';
 import { printExam, printStudentCards } from './print.js';
+import { printAnswerSheets, openPaperScanner } from './paper.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { askText, askYesNo } from '../lib/ask.js';
@@ -259,6 +260,8 @@ function render() {
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma folha por aluno, com o número dele. Depois você corrige fotografando as folhas.', onclick: guard(async () => printSheets(await savedExam(m))) }, 'Imprimir folhas de resposta'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => openPaperScanner(await savedExam(m))) }, 'Corrigir folhas pela câmera'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'second-call')) }, 'Criar segunda chamada'),
           m.id && !isOpen && !isPaused && h('button', { class: 'btn danger', onclick: guard(() => deleteExam(m)) }, 'Excluir'))))));
@@ -303,6 +306,17 @@ function openBanner(m) {
       h('span', { id: 'live', class: 'badge ok' }, liveText())));
 }
 
+// A folha e a leitura usam a prova como está salva (a ordem das questões é a da prova impressa).
+async function savedExam(m) {
+  if (state.dirty) return save();
+  return (await api(`/api/exams/${encodeURIComponent(m.id)}`)).exam;
+}
+async function printSheets(exam) {
+  const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
+  if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
+  const className = state.classes.find((item) => item.id === exam.classId)?.name || '';
+  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className });
+}
 async function printCards(m, url) {
   const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
   if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }

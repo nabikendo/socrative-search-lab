@@ -153,7 +153,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       return {
         sessionId: s.id, number: s.number, name: s.name || roster.get(s.number)?.name || 'Aluno fora da lista', className: s.className || roster.get(s.number)?.className || '',
         away: { now: awayNow.has(s.id) && isOnline(s) && s.status !== 'submitted', count: awaySummary[s.id]?.count || 0, seconds: awaySummary[s.id]?.seconds || 0, events: awaySummary[s.id]?.events || [] },
-        status: s.status, online: isOnline(s), startedAt: s.startedAt, submittedAt: s.submittedAt,
+        status: s.status, paper: s.paper, online: !s.paper && isOnline(s), startedAt: s.startedAt, submittedAt: s.submittedAt,
         answered: Object.values(given).filter((value)=>Array.isArray(value)?value.length>0:String(value??'').trim().length>0).length, total: exam.questions.length,
         score: result.score, max: result.max, pending: result.pending, detail: result.detail, answers: given, grades: grades[s.id] || {},
       };
@@ -984,10 +984,39 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     store.removeDocument(exam.id);
     return { ok: true };
   });
+  // Prova feita no papel e corrigida pela câmera: o painel lê a folha de respostas e manda as letras marcadas.
+  // Só questões de múltipla escolha entram; as demais ficam para o professor corrigir como sempre.
+  route('POST', '/api/exams/:id/paper', { admin: true }, async ({ req, params }) => {
+    const exam = needExam(params.id);
+    if (!exam.questions.length) throw new HttpError(400, 'paper_pdf_only', 'Esta avaliação é só em PDF e não tem questões para corrigir.');
+    const input = await readJson(req);
+    const number = String(input.number ?? '').trim();
+    const roster = exam.classId ? store.classRoster(exam.classId) : store.getRoster();
+    const student = roster.find((entry) => entry.number === number);
+    if (!student) throw new HttpError(404, 'student_not_found', `O número ${number || '?'} não está na turma desta prova.`);
+    const marks = input.answers && typeof input.answers === 'object' && !Array.isArray(input.answers) ? input.answers : {};
+    const choices = new Map(exam.questions.filter((q) => q.type === 'choice').map((q) => [q.id, q]));
+    let session = store.findSession(exam.id, student.number);
+    if (session && !session.paper && !input.overwrite) {
+      throw new HttpError(409, 'paper_already_online', `${student.name} já ${session.status === 'submitted' ? 'enviou' : 'começou'} esta prova pelo Atlas. Confirme para usar as respostas do papel.`);
+    }
+    if (!session) session = store.createSession(exam.id, student.number, student);
+    let saved = 0;
+    for (const [questionId, question] of choices) {
+      const index = marks[questionId];
+      const option = Number.isInteger(index) && index >= 0 && index < question.options.length ? question.options[index] : '';
+      store.saveAnswer(session.id, questionId, option);
+      if (option) saved += 1;
+    }
+    store.markPaper(session.id);
+    store.submit(session.id);
+    store.addAudit('paper_scanned', exam.id, `Aluno ${student.number}: ${saved} de ${choices.size} marcadas`);
+    return { ok: true, sessionId: session.id, name: student.name, number: student.number, saved, total: choices.size };
+  });
   route('GET', '/api/exams/:id/results', { admin: true }, ({ params }) => {
     const exam = needExam(params.id);
     const participants = exam.classId ? store.classRoster(exam.classId) : store.getRoster();
-    return { exam: { id: exam.id, title: exam.title, status: exam.status, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
+    return { exam: { id: exam.id, title: exam.title, status: exam.status, classId: exam.classId || null, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
   });
   route('GET', '/api/reports/compare', {admin:true}, ({url}) => {
     const ids=[...new Set(String(url.searchParams.get('ids')||'').split(',').filter(Boolean))].slice(0,2);

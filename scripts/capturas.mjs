@@ -8,6 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { answerSheetSvg } from '../shared/answer-sheet.js';
+import { bubbleCenter } from '../shared/omr.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || 'capturas');
@@ -141,6 +143,60 @@ try {
       await settle(cardPage);
       await shot(cardPage, `${device}-${scheme}-aluno-cartao-qr`, false);
       await student.close();
+      await context.close();
+    }
+  }
+  // Correção pela câmera: a folha impressa e uma "foto" dela (torta, com marcas) lida no painel de verdade.
+  {
+    const sheetStudent = roster.at(-1);
+    const svg = answerSheetSvg({ title: draft.title, className: 'Turma de teste', student: sheetStudent, questions: draft.questions });
+    const marks = draft.questions.map((q, i) => (q.type === 'choice' ? bubbleCenter(i, [1, 0, 2, 1][i % 4]) : null)).filter(Boolean);
+    const paper = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+    await paper.setContent(`<body style="margin:0;background:#fff">${svg.replace('width="210mm" height="297mm"', 'width="794" height="1123"')}</body>`);
+    await shot(paper, 'folha-de-respostas', false);
+    const photo = await paper.evaluate(async ({ svg, marks }) => {
+      const image = new globalThis.Image();
+      image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      await image.decode();
+      const canvas = globalThis.document.createElement('canvas'); canvas.width = 1200; canvas.height = 1600;
+      const c = canvas.getContext('2d');
+      c.fillStyle = '#6b6258'; c.fillRect(0, 0, 1200, 1600); // mesa
+      c.translate(600, 800); c.rotate(-0.06); c.translate(-525, -742);
+      const s = 5; // 5 px por mm
+      c.drawImage(image, 0, 0, 210 * s, 297 * s);
+      c.fillStyle = '#1d1d24';
+      for (const m of marks) { c.beginPath(); c.arc(m.x * s, m.y * s, m.r * s * 0.9, 0, Math.PI * 2); c.fill(); }
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      const light = c.createLinearGradient(0, 0, 1200, 0); light.addColorStop(0, 'rgba(0,0,0,.28)'); light.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = light; c.fillRect(0, 0, 1200, 1600); // sombra de um lado, como foto de celular
+      return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    }, { svg, marks });
+    fs.writeFileSync(path.join(out, 'folha-foto.jpg'), Buffer.from(photo, 'base64'));
+    await paper.close();
+    for (const [device, options] of Object.entries(VIEWPORTS)) {
+      const context = await browser.newContext({ ...options, colorScheme: 'light', locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+      await context.addCookies(cookies);
+      const page = await context.newPage();
+      await page.goto(`${base}/professor#inicio`);
+      await page.waitForSelector('#app:not([hidden])');
+      await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
+      await settle(page);
+      await page.getByRole('button', { name: 'Corrigir folhas pela câmera' }).first().click();
+      await page.waitForSelector('dialog.paper-dialog[open]');
+      await page.setInputFiles('dialog.paper-dialog input[type=file]', { name: 'folha.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
+      await page.waitForSelector('dialog.paper-dialog .paper-card :is(select, .notice)', { timeout: 20000 });
+      await settle(page);
+      await shot(page, `${device}-light-correcao-camera-lida`, false);
+      const read = await page.$$eval('dialog.paper-dialog .paper-card select', (selects) => selects.map((select) => select.selectedOptions[0]?.textContent));
+      console.log(`Correção pela câmera (${device}): ${read.join(' ') || 'folha não lida'}`);
+      if (device === 'celular') {
+        await page.getByRole('button', { name: 'Salvar' }).click();
+        await page.waitForSelector('dialog.paper-dialog .notice.ok', { timeout: 10000 });
+        await shot(page, `${device}-light-correcao-camera-salva`, false);
+        await page.getByRole('button', { name: 'Fechar' }).click();
+        await settle(page);
+        await shot(page, `${device}-light-resultados-com-papel`, false);
+      }
       await context.close();
     }
   }
