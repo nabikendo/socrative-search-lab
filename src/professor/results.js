@@ -3,6 +3,7 @@ import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
+import { recoveryCard } from './recovery.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
@@ -27,7 +28,7 @@ export function deactivate() { clearInterval(timer); presence.stop(); }
 async function refresh(force) {
   if (!state.examId) { state.data = null; render(); return; }
   // não redesenha enquanto o professor digita uma nota
-  if (!force && root.contains(document.activeElement) && document.activeElement.matches('input')) return;
+  if (!force && root.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox])')) return;
   try {
     const next = await api(`/api/exams/${state.examId}/results`);
     const submitted=next.results.filter((r)=>r.status==='submitted');
@@ -77,6 +78,7 @@ function render() {
   const left = h('div', { class: 'atlas-results-column' },
     d.results.length ? insights(d) : null,
     d.results.length ? skillInsights(d) : null,
+    recoveryCard(d, state.exams.find((exam) => exam.id === d.exam.id)),
     d.results.length ? missingKeys(d) : null,
     d.results.length ? batchCorrection(d) : null,
     d.results.length ? comparePanel() : null,
