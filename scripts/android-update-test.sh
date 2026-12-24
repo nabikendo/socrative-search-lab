@@ -21,13 +21,13 @@ shot() {
   # também no registro, para quem não consegue baixar o artefato (como em capturas.yml)
   base64 -w 3000 "$OUT/$1.png" | sed "s|^|ATLASIMG $1.png |"
 }
-wait_for() { for _ in $(seq 1 20); do if screen | grep -qF -- "$1"; then echo "ok: na tela, \"$1\""; return 0; fi; sleep 1; done; echo "FALHOU: não apareceu \"$1\""; screen | grep -o 'text="[^"]*"' | head -40; shot falha; return 1; }
-absent() { if screen | grep -qF -- "$1"; then echo "FALHOU: apareceu \"$1\""; shot falha; return 1; fi; echo "ok: não aparece \"$1\""; }
+wait_for() { for _ in $(seq 1 20); do if screen | grep -qiF -- "$1"; then echo "ok: na tela, \"$1\""; return 0; fi; sleep 1; done; echo "FALHOU: não apareceu \"$1\""; screen | grep -o 'text="[^"]*"' | head -40; shot falha; return 1; }
+absent() { if screen | grep -qiF -- "$1"; then echo "FALHOU: apareceu \"$1\""; shot falha; return 1; fi; echo "ok: não aparece \"$1\""; }
 scroll_down() { adb shell input swipe 540 1700 540 900 300; sleep 1; }
-tap() { # toca no elemento cujo texto contém $1 (rola a tela se precisar)
+tap() { # toca no elemento cujo texto contém $1, sem ligar para maiúsculas (rola a tela se precisar)
   local bounds=""
   for _ in $(seq 1 6); do
-    bounds=$(screen | grep -oE "text=\"[^\"]*$1[^\"]*\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr -c '0-9\n' ' ' || true)
+    bounds=$(screen | grep -oiE "text=\"[^\"]*$1[^\"]*\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr -c '0-9\n' ' ' || true)
     [ -n "$bounds" ] && break
     scroll_down
   done
@@ -96,6 +96,16 @@ absent "Baixar"
 shot 3-atlas-ligado
 curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null && echo "ok: o Atlas continua ligado"
 tap "OK"
+
+echo "--- Atlas desligado: Baixar abre o APK no navegador"
+adb shell am start --activity-clear-top -n "$PKG/.MainActivity" --es atlas_versoes "$API" --ez atlas_desligar true >/dev/null
+sleep 4
+adb logcat -c || true
+tap "disponível: atualizar"
+wait_for "73 MB"
+tap "Baixar"
+sleep 3
+adb logcat -d | grep -E 'START u0 .*android.intent.action.VIEW.*dat=https://github.com' | head -1 | grep . || { echo "FALHOU: não abriu o endereço do APK"; shot falha; exit 1; }
 
 echo "--- página de releases de verdade (só informa)"
 adb shell pm clear "$PKG" >/dev/null
