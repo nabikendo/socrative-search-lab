@@ -102,7 +102,7 @@ function bars(points) {
 }
 
 function lines(points) {
-  const width = 420; const height = 240; const left = 40; const right = 14; const top = 16; const bottom = 40;
+  const width = 420; const height = 240; const left = 40; const right = 30; const top = 16; const bottom = 40;
   const low = Math.min(0, ...points.map((point) => point.value));
   const high = niceMax(Math.max(...points.map((point) => point.value)));
   const x = (i) => left + (points.length === 1 ? (width - left - right) / 2 : i * (width - left - right) / (points.length - 1));

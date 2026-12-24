@@ -200,6 +200,7 @@ try {
       await context.close();
     }
   }
+  console.log(`Capturas salvas em ${out}`);
   // Questões prontas: pelo painel, do Banco até a prova salva; depois, a tela do aluno com equação, tabela e gráfico.
   {
     const context = await browser.newContext({ ...VIEWPORTS.computador, locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
@@ -258,8 +259,18 @@ try {
     }
     await student.close();
     await context.close();
+    const phone = await browser.newContext({ ...VIEWPORTS.celular, locale: 'pt-BR' });
+    await phone.addCookies(cookies);
+    const small = await phone.newPage();
+    await small.goto(`${base}/professor#inicio`);
+    await small.waitForSelector('#app:not([hidden])');
+    await small.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'banco' })));
+    await settle(small);
+    await small.locator('#tab-banco .atlas-bank-pick input').first().check();
+    await settle(small);
+    await shot(small, 'celular-banco-selecionada', false);
+    await phone.close();
   }
-  console.log(`Capturas salvas em ${out}`);
 } finally {
   await browser.close();
   server.kill();

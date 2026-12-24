@@ -263,7 +263,7 @@ function render() {
           h('div',{class:'atlas-bank-stats'},`${filtered.length} de ${questions.length} questões exibidas`),
           filtered.length > 0 && h('button',{class:'btn quiet',type:'button',onclick:()=>{for(const q of filtered) selected.add(q.bankId);render();}},'Selecionar as exibidas')),
         h('div',{class:'atlas-bank-cards'},
-          selectionBar(),
           filtered.map(questionCard),
-          !filtered.length && h('div',{class:'card atlas-bank-empty'},questions.length?'Nenhuma questão corresponde aos filtros.':'Seu banco está vazio. Comece pelas Questões prontas, cadastre uma questão ou importe de uma prova em PDF.')))));
+          !filtered.length && h('div',{class:'card atlas-bank-empty'},questions.length?'Nenhuma questão corresponde aos filtros.':'Seu banco está vazio. Comece pelas Questões prontas, cadastre uma questão ou importe de uma prova em PDF.'),
+          selectionBar()))));
 }

@@ -222,7 +222,7 @@
  #app #tab-descritores .atlas-descriptor-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 #app #tab-banco .atlas-bank-pick { display:flex;align-items:center;gap:7px;font-size:13px;min-height:32px;cursor:pointer; }
-#app #tab-banco .atlas-bank-selection { position:sticky;top:78px;z-index:3;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px; }
+#app #tab-banco .atlas-bank-selection { position:sticky;bottom:calc(var(--tabbar-h,0px) + 20px + env(safe-area-inset-bottom));z-index:3;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.16);display:flex;flex-wrap:wrap;align-items:center;gap:10px; }
 #app #tab-banco .atlas-bank-selection strong { margin-right:auto; }
 #app #tab-banco .atlas-bank-explanation { white-space:pre-wrap;overflow-wrap:anywhere; }
 .atlas-bank-editor .check-row { display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer; }
