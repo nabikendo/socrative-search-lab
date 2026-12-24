@@ -772,7 +772,7 @@ function syncHelp(on) {
   helpOn = on;
   const button = $('#help-button');
   button.setAttribute('aria-pressed', String(on));
-  button.textContent = on ? '✋ Ajuda pedida (cancelar)' : '✋ Pedir ajuda';
+  button.replaceChildren(h('span', { class: 'help-icon', 'aria-hidden': 'true' }, '✋'), h('span', { class: 'help-label' }, on ? 'Ajuda pedida (cancelar)' : 'Pedir ajuda'));
   const status = $('#help-status');
   if (on) { status.textContent = 'Seu pedido de ajuda foi enviado. Aguarde o professor.'; status.hidden = false; }
   else if (answered) { status.textContent = 'O professor viu seu pedido.'; status.hidden = false; setTimeout(() => { if (!helpOn) status.hidden = true; }, 8000); }
