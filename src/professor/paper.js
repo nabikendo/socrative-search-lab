@@ -7,14 +7,14 @@ import { printSheet } from './print.js';
 import { LETTERS, MAX_NUMBER, readSheet } from '../../shared/omr.js';
 import { answerSheetSvg, sheetProblem } from '../../shared/answer-sheet.js';
 
-export async function printAnswerSheets({ title, questions, students, className = '' }) {
+export async function printAnswerSheets({ title, questions, students, className = '', accommodations = {} }) {
   const problem = sheetProblem(questions);
   if (problem) { toast(problem); return; }
   const fits = students.filter((student) => /^\d{1,4}$/.test(String(student.number)) && Number(student.number) <= MAX_NUMBER);
   if (!fits.length) { toast(`A folha usa o número da lista (de 0 a ${MAX_NUMBER}), e nenhum aluno desta turma tem número assim.`); return; }
   if (fits.length < students.length) toast(`${students.length - fits.length} aluno(s) com número fora de 0 a ${MAX_NUMBER} ficaram sem folha.`);
   const sheet = h('div', { id: 'print-sheet', class: 'print-answer-sheets', dataset: { title: `${title} — folhas de resposta` } },
-    fits.map((student) => h('div', { class: 'print-answer-sheet', innerHTML: answerSheetSvg({ title, className, student, questions }) })));
+    fits.map((student) => h('div', { class: 'print-answer-sheet', innerHTML: answerSheetSvg({ title, className, student, questions, large: accommodations[student.number]?.largeText }) })));
   await printSheet(sheet);
 }
 

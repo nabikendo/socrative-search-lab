@@ -3,6 +3,7 @@ import { h, clear, toast, plural } from '../lib/dom.js';
 import { parseRosterTextDetailed } from '../../shared/roster.js';
 import { rosterFromPage } from '../../shared/sge-roster.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { MAX_EXTRA_MINUTES } from '../../shared/exam-clock.js';
 
 let root;
 let requestTimer;
@@ -200,17 +201,38 @@ function studentList(rows, limit, actions = false) {
     limit && rows.length > limit && h('div', { class: 'list-row meta' }, `e mais ${rows.length - limit}…`));
 }
 
+// Adaptações do aluno: uma janela só, já com o que está salvo. Guarda apenas a adaptação, sem motivo nem laudo.
 async function editAccommodation(student) {
-  const extraMinutes = await askText(`Minutos adicionais para ${student.name} em provas agendadas com horário de encerramento (0 a 180)`, '0');
-  if (extraMinutes === null || !extraMinutes.trim()) return;
-  const largeText = await askYesNo('Usar fonte maior ao abrir a prova?');
-  const highContrast = await askYesNo('Usar contraste alto ao abrir a prova?');
-  try {
-    await api(`/api/classes/${student.classId || state.classId}/students/${encodeURIComponent(student.number)}/accommodation`, {
-      method: 'POST', body: { extraMinutes: Number(extraMinutes), largeText, highContrast },
-    });
-    toast('Adaptações salvas');
-  } catch (error) { toast(error.message); }
+  const classUrl = `/api/classes/${encodeURIComponent(student.classId || state.classId)}`;
+  const current = (await api(`${classUrl}/accommodations`)).accommodations[student.number] || {};
+  const minutes = h('input', { type: 'number', min: '0', max: String(MAX_EXTRA_MINUTES), step: '5', inputmode: 'numeric', value: String(current.extraMinutes || 0) });
+  const largeText = h('input', { type: 'checkbox', checked: !!current.largeText });
+  const highContrast = h('input', { type: 'checkbox', checked: !!current.highContrast });
+  const error = h('p', { class: 'error', role: 'alert', hidden: true });
+  const option = (input, title, text) => h('label', { class: 'option' }, input, h('span', {}, h('strong', {}, title), h('span', { class: 'caption', style: 'display:block' }, text)));
+  const save = async (event) => {
+    event.preventDefault();
+    try {
+      await api(`${classUrl}/students/${encodeURIComponent(student.number)}/accommodation`, {
+        method: 'POST', body: { extraMinutes: Number(minutes.value || 0), largeText: largeText.checked, highContrast: highContrast.checked },
+      });
+      dialog.close();
+      toast('Adaptações salvas');
+    } catch (failure) { error.textContent = failure.message; error.hidden = false; }
+  };
+  const dialog = h('dialog', { class: 'accommodation-dialog', 'aria-labelledby': 'accommodation-title' },
+    h('form', { class: 'stack-s', novalidate: true, onsubmit: save },
+      h('h2', { class: 'headline', id: 'accommodation-title' }, `Adaptações de ${student.name}`),
+      h('label', { class: 'field' }, h('span', {}, 'Tempo extra (minutos)'), minutes),
+      h('p', { class: 'caption' }, 'Conta depois do fim da prova para a turma: no horário agendado ou quando você toca em Encerrar.'),
+      option(largeText, 'Letra maior', 'Na tela da prova e na prova impressa.'),
+      option(highContrast, 'Contraste alto', 'Na tela da prova.'),
+      h('p', { class: 'caption' }, 'Só você vê isto. O aluno recebe a mesma prova e os mesmos cartões dos colegas. Não é preciso informar o motivo, e o Atlas não o guarda.'),
+      error,
+      h('div', { class: 'row confirm-actions' }, h('button', { class: 'btn secondary', type: 'button', onclick: () => dialog.close() }, 'Cancelar'), h('button', { class: 'btn', type: 'submit' }, 'Salvar'))));
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 async function handleRosterFile(file) {

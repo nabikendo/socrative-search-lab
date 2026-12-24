@@ -1,11 +1,14 @@
 import { api, downloadFile } from '../lib/api.js';
 import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
+import { AREA_ABBR, NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
+import { recoveryCard } from './recovery.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
+import { openSheetDialog } from './sheet.js';
 
 let root;
 let timer;
@@ -27,7 +30,7 @@ export function deactivate() { clearInterval(timer); presence.stop(); }
 async function refresh(force) {
   if (!state.examId) { state.data = null; render(); return; }
   // não redesenha enquanto o professor digita uma nota
-  if (!force && root.contains(document.activeElement) && document.activeElement.matches('input')) return;
+  if (!force && root.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox])')) return;
   try {
     const next = await api(`/api/exams/${state.examId}/results`);
     const submitted=next.results.filter((r)=>r.status==='submitted');
@@ -75,8 +78,10 @@ function render() {
     return;
   }
   const left = h('div', { class: 'atlas-results-column' },
+    areaInsights(d),
     d.results.length ? insights(d) : null,
     d.results.length ? skillInsights(d) : null,
+    recoveryCard(d, state.exams.find((exam) => exam.id === d.exam.id)),
     d.results.length ? missingKeys(d) : null,
     d.results.length ? batchCorrection(d) : null,
     d.results.length ? comparePanel() : null,
@@ -112,6 +117,7 @@ function summary(d) {
       }},state.alertsEnabled?'Avisos ligados':'Avisar quando entregarem'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.csv` }, 'Baixar CSV'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.xlsx` }, 'Baixar XLSX'),
+      d.exam.questions.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: () => openSheetDialog(d.exam, d.results) }, 'Notas na planilha'),
       h('a', { class: 'btn quiet', href: `/api/exams/${d.exam.id}/report.pdf` }, 'Relatório para impressão'),
       paperButton(d.exam)),
     d.exam.status === 'closed' && d.exam.questions.length > 0 && [annulmentForm(d.exam), releaseForm(d.exam)]);
@@ -247,6 +253,24 @@ async function controlSession(result, action) {
     toast(action==='pause'?'Aluno pausado':'Prova do aluno retomada');
     refresh(true);
   } catch(error) { toast(error.message); }
+}
+
+// Simulado do ENEM: acertos por área, da turma (barras) e de cada aluno (tabela).
+function areaInsights(d) {
+  if (!d.exam.simulado) return null;
+  const areas = classAreas(d.exam, d.results);
+  const sent = d.results.filter((r) => r.status === 'submitted');
+  const left = leftOutCount(d.exam);
+  return h('details', { class: 'card insights area-insights', open: true }, h('summary', { class: 'headline' }, 'Acertos por área · somente provas entregues'),
+    h('div', { class: 'stack-s', style: 'margin-top:16px' },
+      !areas.length ? h('p', { class: 'caption' }, 'Nenhuma questão com gabarito para contar.') : [
+        areas.map((item) => h('div', { class: 'bar-row' },
+          h('div', { class: 'row between caption' }, h('strong', {}, item.label), h('span', {}, item.percent === null ? 'Sem entregas' : `média ${formatScore(item.average)} de ${item.total} · ${item.percent}%`)),
+          h('div', { class: 'progress' }, h('div', { style: `width:${item.percent || 0}%;background:${item.percent !== null && item.percent < 50 ? 'var(--warn)' : 'var(--ok)'}` })))),
+        sent.length > 0 && h('div', { class: 'rich-table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Acertos por área de cada aluno' }, h('table', { class: 'rich-table area-table' },
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Aluno'), areas.map((item) => h('th', { scope: 'col', title: item.label, 'aria-label': `${item.label}, de ${item.total}` }, AREA_ABBR[item.area] || item.label, h('small', {}, `de ${item.total}`))))),
+          h('tbody', {}, sent.map((r) => h('tr', {}, h('th', { scope: 'row' }, `${r.number} · ${r.name}`), studentAreas(d.exam, r.detail).map((item) => h('td', {}, String(item.correct))))))))],
+      h('p', { class: 'caption' }, 'Em branco conta como erro. ', NOT_ENEM_SCORE, left ? ` ${plural(left, 'questão aberta, sem gabarito ou anulada ficou', 'questões abertas, sem gabarito ou anuladas ficaram')} fora desta conta.` : '')));
 }
 
 function skillInsights(d) {

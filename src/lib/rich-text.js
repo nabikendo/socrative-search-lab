@@ -23,8 +23,16 @@ function renderInto(span, tex, display) {
 
 // Só texto e fórmulas (células de tabela, rótulos, alternativas).
 function fillInline(el, text) {
-  for (const part of splitMath(text)) {
-    if (part.type === 'text') { el.append(document.createTextNode(part.value)); continue; }
+  const parts = splitMath(text);
+  for (const [i, part] of parts.entries()) {
+    if (part.type === 'text') {
+      // A fórmula em destaque já fica numa linha própria: a quebra digitada ao lado dela viraria uma linha vazia.
+      let value = part.value;
+      if (parts[i - 1]?.display) value = value.replace(/^\n/, '');
+      if (parts[i + 1]?.display) value = value.replace(/\n$/, '');
+      el.append(document.createTextNode(value));
+      continue;
+    }
     const span = document.createElement(part.display ? 'div' : 'span');
     span.className = `math math-pending${part.display ? ' math-display' : ''}`;
     span.textContent = part.value;
@@ -102,7 +110,7 @@ function bars(points) {
 }
 
 function lines(points) {
-  const width = 420; const height = 240; const left = 40; const right = 14; const top = 16; const bottom = 40;
+  const width = 420; const height = 240; const left = 40; const right = 30; const top = 16; const bottom = 40;
   const low = Math.min(0, ...points.map((point) => point.value));
   const high = niceMax(Math.max(...points.map((point) => point.value)));
   const x = (i) => left + (points.length === 1 ? (width - left - right) / 2 : i * (width - left - right) / (points.length - 1));

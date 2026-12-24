@@ -2,7 +2,7 @@
 .hero-code { font-size: clamp(52px, 11vw, 88px); font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; line-height: 1; }
 .qr { background: #fff; padding: 10px; border-radius: 10px; border: 1px solid var(--line); width: 132px; height: 132px; flex: none; }
 .qr svg { width: 100%; height: 100%; display: block; }
-.q-card { display: grid; gap: 14px; }
+.q-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .opt-row { display: flex; align-items: center; gap: 10px; }
 .opt-row input[type="text"] { flex: 1; }
@@ -23,6 +23,11 @@
 .stat-n { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .insights summary { cursor: pointer; list-style: none; }
 .insights summary::-webkit-details-marker { display: none; }
+/* Acertos por área de cada aluno: as quatro áreas cabem na tela do celular. */
+#app .area-table { font-size: 14px; }
+#app .area-table :is(th, td) { min-width: 0; padding: 8px 6px; text-align: center; white-space: normal; font-variant-numeric: tabular-nums; }
+#app .area-table th:first-child { padding-left: 12px; text-align: left; overflow-wrap: anywhere; }
+#app .area-table small { display: block; font-weight: 400; color: var(--text-2); }
 .bar-row { display: grid; gap: 6px; }
 .bar-row .progress > div { transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (max-width: 600px) { .stats { grid-template-columns: 1fr 1fr; } }
@@ -47,6 +52,15 @@
   .print-opts { list-style: none; margin: 4pt 0 0; padding: 0 0 0 12pt; }
   .print-line { border-bottom: 1px solid #000; height: 20pt; }
   #print-sheet img { max-width: 100%; max-height: 160pt; }
+  .print-copy + .print-copy { break-before: page; }
+  /* letra ampliada: 18 pt, linhas mais altas e figuras maiores */
+  body.printing #print-sheet.print-large { font-size: 18pt; line-height: 1.6; --fs: 1.1; }
+  #print-sheet.print-large .chart-lines { max-width: none; }
+  #print-sheet.print-large h1 { font-size: 22pt; }
+  #print-sheet.print-large .print-q { margin-bottom: 22pt; }
+  #print-sheet.print-large .print-opts li + li { margin-top: 6pt; }
+  #print-sheet.print-large .print-line { height: 32pt; }
+  #print-sheet.print-large img { max-height: 280pt; }
 }
 
 /* ---------- Configurações: navegação por seções ---------- */
@@ -171,6 +185,8 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 
 /* Janela de correção das folhas de papel */
 .paper-dialog { width: min(640px, calc(100vw - 32px)); }
+.accommodation-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; }
+.accommodation-dialog .option { padding-inline: 0; }
 .paper-results { max-height: min(60vh, 560px); overflow: auto; }
 .paper-answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .paper-answer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -178,3 +194,7 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 .paper-answer.attention .paper-number { color: var(--warn, #a35200); }
 .paper-number { min-width: 2ch; font-weight: 600; font-variant-numeric: tabular-nums; }
 .paper-close { justify-content: flex-end; }
+.sheet-dialog { max-height: calc(100dvh - 32px); overflow: auto; }
+.sheet-list { max-height: min(46vh, 420px); overflow: auto; }
+.sheet-list .list-row { cursor: pointer; min-height: 44px; }
+.sheet-steps { padding-left: 1.4em; display: grid; gap: 8px; }

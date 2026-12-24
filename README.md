@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.7.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.7.0](#novidades-da-versão-170): visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code, correção de prova de papel pela câmera e o Atlas rodando só no celular.
+**Versão atual: 1.7.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.7.0](#novidades-da-versão-170): visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code, correção de prova de papel pela câmera e o Atlas rodando só no celular. Em teste (beta): a [1.8.0](#novidades-da-versão-180-beta), com prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada e simulado do ENEM.
 
 ---
 
@@ -35,12 +35,13 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-13. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-14. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-15. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-16. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-17. [Licença](#licença)
+12. [Novidades da versão 1.8.0 (beta)](#novidades-da-versão-180-beta)
+13. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+14. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+15. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+16. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+17. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+18. [Licença](#licença)
 
 ---
 
@@ -99,6 +100,8 @@ Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`
 3. **Entrar na prova (aluno)** abre a prova; **Testar a conexão** confere a rede; **Painel do professor** abre o painel (PIN, resultados, downloads de planilha).
 
 A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). O aplicativo só abre páginas do computador do professor. Requer Android 8 ou mais novo.
+
+**Versão nova:** com Internet, o aplicativo consulta esta página de Releases uma vez por dia e mostra **Atlas … disponível: atualizar** no alto da tela inicial. Toque em **Baixar**, abra o arquivo e confirme a instalação por cima da atual, sem apagar o aplicativo: as provas, turmas e respostas do celular continuam. Para consultar na hora, use **Aplicativo › Buscar atualização**. Se o Atlas estiver ligado no próprio celular, ele pede para desligar antes, para não derrubar os alunos.
 
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
@@ -163,7 +166,7 @@ Na aba **Prova**:
 8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
 9. Clique em **Salvar**. Imprimir, duplicar, ensaiar, criar versão ou segunda chamada e excluir ficam no menu **Mais ações**.
 
-Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
+Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 2ª série (cinética, equilíbrio e eletroquímica), com gabarito e resolução. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
 **Atalho para colar várias questões de uma vez**, uma por linha, em "Colar várias questões em texto":
 
@@ -197,9 +200,11 @@ Na aba **Resultados**, em tempo real:
 - quantos alunos estão online e quantos já enviaram, e **quem está fora da página da prova** agora (veja a seção 5);
 - a **média** da turma;
 - o **desempenho por questão** (% de acerto e o erro mais comum), para ver o que a turma não aprendeu;
+- **Prova de recuperação**: o Atlas ordena as questões que a turma menos acertou (no celular, no computador ou no papel corrigido pela câmera), você escolhe quais entram e ele cria o rascunho na aba **Prova**;
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
+- **Notas na planilha:** leva a nota de cada aluno para a sua planilha Google, na aba da turma. Antes de gravar, o Atlas mostra o que vai mudar e não troca uma nota que já existe sem você marcar. Na primeira vez, siga os passos da janela para colar um código na planilha (o Atlas não pede sua senha do Google). Se preferir não ligar nada, a mesma janela devolve a coluna de notas pronta para colar;
 - **Imprimir prova** e **Imprimir gabarito** (aba Prova › **Mais ações**), para aplicar no papel se a rede falhar.
 
 Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
@@ -211,6 +216,29 @@ Faça um teste com Internet desligada e alguns alunos fictícios: abra a prova e
 ### A aba Turma
 
 As turmas aparecem numa **grade de cartões**; toque numa turma para ver a lista. Cada aluno tem um menu **⋯** com *Editar nome ou número*, *Histórico de provas*, *Adaptações* e *Transferir de turma*. O **⋯** do cartão da turma tem *Atualizar lista por arquivo*, *Arquivar* e *Excluir*; o **⋯** do topo tem *Importar de um arquivo (nova turma)*, *Criar turma vazia* e *Mostrar turmas arquivadas*. A busca procura o aluno em todas as turmas.
+
+### Prova adaptada (letra maior e tempo extra)
+
+Na aba **Turma**, abra o **⋯** do aluno e toque em **Adaptações**. Dá para combinar:
+
+- **Tempo extra**, de 0 a 180 minutos. Conta depois do fim da prova para a turma. Em prova agendada, é o horário de encerramento. Em prova aberta na hora, é quando você toca em **Encerrar prova**: o Atlas avisa que há tempo extra em andamento e você escolhe **Manter o tempo extra** (para só a turma) ou **Encerrar para todos**.
+- **Letra maior** na tela da prova. No papel, **Mais ações › Imprimir com letra maior** imprime a prova em letra 18, uma cópia por aluno da turma que usa essa opção, e a folha de respostas desse aluno já sai com os textos maiores. A câmera lê do mesmo jeito. Prova feita só de PDF anexado não é ampliada na impressão; na tela, o PDF abre com zoom.
+- **Contraste alto** na tela da prova.
+
+A adaptação não aparece para os colegas: tela de entrada, cartão, QR Code, projetor, folha impressa e planilha não dizem quem tem adaptação. O Atlas guarda só a adaptação, sem motivo nem laudo. Vale para alunos de uma turma, não para a lista geral. Se você reimportar a turma com o nome ou o número do aluno diferente, confira as adaptações dele.
+
+### Simulado do ENEM (tempo contado e acertos por área)
+
+Na aba **Prova**, em **Configurações da avaliação**:
+
+1. Marque **Simulado do ENEM**. Cada questão ganha o campo **Área do ENEM**: Linguagens, Ciências Humanas, Ciências da Natureza ou Matemática. Questão com habilidade do ENEM, ou copiada da aba **ENEM**, já vem com a área. Para as outras, dá para marcar todas de uma vez.
+2. Escolha o **Tempo de prova**. Os botões trazem os tempos do ENEM 2026: 5 h 30 min no 1º dia, 5 h no 2º, ou o mesmo ritmo do 2º dia (90 questões em 5 horas) para a quantidade de questões do seu simulado. O tempo também serve para prova comum.
+
+O tempo começa quando você toca em **Abrir para os alunos** e aparece na tela do aluno e no projetor. **Pausar turma** para o relógio. Quem tem tempo extra recebe os minutos a mais. Quando o tempo do aluno acaba, o que ele já respondeu é entregue sozinho.
+
+Em **Resultados**, o cartão **Acertos por área** mostra a média da turma e uma tabela por aluno. As planilhas, os relatórios em PDF e a devolutiva do aluno trazem os mesmos acertos. Com **Embaralhar para cada aluno**, as questões se misturam dentro de cada área.
+
+> São acertos, não a nota do ENEM. A nota oficial usa a Teoria de Resposta ao Item (TRI), que o Atlas não calcula. Redação, questões abertas e questões sem gabarito não entram nos acertos.
 
 ### A aba Ajuda
 
@@ -368,7 +396,7 @@ O fluxo `.github/workflows/pacotes.yml` roda os testes, monta os pacotes para Wi
 
 ### Publicar o aplicativo Android
 
-O projeto fica em `android/` (Java, sem bibliotecas externas) e é compilado por `.github/workflows/android.yml` a cada mudança nessa pasta na branch `main`. Para anexar o APK à release da versão do `package.json`, use `[publish atlas apk]` na mensagem do commit ou rode o fluxo em **Actions → Atlas Android → Run workflow** marcando *publish*. A assinatura vem dos segredos `ATLAS_KEYSTORE_B64` e `ATLAS_KEYSTORE_PASSWORD` do repositório; guarde uma cópia da chave, pois sem ela as próximas versões não instalam por cima das anteriores.
+O projeto fica em `android/` (Java, sem bibliotecas externas) e é compilado por `.github/workflows/android.yml` a cada mudança nessa pasta na branch `main`. Para anexar o APK à release da versão do `package.json`, use `[publish atlas apk]` na mensagem do commit ou rode o fluxo em **Actions → Atlas Android → Run workflow** marcando *publish*. A assinatura vem dos segredos `ATLAS_KEYSTORE_B64` e `ATLAS_KEYSTORE_PASSWORD` do repositório; guarde uma cópia da chave, pois sem ela as próximas versões não instalam por cima das anteriores. Os celulares só avisam da versão nova depois que o `Atlas-Android-….apk` está anexado à release estável mais recente.
 
 ### Publicar o instalador do Windows e do Linux
 
@@ -405,6 +433,17 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.8.0 (beta)
+
+Versão de teste: só chega sozinha a quem usa o canal **Pré-lançamentos beta**. No celular, instale o APK da página desta versão.
+
+- **Prova de recuperação:** em **Resultados**, o Atlas ordena as questões que a turma menos acertou, e você cria um rascunho com as que escolher.
+- **Notas na planilha:** leva as notas para a coluna da sua planilha Google, na aba da turma, e mostra o que vai mudar antes de gravar. Se preferir não ligar nada, copie a coluna pronta e cole. **Teste primeiro numa cópia da planilha.**
+- **Questões prontas de Química da 2ª série:** 42 questões de cinética, equilíbrio e eletroquímica, com gabarito e resolução, em **Banco › Questões prontas**. Agora também dá para levar várias questões do Banco para a prova de uma vez.
+- **Prova adaptada:** letra maior, alto contraste e tempo extra por aluno, sem que a turma perceba, também na folha impressa. Ao encerrar, quem tem tempo extra pode continuar.
+- **Simulado do ENEM:** tempo contado a partir da abertura, entrega automática no fim e acertos por área, da turma e de cada aluno. São acertos, não a nota do ENEM (TRI).
+- **Aviso de versão nova no celular:** o app Android avisa quando sai uma versão final do Atlas. Versões de teste não geram aviso.
 
 ## Novidades da versão 1.7.0
 

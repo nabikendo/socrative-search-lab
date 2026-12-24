@@ -1,8 +1,10 @@
 import { api, ApiError } from './lib/api.js';
 import { answerFailure } from '../shared/answer-sync.js';
-import { timeWarning, secondsLeft, reviewSummary, newDeviceId } from '../shared/student-ui.js';
+import { formatClock, timeWarning, secondsLeft, reviewSummary, newDeviceId } from '../shared/student-ui.js';
 import { $, h, clear, plural, toast } from './lib/dom.js';
+import { LARGE_TEXT_SCALE } from '../shared/exam-clock.js';
 import { orderForStudent } from '../shared/shuffle.js';
+import { AREA_SHORT, NOT_ENEM_SCORE, questionArea } from '../shared/simulado.js';
 import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
 import { richText } from './lib/rich-text.js';
 import { plainRich } from '../shared/rich-text.js';
@@ -31,6 +33,15 @@ const flagsKey = (sessionId) => `atlas.flags.${sessionId}`;
 const scratchKey = (sessionId) => `atlas.scratch.${sessionId}`;
 const scaleKey = 'atlas.fontscale';
 const contrastKey='atlas.highcontrast';
+// Ajustes de letra e contraste de quem tem adaptação ficam presos à sessão e somem na entrega: no mesmo aparelho,
+// o próximo aluno abre a prova no padrão e não percebe nada.
+const viewKey = (key) => (Object.values(state.student?.accommodation || {}).some(Boolean) ? `${key}.${state.session.id}` : key);
+function resetView() {
+  for (const key of [scaleKey, contrastKey]) if (viewKey(key) !== key) { try { localStorage.removeItem(viewKey(key)); } catch { /* sem armazenamento */ } }
+  document.documentElement.style.removeProperty('--fs');
+  delete document.documentElement.dataset.contrast;
+  delete $('#doc-body').dataset.loaded; // o documento reabre no zoom do próximo aluno
+}
 
 const show = (id) => { for (const s of ['join', 'confirm', 'exam', 'done']) $('#' + s).hidden = s !== id; };
 const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -69,6 +80,8 @@ $('#review-button').addEventListener('click', async () => {
   try {
     const review = await api('/api/session/review', { method: 'POST', body: reviewCredentials });
     clear($('#review-results'), h('strong', {}, `Nota: ${review.score} / ${review.max}${review.pending ? ' · correção pendente' : ''}`),
+      review.areas && h('div', { class: 'card stack-s' }, h('strong', {}, 'Acertos por área'),
+        review.areas.map((item) => h('p', {}, `${item.label}: ${item.correct} de ${item.total}`)), h('p', { class: 'caption' }, NOT_ENEM_SCORE)),
       review.questions.map((question) => h('article', { class: 'card' },
         richText(question.text, {}, 'strong'),
         h('p', {}, `Sua resposta: ${question.answer || 'Sem resposta'}`),
@@ -174,7 +187,7 @@ function beginSession(data, code, number) {
   const sessionPersisted = writeJson(SESSION_KEY, { code, number, sessionId: data.session.id, token: data.session.token });
   if (!sessionPersisted) toast('Este navegador bloqueou o armazenamento da sessão. Mantenha a prova aberta até entregar.');
   renderExam();
-  if (data.timeEnded) lockExam('Seu tempo de prova terminou. Entregue as respostas já recebidas pelo Atlas.');
+  if (data.timeEnded) lockExam('O tempo de prova terminou. Entregue as respostas já recebidas pelo Atlas.');
   else if (!state.paused) flush();
   clearInterval(state.heartbeat);
   state.heartbeat = setInterval(beat, 10000);
@@ -197,12 +210,12 @@ function renderExam() {
   show('exam');
   const q = state.exam;
   // cada aluno pode ter sua própria ordem de questões e alternativas (definido pelo professor)
-  state.questions = q.shuffle ? orderForStudent(q.questions, state.session.id) : q.questions;
+  state.questions = q.shuffle ? orderForStudent(q.questions, state.session.id, q.simulado ? questionArea : null) : q.questions;
   state.index = Math.max(0, Math.min(state.index, state.questions.length - 1));
   state.flags = new Set(readJson(flagsKey(state.session.id)) || []);
-  state.scale = Math.max(state.student.accommodation?.largeText ? 1.25 : 1, Number(readJson(scaleKey)) || 1);
+  state.scale = Number(readJson(viewKey(scaleKey))) || (state.student.accommodation?.largeText ? LARGE_TEXT_SCALE : 1);
   document.documentElement.style.setProperty('--fs', String(state.scale));
-  document.documentElement.dataset.contrast=state.student.accommodation?.highContrast || readJson(contrastKey)?'high':'normal';
+  document.documentElement.dataset.contrast=(readJson(viewKey(contrastKey)) ?? state.student.accommodation?.highContrast)?'high':'normal';
 
   const className = state.student.className;
   $('#exam-title').textContent = className ? `${className} · ${q.title}` : q.title;
@@ -261,7 +274,7 @@ function renderQuestion() {
   const flagged = state.flags.has(q.id);
   clear($('#q-card'),
     h('div', { class: 'q-meta' },
-      h('div', {}, h('div', { class: 'eyebrow' }, q.type === 'choice' ? `Peso ${formatWeight(q.weight)}` : `Questão aberta · peso ${formatWeight(q.weight)}`),
+      h('div', {}, h('div', { class: 'eyebrow' }, state.exam.simulado && questionArea(q) ? `${AREA_SHORT[questionArea(q)]} · ` : '', q.type === 'choice' ? `Peso ${formatWeight(q.weight)}` : `Questão aberta · peso ${formatWeight(q.weight)}`),
       h('h1', { class: 'q-num' }, `Questão ${state.index + 1} `, h('small', {}, `de ${total}`))),
       h('div', { class: 'q-tools', role: 'toolbar', 'aria-label': 'Ferramentas' },
         h('button', { type: 'button', title: 'Diminuir a letra', 'aria-label': 'Diminuir a letra', onclick: () => setScale(-0.1) }, 'A−'),
@@ -293,7 +306,7 @@ function go(index) {
 function setScale(delta) {
   state.scale = Math.min(1.6, Math.max(0.8, Math.round((state.scale + delta) * 10) / 10));
   document.documentElement.style.setProperty('--fs', String(state.scale));
-  writeJson(scaleKey, state.scale);
+  writeJson(viewKey(scaleKey), state.scale);
 }
 function speakQuestion(question) {
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Leitura em voz alta não está disponível neste aparelho.');return;}
@@ -304,7 +317,7 @@ function speakQuestion(question) {
 function toggleHighContrast() {
   const enabled=document.documentElement.dataset.contrast!=='high';
   document.documentElement.dataset.contrast=enabled?'high':'normal';
-  writeJson(contrastKey,enabled);
+  writeJson(viewKey(contrastKey),enabled);
   renderQuestion();
 }
 function toggleFlag() {
@@ -372,7 +385,7 @@ $('#doc-open').addEventListener('click', async () => {
     try {
       const { mountPdf } = await import('./lib/pdf-viewer.js');
       pdf = await mountPdf(body, `/api/document/${doc.id}`);
-      pdf.setZoom(1);
+      zoom = pdf.setZoom(state.student.accommodation?.largeText ? 1.5 : 1);
     } catch {
       clear(body, h('div', { class: 'notice warn' }, 'Não consegui mostrar o documento aqui. ', h('a', { href: `/api/document/${doc.id}`, target: '_blank', rel: 'noopener' }, 'Abrir em outra aba')));
       return;
@@ -583,9 +596,7 @@ function updateClock() {
   const left = secondsLeft(state.endsAt, state.clockOffset);
   const warning = timeWarning(left, warned);
   if (warning) alertTime(warning);
-  const hours = Math.floor(left / 3600);
-  const text = `${hours ? hours + ':' : ''}${String(Math.floor((left % 3600) / 60)).padStart(hours ? 2 : 1, '0')}:${String(left % 60).padStart(2, '0')}`;
-  badge.textContent = left ? `Tempo restante ${text}` : 'Tempo encerrado';
+  badge.textContent = left ? `Tempo restante ${formatClock(left)}` : 'Tempo encerrado';
   badge.className = `badge${left && left <= 300 ? ' warn' : ''}`;
   badge.hidden = false;
 }
@@ -615,7 +626,7 @@ function setClock(result) {
   state.endsAt = result.endsAt || null;
   clearInterval(state.clock);
   updateClock();
-  if (state.endsAt) state.clock = setInterval(updateClock, 1000);
+  if (state.endsAt && !(result.examPaused && result.timed)) state.clock = setInterval(updateClock, 1000);
 }
 
 function lockExam(message) {
@@ -680,6 +691,7 @@ function finish(receipt) {
   away.since = 0;
   const hasUnconfirmedAnswers = state.session && Object.keys(readJson(queueKey(state.session.id)) || {}).length > 0;
   if (state.session) {
+    resetView();
     for (const key of [flagsKey(state.session.id), scratchKey(state.session.id), ...(hasUnconfirmedAnswers ? [] : [queueKey(state.session.id)])]) {
       try { localStorage.removeItem(key); } catch { /* ignore */ }
     }

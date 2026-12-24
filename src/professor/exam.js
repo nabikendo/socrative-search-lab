@@ -7,7 +7,8 @@ import { printExam, printStudentCards } from './print.js';
 import { printAnswerSheets, openPaperScanner } from './paper.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
-import { askText, askYesNo } from '../lib/ask.js';
+import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
+import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich } from '../lib/rich-text.js';
 
 let root;
@@ -30,23 +31,23 @@ export async function activate() {
   if (pendingBankQuestion) {
     sessionStorage.removeItem('atlas.bank.pending');
     try {
-      const question = JSON.parse(pendingBankQuestion);
+      const questions = [JSON.parse(pendingBankQuestion)].flat(); // uma questão ou várias
       if (state.model.locked || ['open','paused'].includes(state.model.status)) {
         state.model = blank();
-        state.model.title = 'Nova avaliação — ' + (question.topic || 'questões do banco');
+        state.model.title = 'Nova avaliação — ' + (questions[0].topic || 'questões do banco');
         toast('A prova anterior está bloqueada. Uma nova avaliação foi criada para receber a questão.');
       }
       const m = state.model;
       {
         m.pdfOnly = false;
         if (!m.id && m.questions.length === 1 && !m.questions[0].text) m.questions = [];
-        m.questions.push({ ...question, id: questionId(),
+        for (const question of questions) m.questions.push({ ...question, id: questionId(),
           correctIndex: typeof question.correct === 'string' && question.options ? question.options.indexOf(question.correct) : null,
           correctIndexes: Array.isArray(question.correct) ? question.correct.map((answer) => question.options.indexOf(answer)).filter((index) => index >= 0) : [],
           numericAnswer: question.type === 'numeric' ? question.correct : '' });
         state.dirty = true;
         render();
-        toast('Questão incluída no editor. Revise e salve a prova.');
+        toast(questions.length > 1 ? `${questions.length} questões incluídas no editor. Revise e salve a prova.` : 'Questão incluída no editor. Revise e salve a prova.');
       }
     } catch { toast('Não foi possível transferir a questão do banco.'); }
   }
@@ -65,7 +66,7 @@ window.addEventListener('atlas:add-bank-question', async (event) => {
 });
 
 const blank = () => ({ id: null, title: '', status: 'draft', accessCode: null, document: null, locked: false, shuffle: false,
-  pdfOnly: false, classId: state.classes[0]?.id || null, feedback: false, questions: [newQuestion('choice')] });
+  pdfOnly: false, classId: state.classes[0]?.id || null, feedback: false, simulado: false, durationMinutes: null, questions: [newQuestion('choice')] });
 function newQuestion(type) {
   return { id: questionId(), type, text: '', options: ['choice','multi'].includes(type) ? ['', ''] : [], correctIndex: null, correctIndexes:[], numericAnswer:'', tolerance:0, image:'', imageAlt:'', topic:'',difficulty:'',rubric:[],weight: 1 };
 }
@@ -107,10 +108,10 @@ function appendManualQuestion(model, type) {
 }
 const fromServer = (exam, locked) => ({ ...exam, locked, pdfOnly: !exam.questions.length, questions: exam.questions.map((q) => ({ ...q, correctIndex: typeof q.correct==='string'&&q.options?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((answer)=>q.options.indexOf(answer)).filter((i)=>i>=0):[], numericAnswer:q.type==='numeric'?q.correct:'', tolerance:q.tolerance ?? 0 })) });
 function payload() {
-  return { id: state.model.id, title: state.model.title, shuffle: !!state.model.shuffle, classId: state.model.classId || null, feedback: !!state.model.feedback, questions: state.model.pdfOnly ? [] : state.model.questions.map((q) => {
+  return { id: state.model.id, title: state.model.title, shuffle: !!state.model.shuffle, classId: state.model.classId || null, feedback: !!state.model.feedback, simulado: !!state.model.simulado, durationMinutes: state.model.durationMinutes || null, questions: state.model.pdfOnly ? [] : state.model.questions.map((q) => {
     const options = q.options.map((o) => o.trim());
     const correct = q.type === 'choice' && q.correctIndex !== null ? options[q.correctIndex] : q.type==='multi' ? (q.correctIndexes||[]).map((i)=>options[i]).filter(Boolean) : q.type==='numeric' && q.numericAnswer!=='' ? Number(String(q.numericAnswer).replace(',','.')) : undefined;
-    return { id: q.id, type: q.type, text: q.text, options: options.filter(Boolean), ...(correct!==undefined&&correct!=='' ? { correct } : {}), ...(q.type==='numeric'?{tolerance:Number(q.tolerance)||0}:{}), image:q.image||'',imageAlt:q.imageAlt||'',topic:q.topic||'',difficulty:q.difficulty||'',rubric:q.rubric||[],criteria:q.type==='text'?(q.criteria||[]):[],weight: Number(q.weight) || 1, skill: q.skill || '', explanation: q.explanation || '' };
+    return { id: q.id, type: q.type, text: q.text, options: options.filter(Boolean), ...(correct!==undefined&&correct!=='' ? { correct } : {}), ...(q.type==='numeric'?{tolerance:Number(q.tolerance)||0}:{}), image:q.image||'',imageAlt:q.imageAlt||'',topic:q.topic||'',difficulty:q.difficulty||'',rubric:q.rubric||[],criteria:q.type==='text'?(q.criteria||[]):[],weight: Number(q.weight) || 1, skill: q.skill || '', area: q.area || '', ...(q.enem ? { enem: q.enem } : {}), explanation: q.explanation || '' };
   }) };
 }
 
@@ -185,7 +186,8 @@ function render() {
       h('label', { class: 'option', style: 'border-radius:10px' },
         h('input', { type: 'checkbox', checked: !!m.shuffle, disabled: m.locked, onchange: (e) => { m.shuffle = e.target.checked; touch(); } }),
         h('span', {}, h('strong', {}, 'Embaralhar para cada aluno'), h('span', { class: 'caption', style: 'display:block' }, 'Cada aluno vê as questões e as alternativas em ordem diferente. Evite alternativas como “todas as anteriores”.'))),
-      h('label', { class: 'option', style: 'border-radius:10px' }, h('input', { type: 'checkbox', checked: !!m.feedback, disabled: m.locked, onchange: (e) => { m.feedback = e.target.checked; touch(); } }), h('span', {}, h('strong', {}, 'Mostrar feedback após cada questão'), h('span', { class: 'caption', style: 'display:block' }, 'Mostra gabarito e explicação depois que o aluno responder.')))),
+      h('label', { class: 'option', style: 'border-radius:10px' }, h('input', { type: 'checkbox', checked: !!m.feedback, disabled: m.locked, onchange: (e) => { m.feedback = e.target.checked; touch(); } }), h('span', {}, h('strong', {}, 'Mostrar feedback após cada questão'), h('span', { class: 'caption', style: 'display:block' }, 'Mostra gabarito e explicação depois que o aluno responder.'))),
+      timeField(m), simuladoOptions(m)),
 
       ),
       h('div', { class: 'atlas-exam-questions' },
@@ -220,9 +222,9 @@ function render() {
     state.error && h('p', { class: 'error', role: 'alert' }, state.error),
     h('div', { class: 'row exam-actions' },
         isPaused
-          ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);toast('Prova encerrada');})},'Encerrar prova'))
+          ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(()=>closeForStudents(m))},'Encerrar prova'))
           : isOpen
-          ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);})},'Encerrar prova'))
+          ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(()=>closeForStudents(m))},'Encerrar prova'))
           : isScheduled
           ? h('button', { class:'btn secondary', onclick:guard(async () => { await api(`/api/exams/${m.id}/schedule/cancel`, { method:'POST' }); await loadList(); await select(m.id); toast('Agendamento cancelado'); }) }, 'Cancelar agendamento')
           : h('button', { class: 'btn', onclick: guard(async () => {
@@ -233,6 +235,7 @@ function render() {
               const options = question.options.map((option) => option.trim().toLocaleLowerCase('pt-BR')).filter(Boolean);
               if (new Set(options).size < options.length) issues.push('alternativas repetidas');
               const weight = Number(m.questions[index].weight);
+              if (m.simulado && question.type !== 'text' && !questionArea(question)) issues.push('sem área do ENEM');
               if (!Number.isFinite(weight) || weight <= 0 || weight > 100) issues.push('peso inválido');
               if (question.image) {
                 const image = new Image();
@@ -242,7 +245,7 @@ function render() {
               return issues.length ? `Questão ${index + 1}: ${issues.join(', ')}` : null;
             }));
             const total = questions.reduce((sum, question) => sum + question.weight, 0);
-            if (!await askYesNo(`Revisar e abrir a prova?\n\n${questions.length} questões · ${total.toFixed(2)} pontos\n${review.filter(Boolean).join('\n')}`, { okLabel: 'Abrir para os alunos' })) return;
+            if (!await askYesNo(`Revisar e abrir a prova?\n\n${questions.length} questões · ${total.toFixed(2)} pontos · ${m.durationMinutes ? `${formatMinutes(m.durationMinutes)}, contados a partir de agora` : 'sem tempo contado'}\n${review.filter(Boolean).join('\n')}`, { okLabel: 'Abrir para os alunos' })) return;
             const { id } = state.dirty || !m.id ? await save() : m;
             const { code } = await api(`/api/exams/${id}/open`, { method: 'POST' });
             await loadList();
@@ -259,7 +262,8 @@ function render() {
           m.id && h('a', { class: 'btn quiet', href: `/prova?ensaio=${encodeURIComponent(m.id)}` }, 'Ensaiar prova salva'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
-          m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Mesma prova em letra 18, uma cópia por aluno da turma que usa letra maior', onclick: guard(() => printLarge(m)) }, 'Imprimir com letra maior'),
+          m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, simulado: !!m.simulado, durationMinutes: m.durationMinutes || null, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma folha por aluno, com o número dele. Depois você corrige fotografando as folhas.', onclick: guard(async () => printSheets(await savedExam(m))) }, 'Imprimir folhas de resposta'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => openPaperScanner(await savedExam(m))) }, 'Corrigir folhas pela câmera'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
@@ -289,7 +293,30 @@ async function deleteExam(m) {
 }
 const payloadQuestions = (m) => payload().questions.map((q) => ({ ...q, id: questionId() }));
 
+// Encerrar: se alguém ainda está no tempo extra, o professor decide se a prova continua só para essas pessoas.
+// O painel pode estar no projetor, então o aviso não traz nomes.
+async function closeForStudents(m) {
+  const { running, minutes, classEnded } = await api(`/api/exams/${m.id}/extra-time`);
+  let keepExtraTime = false;
+  if (running && classEnded) {
+    if (!await askYesNo(`${plural(running, 'prova ainda está', 'provas ainda estão')} no prazo. Encerrar mesmo assim?`, { title: 'Encerrar prova', okLabel: 'Encerrar', danger: true })) return;
+  } else if (running) {
+    keepExtraTime = await askChoice(`${plural(running, 'prova ainda tem', 'provas ainda têm')} tempo extra (até ${minutes} min).`, [
+      { label: 'Manter o tempo extra', value: true }, { label: 'Encerrar para todos', value: false, danger: true }], { title: 'Encerrar prova' });
+    if (keepExtraTime === null) return;
+  }
+  await api(`/api/exams/${m.id}/close`, { method: 'POST', body: { keepExtraTime } });
+  await loadList(); await select(m.id);
+  toast(keepExtraTime ? 'Encerrada para a turma. Fecha sozinha no fim do tempo extra.' : 'Prova encerrada');
+}
+const accommodationsOf = async (classId) => (classId ? (await api(`/api/classes/${encodeURIComponent(classId)}/accommodations`)).accommodations : {});
+async function printLarge(m) {
+  const copies = Object.values(await accommodationsOf(m.classId)).filter((item) => item.largeText).length || 1;
+  await printExam(m.title, payload().questions, { large: true, copies });
+}
+
 function openBanner(m) {
+  if (m.scheduledEnd && Date.parse(m.scheduledEnd) <= Date.now()) return h('div', { class: 'notice' }, 'O horário da turma acabou. A prova fecha sozinha quando terminar o último prazo.');
   const url = state.urls.length ? `${state.urls[0]}/prova` : '';
   if (!url) return h('div', { class: 'notice warn' }, `Código: ${m.accessCode}. Conecte este computador à rede dos alunos para gerar o endereço de acesso.`);
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
@@ -299,6 +326,7 @@ function openBanner(m) {
       h('span', { class: 'eyebrow' }, 'Prova aberta · código'),
       h('div', { class: 'hero-code' }, m.accessCode),
       h('p', {}, 'Endereço para os alunos: ', h('strong', {}, url)),
+      m.scheduledEnd && h('p', {}, 'O tempo termina às ', h('strong', {}, new Date(m.scheduledEnd).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })), '.'),
       state.urls.length > 1 && h('p', { class: 'caption' }, 'Outros endereços deste computador: ', state.urls.slice(1).map((u) => `${u}/prova`).join(' · ')),
       h('div', { class: 'row' },
         h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
@@ -315,7 +343,7 @@ async function printSheets(exam) {
   const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
   if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
   const className = state.classes.find((item) => item.id === exam.classId)?.name || '';
-  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className });
+  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className, accommodations: await accommodationsOf(exam.classId) });
 }
 async function printCards(m, url) {
   const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
@@ -338,7 +366,7 @@ function scheduleCard(m) {
     h('p', { class:'sub' }, 'O Atlas abrirá a prova neste computador no horário escolhido. Mantenha o Atlas ligado e conectado à rede.'),
     h('div', { class:'row' },
       h('label', { class:'field' }, h('span', {}, 'Início'), h('input', { type:'datetime-local', required:true, value:state.scheduleStart || localDateTime(m.scheduledStart), oninput:(e) => { state.scheduleStart=e.target.value; } })),
-      h('label', { class:'field' }, h('span', {}, 'Encerramento (opcional)'), h('input', { type:'datetime-local', value:state.scheduleEnd || localDateTime(m.scheduledEnd), oninput:(e) => { state.scheduleEnd=e.target.value; } }))),
+      h('label', { class:'field' }, h('span', {}, m.durationMinutes ? `Encerramento (se vazio, ${formatMinutes(m.durationMinutes)} depois do início)` : 'Encerramento (opcional)'), h('input', { type:'datetime-local', value:state.scheduleEnd || localDateTime(m.scheduledEnd), oninput:(e) => { state.scheduleEnd=e.target.value; } }))),
     !m.scheduledStart && h('button', { class:'btn secondary', onclick:guard(async () => {
       if (!state.scheduleStart) throw new Error('Escolha o horário de início.');
       const startAt = new Date(state.scheduleStart);
@@ -347,6 +375,40 @@ function scheduleCard(m) {
       await api(`/api/exams/${m.id}/schedule`, { method:'POST', body:{ startAt:startAt.toISOString(), endAt:endAt?.toISOString() || null } });
       await loadList(); await select(m.id); toast('Prova agendada');
     }) }, 'Salvar agendamento'));
+}
+
+// Tempo de prova: conta a partir de "Abrir para os alunos". Vazio = sem tempo contado.
+const timeLocked = (m) => ['open', 'paused', 'scheduled'].includes(m.status);
+function timeField(m) {
+  return h('label', { class: 'field' }, h('span', {}, 'Tempo de prova, em minutos (opcional)'),
+    h('input', { type: 'number', min: '1', max: String(MAX_DURATION_MINUTES), step: '1', inputmode: 'numeric', placeholder: 'Sem tempo contado', value: m.durationMinutes || '', disabled: timeLocked(m),
+      oninput: (e) => { m.durationMinutes = Number(e.target.value) || null; touch(); } }),
+    h('span', { class: 'caption' }, 'Começa quando você abre a prova para os alunos e para se você pausar a turma. Quem tem tempo extra recebe os minutos a mais.'));
+}
+function simuladoOptions(m) {
+  const toggle = h('label', { class: 'option', style: 'border-radius:10px' },
+    h('input', { type: 'checkbox', checked: !!m.simulado, onchange: (e) => { m.simulado = e.target.checked; touch(); render(); } }),
+    h('span', {}, h('strong', {}, 'Simulado do ENEM'), h('span', { class: 'caption', style: 'display:block' }, 'Marque a área de cada questão e veja, em Resultados, os acertos por área de cada aluno e da turma.')));
+  if (!m.simulado) return toggle;
+  const count = m.questions.filter((q) => q.type !== 'text').length;
+  const time = (label, minutes) => h('button', { class: 'btn quiet', type: 'button', onclick: () => { m.durationMinutes = minutes; touch(); render(); } }, `${label}: ${formatMinutes(minutes)}`);
+  const missing = m.questions.filter((q) => q.type !== 'text' && !questionArea(q));
+  const summary = [...Object.entries(AREA_SHORT).map(([area, label]) => [label, m.questions.filter((q) => questionArea(q) === area).length]), ['Sem área', missing.length]]
+    .filter(([, n]) => n).map(([label, n]) => `${label} ${n}`).join(' · ');
+  return h('div', { class: 'stack-s simulado-options' }, toggle,
+    !timeLocked(m) && h('div', { class: 'stack-s' }, h('span', { class: 'caption' }, 'Usar o tempo do ENEM 2026 (Inep):'),
+      h('div', { class: 'row' }, count > 0 && time(`Mesmo ritmo, ${plural(count, 'questão', 'questões')}`, enemPaceMinutes(count)), time('1º dia', ENEM_DAY_MINUTES[1]), time('2º dia', ENEM_DAY_MINUTES[2]))),
+    !m.pdfOnly && h('p', { class: 'caption' }, summary),
+    !m.pdfOnly && !m.locked && missing.length > 0 && h('label', { class: 'field' }, h('span', {}, `Marcar ${missing.length === 1 ? 'a questão sem área' : `as ${missing.length} questões sem área`} como`),
+      h('select', { value: '', onchange: (e) => { for (const q of missing) q.area = e.target.value; touch(); render(); } },
+        h('option', { value: '' }, 'Escolha a área'), Object.entries(AREA_SHORT).map(([area, label]) => h('option', { value: area }, label)))));
+}
+function areaSelect(q, index, lock) {
+  const inferred = inferredArea(q);
+  return h('label', { class: 'field' }, h('span', {}, 'Área do ENEM'),
+    h('select', { value: q.area || '', disabled: lock, 'aria-label': `Área do ENEM da questão ${index + 1}`, onchange: (e) => { q.area = e.target.value; touch(); render(); } },
+      h('option', { value: '' }, inferred ? `${AREA_SHORT[inferred]} (pela habilidade)` : 'Escolha a área'),
+      Object.entries(AREA_SHORT).map(([area, label]) => h('option', { value: area }, label))));
 }
 
 function questionText(question, index, locked) {
@@ -359,7 +421,7 @@ function questionText(question, index, locked) {
     if (!show) return;
     const options = (question.options || []).filter((option) => String(option).trim());
     preview.replaceChildren(h('span', { class: 'caption' }, 'Como o aluno vê'), fillRichText(h('div', { class: 'math-preview-text' }), question.text),
-      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : null);
+      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : '');
   };
   const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado (fórmulas entre $, por exemplo $x^2$ ou $\\ce{H2O}$)',
     'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); clearTimeout(previewTimer); previewTimer = setTimeout(refreshPreview, 250); } });
@@ -426,7 +488,8 @@ function questionCard(q, index) {
       h('label',{class:'field'},h('span',{},'Resposta correta'),h('input',{type:'number',step:'any',value:q.numericAnswer,disabled:lock,oninput:(e)=>{q.numericAnswer=e.target.value;touch();}})),
       h('label',{class:'field'},h('span',{},'Margem de tolerância'),h('input',{type:'number',min:'0',step:'any',value:q.tolerance,disabled:lock,oninput:(e)=>{q.tolerance=e.target.value;touch();}}))),
     h('div', { class: 'row' },
-      h('label', { class: 'field grow' }, h('span', {}, 'Habilidade ENEM ou descritor SAEB'), h('select', { value: q.skill || '', disabled: lock, onchange: (e) => { q.skill = e.target.value; touch(); } },
+      m.simulado && areaSelect(q, index, lock),
+      h('label', { class: 'field grow' }, h('span', {}, 'Habilidade ENEM ou descritor SAEB'), h('select', { value: q.skill || '', disabled: lock, onchange: (e) => { q.skill = e.target.value; touch(); if (m.simulado) render(); } },
         h('option', { value: '' }, 'Sem habilidade vinculada'),
         q.skill && /^D\d{1,2}$/.test(q.skill) && h('option', { value: q.skill }, skillLabel(q.skill)),
         ...[...ENEM_LEVELS, ...SAEB_LEVELS].map((level) => h('optgroup', { label: level.label }, MATRIX_SKILLS.filter((item) => item.level === level.id).map((item) => h('option', { value: item.id }, item.matrix === 'ENEM' ? `C${item.competencia} · ${item.label}` : item.label)))))),

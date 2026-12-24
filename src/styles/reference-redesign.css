@@ -83,7 +83,7 @@
 #app #tab-banco .atlas-bank-sidebar .topic-chips { display:flex;flex-wrap:wrap;gap:5px; }
 #app #tab-banco .atlas-bank-sidebar .topic-chips button { width:auto;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:11px;background:var(--fill);cursor:pointer; }
 #app #tab-banco .atlas-bank-cards { display:grid;gap:13px; }
-#app #tab-banco .atlas-bank-question { padding:17px 18px;display:grid;gap:12px;overflow:hidden; }
+#app #tab-banco .atlas-bank-question { padding:17px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow:hidden; }
 #app #tab-banco .atlas-bank-question-header { display:flex;flex-wrap:wrap;gap:6px;align-items:center; }
 #app #tab-banco .atlas-bank-question-title { font-size:17px;line-height:1.5;font-weight:560;white-space:pre-wrap;overflow-wrap:anywhere; }
 #app #tab-banco .atlas-bank-answers { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
@@ -221,3 +221,8 @@
  #app #tab-descritores .atlas-descriptor-options { grid-template-columns:1fr; }
  #app #tab-descritores .atlas-descriptor-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+#app #tab-banco .atlas-bank-pick { display:flex;align-items:center;gap:7px;font-size:13px;min-height:32px;cursor:pointer; }
+#app #tab-banco .atlas-bank-selection { position:sticky;bottom:calc(var(--tabbar-h,0px) + 20px + env(safe-area-inset-bottom));z-index:3;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.16);display:flex;flex-wrap:wrap;align-items:center;gap:10px; }
+#app #tab-banco .atlas-bank-selection strong { margin-right:auto; }
+#app #tab-banco .atlas-bank-explanation { white-space:pre-wrap;overflow-wrap:anywhere; }
+.atlas-bank-editor .check-row { display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer; }

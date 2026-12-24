@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.8.0" date="2026-12-24">
+      <description>
+        <p>Prova de recuperação com as questões menos acertadas, notas na planilha da turma, questões prontas de Química da 2ª série e simulado do ENEM com tempo contado e acertos por área.</p>
+        <p>Prova adaptada: letra maior, alto contraste e tempo extra por aluno, também na impressão.</p>
+      </description>
+    </release>
     <release version="1.7.0" date="2026-12-24">
       <description>
         <p>Visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code por aluno e correção de prova de papel pela câmera.</p>

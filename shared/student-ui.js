@@ -22,6 +22,12 @@ export function timeWarning(left, warned) {
 // Segundos restantes pelo relógio do servidor (o relógio do celular pode estar errado).
 export const secondsLeft = (endsAt, clockOffset, now = Date.now()) => (endsAt ? Math.max(0, Math.floor((endsAt - (now + clockOffset)) / 1000)) : null);
 
+// 4830 s -> "1:20:30"; 95 s -> "1:35". Usado na tela do aluno e no projetor.
+export function formatClock(left) {
+  const hours = Math.floor(left / 3600);
+  return `${hours ? hours + ':' : ''}${String(Math.floor((left % 3600) / 60)).padStart(hours ? 2 : 1, '0')}:${String(left % 60).padStart(2, '0')}`;
+}
+
 export const hasAnswer = (value) => (Array.isArray(value) ? value.length > 0 : String(value ?? '').trim().length > 0);
 
 // Revisão antes de enviar: questões em branco e marcadas para revisar, com o número exibido ao aluno.
