@@ -130,6 +130,15 @@ test('pausar a turma não gasta o tempo; retomar grava o novo fim', async () => 
   await post(`/api/exams/${again.exam.id}/open`);
   near(Date.parse(app.store.getExam(again.exam.id).scheduledEnd), Date.now() + 40 * MIN, 'fim depois de reabrir');
   await post(`/api/exams/${again.exam.id}/close`);
+  // backup feito durante a pausa: restaurar só a prova mantém o início da pausa
+  const saved = await simulado('Backup na pausa');
+  await post(`/api/exams/${saved.exam.id}/pause`);
+  const pausedAt = app.store.getExam(saved.exam.id).pausedAt;
+  const copy = JSON.parse(JSON.stringify(app.store.exportBackup()));
+  await post(`/api/exams/${saved.exam.id}/close`);
+  app.store.restoreSelected(copy, { examIds: [saved.exam.id] });
+  assert.equal(app.store.getExam(saved.exam.id).pausedAt, pausedAt);
+  await post(`/api/exams/${saved.exam.id}/close`);
   // prova agendada sem duração: o horário de fim é fixo, como antes
   const fixed = { scheduledEnd: '2027-03-01T12:00:00.000Z', pausedAt: '2027-03-01T11:00:00.000Z', durationMinutes: null };
   assert.equal(pausedFor(fixed), 0);
