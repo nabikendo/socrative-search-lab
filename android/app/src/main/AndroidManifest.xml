@@ -3,11 +3,17 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Atlas neste celular: o servidor fica ligado com aviso fixo enquanto o professor aplica a prova. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- A rede da sala é local e sem HTTPS: o Atlas conversa por HTTP apenas com o computador do professor. -->
+    <!-- A rede da sala é local e sem HTTPS: o Atlas conversa por HTTP com o computador do professor ou com o próprio celular. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -32,5 +38,14 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name=".AtlasServer"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Servidor local de provas: os alunos da sala respondem pela rede Wi-Fi deste aparelho" />
+        </service>
     </application>
 </manifest>

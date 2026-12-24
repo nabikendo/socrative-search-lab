@@ -6,3 +6,7 @@ data/
 release/
 atlas.env
 release-desktop/
+
+# Atlas no celular: gerados no build (scripts/android-prepare.sh)
+android/app/src/main/assets/atlas-server.zip
+android/app/src/main/jniLibs/

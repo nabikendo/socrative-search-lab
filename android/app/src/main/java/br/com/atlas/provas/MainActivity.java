@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -11,6 +12,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -36,6 +39,18 @@ public class MainActivity extends Activity {
     private EditText addressField;
     private TextView status;
     private TextView scanRow;
+    private TextView serverRow;
+    private TextView serverPanelRow;
+    private View serverPanelLine;
+    private TextView serverInfo;
+    private AtlasServer.State shownState;
+    private final Handler poll = new Handler(Looper.getMainLooper());
+    private final Runnable refresh = new Runnable() {
+        @Override public void run() {
+            showServer();
+            poll.postDelayed(this, 1000);
+        }
+    };
 
     private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -170,6 +185,23 @@ public class MainActivity extends Activity {
         lead.setLineSpacing(0, 1.1f);
         column.addView(lead);
 
+        // Este celular: roda o Atlas aqui mesmo, sem computador
+        if (AtlasServer.supported(this)) {
+            column.addView(header("Este celular"));
+            LinearLayout phone = group();
+            serverRow = row("Ligar o Atlas neste celular", false, true, view -> toggleServer());
+            phone.addView(serverRow, fill());
+            serverPanelLine = separator();
+            phone.addView(serverPanelLine);
+            serverPanelRow = row("Abrir o painel do professor", true, false, view -> openLocal());
+            phone.addView(serverPanelRow, fill());
+            column.addView(phone, fill());
+            serverInfo = footer("");
+            serverInfo.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            serverInfo.setTextIsSelectable(true);
+            column.addView(serverInfo);
+        }
+
         // Computador do professor
         column.addView(header("Computador do professor"));
         LinearLayout address = group();
@@ -214,6 +246,86 @@ public class MainActivity extends Activity {
         column.addView(footer("O painel é o mesmo do computador: turmas, provas, banco de questões, ENEM, resultados, planilhas e impressão. Ele pede o PIN, que aparece no menu Atlas do computador."));
 
         setContentView(scroll);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (serverRow != null) poll.post(refresh);
+    }
+
+    @Override
+    protected void onPause() {
+        poll.removeCallbacks(refresh);
+        super.onPause();
+    }
+
+    private void toggleServer() {
+        AtlasServer.State current = AtlasServer.state();
+        if (current == AtlasServer.State.RUNNING || current == AtlasServer.State.STARTING) {
+            new AlertDialog.Builder(this)
+                .setTitle("Desligar o Atlas neste celular?")
+                .setMessage("Os alunos que estiverem fazendo prova perdem a conexão até você ligar de novo. As respostas já enviadas ficam salvas.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Desligar", (dialog, which) -> { AtlasServer.stop(this); showServer(); })
+                .show();
+            return;
+        }
+        // o aviso fixo mostra o endereço dos alunos e o botão Desligar
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
+        }
+        AtlasServer.start(this);
+        showServer();
+    }
+
+    private void openLocal() {
+        Intent intent = new Intent(this, WebActivity.class);
+        intent.putExtra(WebActivity.EXTRA_URL, "http://127.0.0.1:" + AtlasServer.PORT + "/professor");
+        intent.putExtra(WebActivity.EXTRA_STUDENT, false);
+        startActivity(intent);
+    }
+
+    private void showServer() {
+        if (serverRow == null) return;
+        AtlasServer.State current = AtlasServer.state();
+        boolean on = current == AtlasServer.State.RUNNING;
+        serverPanelRow.setVisibility(on ? View.VISIBLE : View.GONE);
+        serverPanelLine.setVisibility(on ? View.VISIBLE : View.GONE);
+        serverInfo.setTextColor(color(current == AtlasServer.State.FAILED ? R.color.atlas_red : R.color.atlas_label_3));
+        switch (current) {
+            case STARTING:
+                serverRow.setText("Ligando o Atlas…");
+                serverInfo.setText("Na primeira vez leva alguns segundos.");
+                break;
+            case RUNNING: {
+                serverRow.setText("Desligar o Atlas neste celular");
+                serverRow.setTextColor(color(R.color.atlas_red));
+                List<String> ips = AtlasServer.addresses();
+                String pin = AtlasServer.pin(this);
+                StringBuilder info = new StringBuilder();
+                if (ips.isEmpty()) {
+                    info.append("Conecte este celular ao Wi‑Fi da sala, ou ligue o roteador do celular, para os alunos entrarem.");
+                } else {
+                    info.append("Alunos: http://").append(ips.get(0)).append(":").append(AtlasServer.PORT).append("/prova");
+                    info.append("\nO painel mostra o código da prova e o QR Code. O roteador do celular aceita poucos aparelhos; para a turma toda, use o Wi‑Fi da sala.");
+                }
+                if (!pin.isEmpty()) info.append("\nPIN do professor para outro aparelho: ").append(pin);
+                serverInfo.setText(info);
+                break;
+            }
+            case FAILED:
+                serverRow.setText("Ligar o Atlas neste celular");
+                serverRow.setTextColor(color(R.color.atlas_tint));
+                serverInfo.setText(AtlasServer.problem());
+                break;
+            default:
+                serverRow.setText("Ligar o Atlas neste celular");
+                serverRow.setTextColor(color(R.color.atlas_tint));
+                serverInfo.setText("Aplique a prova sem computador: este celular guarda as provas, as turmas e as respostas.");
+        }
+        if (current != shownState && current == AtlasServer.State.RUNNING && shownState == AtlasServer.State.STARTING) openLocal();
+        shownState = current;
     }
 
     /** Aceita "192.168.0.25", "192.168.0.25:8080" ou "http://…/prova"; devolve só host[:porta] ou null. */

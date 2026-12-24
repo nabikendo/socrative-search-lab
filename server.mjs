@@ -36,6 +36,20 @@ class HttpError extends Error {
   constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
 }
 
+// Interfaces de rede. No celular (app Android), o sistema pode recusar essa leitura ao Node; o app então
+// grava os endereços do Wi-Fi ou do roteador do celular num arquivo (ATLAS_LAN_IPS_FILE) e eles entram aqui.
+export function networkInterfaces() {
+  let list = {};
+  try { list = os.networkInterfaces(); } catch { list = {}; }
+  const file = process.env.ATLAS_LAN_IPS_FILE;
+  if (!file) return list;
+  let extra = [];
+  try { extra = fs.readFileSync(file, 'utf8').split(/\s+/).filter((ip) => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip)); } catch { return list; }
+  const known = new Set(Object.values(list).flat().map((i) => i?.address));
+  const fresh = extra.filter((ip) => !known.has(ip)).map((address) => ({ address, family: 'IPv4', internal: false, netmask: '255.255.255.0', mac: '00:00:00:00:00:00', cidr: `${address}/24` }));
+  return fresh.length ? { ...list, android: fresh } : list;
+}
+
 export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
   const realStore = openStore(dataDir);
   // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
@@ -279,7 +293,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
 
   const lanIps = () => {
     const rank = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
-    return Object.values(os.networkInterfaces()).flat().filter((i) => i?.family === 'IPv4' && !i.internal)
+    return Object.values(networkInterfaces()).flat().filter((i) => i?.family === 'IPv4' && !i.internal)
       .map((i) => i.address).sort((a, b) => rank(a) - rank(b));
   };
   function lanUrls(port, scheme = 'http') {
@@ -1158,7 +1172,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   route('GET', '/api/diagnostics', { admin: true }, async ({ req }) => {
     const port = req.socket.localPort;
     const VIRTUAL = /docker|veth|vmnet|vbox|virtual|wsl|hyper-v|vethernet|tailscale|zerotier|loopback|tun|tap/i;
-    const interfaces = Object.entries(os.networkInterfaces()).flatMap(([name, list]) => (list || [])
+    const interfaces = Object.entries(networkInterfaces()).flatMap(([name, list]) => (list || [])
       .filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address, virtual: VIRTUAL.test(name), linkLocal: i.address.startsWith('169.254.') })));
     const urls = await Promise.all(lanUrls(port).map(async (url) => {
       try { const r = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1500) }); return { url, reachable: r.ok }; }
@@ -1174,7 +1188,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   });
   route('GET','/api/diagnostics/report.txt',{admin:true},({req,res})=>{
     const port=req.socket.localPort;let disk='Indisponível';try{const stat=fs.statfsSync(dataDir);disk=`${(stat.bavail*stat.bsize/1024**3).toFixed(1)} GB livres de ${(stat.blocks*stat.bsize/1024**3).toFixed(1)} GB`;}catch{}
-    const lines=['Atlas - diagnóstico sem dados de estudantes',`Versão: ${JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version}`,`Node: ${process.versions.node}`,`Electron: ${process.versions.electron||'servidor independente'}`,`Sistema: ${process.platform} ${process.arch}`,`Porta local: ${port}`,`Interface IPv4 disponível: ${Object.values(os.networkInterfaces()).flat().filter(n=>n?.family==='IPv4'&&!n.internal).length}`,`Espaço livre na unidade de dados: ${disk}`,`Servidor HTTP: ativo`];
+    const lines=['Atlas - diagnóstico sem dados de estudantes',`Versão: ${JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version}`,`Node: ${process.versions.node}`,`Electron: ${process.versions.electron||'servidor independente'}`,`Sistema: ${process.platform} ${process.arch}`,`Porta local: ${port}`,`Interface IPv4 disponível: ${Object.values(networkInterfaces()).flat().filter(n=>n?.family==='IPv4'&&!n.internal).length}`,`Espaço livre na unidade de dados: ${disk}`,`Servidor HTTP: ativo`];
     res.writeHead(200,{'content-type':'text/plain; charset=utf-8','content-disposition':'attachment; filename="atlas-diagnostico.txt"','cache-control':'no-store'});res.end(lines.join('\n'));return null;
   });
 

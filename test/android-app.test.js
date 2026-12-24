@@ -34,3 +34,16 @@ test('o app segue o tema claro e escuro do sistema com as cores do padrão Apple
   assert.match(read('android/app/src/main/res/values/colors.xml'), /name="atlas_tint">#0068D6</);
   assert.match(read('src/styles/hig.css'), /--hig-tint: #0068d6/);
 });
+
+test('celular sem computador: o app liga o servidor com o Node que vem nele', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.match(manifest, /android:name="\.AtlasServer"[\s\S]*android:foregroundServiceType="specialUse"/);
+  assert.match(manifest, /FOREGROUND_SERVICE_SPECIAL_USE/);
+  assert.match(read('android/app/build.gradle'), /useLegacyPackaging = true/, 'o Node precisa ficar extraído para poder ser executado');
+  const server = read('android/app/src/main/java/br/com/atlas/provas/AtlasServer.java');
+  assert.match(server, /"libatlasnode\.so"/);
+  assert.match(server, /"ATLAS_LAN_IPS_FILE"/);
+  assert.match(server, /getCanonicalPath\(\)\.startsWith\(base\)/, 'o pacote do servidor não pode escrever fora da pasta do app');
+  assert.match(read('scripts/android-node.sh'), /patchelf --remove-rpath/);
+  assert.match(read('.github/workflows/android.yml'), /android-prepare\.sh "aarch64 arm"/);
+});
