@@ -607,13 +607,13 @@ html:root .btn, html:root #app .btn, html:root #exam .btn { box-shadow: none !im
 html:root .chip { border: 0; }
 /* Faixa do modo de teste: aviso amarelo discreto, como os avisos do sistema, com contraste AA. */
 html:root .test-banner { background: #fff4d1; color: #6b4300; font-size: calc(13px * var(--font-scale, 1)); font-weight: 600; padding: 6px 16px; gap: 8px 12px; border-bottom: 0.5px solid rgba(160, 110, 0, 0.3); }
-html:root .test-banner .btn.quiet { color: #6b4300; background: rgba(160, 110, 0, 0.12); min-height: 30px; text-decoration: none; }
-html:root .test-banner .btn.quiet:hover { background: rgba(160, 110, 0, 0.2); }
+html:root #app .test-banner .btn.quiet { color: #6b4300; background: rgba(160, 110, 0, 0.12); min-height: 30px; text-decoration: none; }
+html:root #app .test-banner .btn.quiet:hover { background: rgba(160, 110, 0, 0.2); }
 html:root[data-theme="dark"] .test-banner { background: #3a2c00; color: #ffd66b; border-bottom-color: rgba(255, 214, 107, 0.25); }
-html:root[data-theme="dark"] .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
+html:root[data-theme="dark"] #app .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
 @media (prefers-color-scheme: dark) {
   html:root:not([data-theme]) .test-banner { background: #3a2c00; color: #ffd66b; border-bottom-color: rgba(255, 214, 107, 0.25); }
-  html:root:not([data-theme]) .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
+  html:root:not([data-theme]) #app .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
 }
 /* barra de abas do celular: só as cinco abas (as outras estão em "Mais") */
 @media (max-width: 720px) {
