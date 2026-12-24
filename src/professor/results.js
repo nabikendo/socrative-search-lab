@@ -7,6 +7,7 @@ import { recoveryCard } from './recovery.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
+import { openSheetDialog } from './sheet.js';
 
 let root;
 let timer;
@@ -114,6 +115,7 @@ function summary(d) {
       }},state.alertsEnabled?'Avisos ligados':'Avisar quando entregarem'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.csv` }, 'Baixar CSV'),
       h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.xlsx` }, 'Baixar XLSX'),
+      d.exam.questions.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: () => openSheetDialog(d.exam, d.results) }, 'Notas na planilha'),
       h('a', { class: 'btn quiet', href: `/api/exams/${d.exam.id}/report.pdf` }, 'Relatório para impressão'),
       paperButton(d.exam)),
     d.exam.status === 'closed' && d.exam.questions.length > 0 && [annulmentForm(d.exam), releaseForm(d.exam)]);

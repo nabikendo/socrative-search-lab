@@ -19,6 +19,7 @@ import { parseRosterRows } from './shared/roster.js';
 import { skillLabel } from './shared/skills.js';
 import { openAiSettings } from './lib/ai-settings.mjs';
 import { registerAiRoutes } from './lib/ai-routes.mjs';
+import { openSheetSettings, registerSheetRoutes } from './lib/sheet-grades.mjs';
 import { registerMaintenanceRoutes } from './lib/maintenance-routes.mjs';
 import { createSafetyBackup } from './lib/maintenance.mjs';
 import { createTestMode } from './lib/test-mode.mjs';
@@ -50,7 +51,7 @@ export function networkInterfaces() {
   return fresh.length ? { ...list, android: fresh } : list;
 }
 
-export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
+export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, sheetFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
   const realStore = openStore(dataDir);
   // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
   const enem = openEnemStore({ dataDir });
@@ -853,6 +854,11 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // IA: provedores locais e em nuvem, escolhidos e testados nas Configurações (lib/ai-routes.mjs).
   const aiSettings = openAiSettings(dataDir, { secretBox });
   registerAiRoutes({ route, readJson, HttpError, limit, aiSettings, fetchImpl: aiFetch });
+  // Notas da prova na planilha Google do professor (lib/sheet-grades.mjs).
+  registerSheetRoutes({
+    route, readJson, HttpError, limit, settings: openSheetSettings(dataDir, { secretBox }), needExam, resultsFor, realOnly,
+    addAudit: (...entry) => store.addAudit(...entry), fetchImpl: sheetFetch,
+  });
   // Limpeza e redefinição, backups de segurança e modo de teste (lib/maintenance-routes.mjs).
   registerMaintenanceRoutes({
     route, readJson, HttpError, limit, store, aiSettings, dataDir, testMode, version: appVersion,

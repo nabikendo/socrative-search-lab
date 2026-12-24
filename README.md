@@ -203,6 +203,7 @@ Na aba **Resultados**, em tempo real:
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
+- **Notas na planilha:** leva a nota de cada aluno para a sua planilha Google, na aba da turma. Antes de gravar, o Atlas mostra o que vai mudar e não troca uma nota que já existe sem você marcar. Na primeira vez, siga os passos da janela para colar um código na planilha (o Atlas não pede sua senha do Google). Se preferir não ligar nada, a mesma janela devolve a coluna de notas pronta para colar;
 - **Imprimir prova** e **Imprimir gabarito** (aba Prova › **Mais ações**), para aplicar no papel se a rede falhar.
 
 Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).

@@ -178,3 +178,7 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 .paper-answer.attention .paper-number { color: var(--warn, #a35200); }
 .paper-number { min-width: 2ch; font-weight: 600; font-variant-numeric: tabular-nums; }
 .paper-close { justify-content: flex-end; }
+.sheet-dialog { max-height: calc(100dvh - 32px); overflow: auto; }
+.sheet-list { max-height: min(46vh, 420px); overflow: auto; }
+.sheet-list .list-row { cursor: pointer; min-height: 44px; }
+.sheet-steps { padding-left: 1.4em; display: grid; gap: 8px; }
