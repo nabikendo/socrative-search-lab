@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.view.View;
 import android.widget.TextView;
@@ -106,6 +107,8 @@ final class Updater {
         if (!ok) checkInfo.setText("Não foi possível buscar agora. Conecte o aparelho à Internet e tente de novo.");
         else if (pendingUpdate() == null) checkInfo.setText("Nenhuma versão nova. Versão instalada: " + installedVersion());
         else offerUpdate();
+        // com o botão na beirada da tela, a resposta ficaria escondida logo abaixo: rola até ela
+        checkInfo.post(() -> checkInfo.requestRectangleOnScreen(new Rect(0, 0, checkInfo.getWidth(), checkInfo.getHeight())));
     }
 
     private void offerUpdate() {

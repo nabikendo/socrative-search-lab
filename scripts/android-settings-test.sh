@@ -103,8 +103,7 @@ sleep 2
 tap "Alto contraste" exato
 screen | grep -oE 'text="Alto contraste"[^>]*checked="true"' >/dev/null && echo "ok: alto contraste ligado" || { echo "FALHOU: a chave não ligou"; shot falha; exit 1; }
 tap "Buscar atualização" exato
-scroll_down
-wait_for "Conecte o aparelho à Internet"
+wait_for "Conecte o aparelho à Internet" # o app rola sozinho até a resposta
 scroll_down; scroll_down; scroll_down
 wait_for "só abrem com o Atlas ligado"
 shot ajustes-7-precisa-ligar-escuro
