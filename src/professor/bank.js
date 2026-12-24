@@ -172,7 +172,7 @@ function questionCard(question) {
       h('span', { class: 'atlas-bank-letter' }, String.fromCharCode(65+index)),
       richText(answer),
       correct.includes(answer) && h('span', { class: 'right', 'aria-label': 'Gabarito correto' }, '✓'))))
-      : question.type === 'numeric' ? h('div', { class: 'atlas-bank-note' }, 'Resposta numérica: ', question.correct === undefined ? 'sem gabarito' : String(question.correct))
+      : question.type === 'numeric' ? h('div', { class: 'atlas-bank-note' }, 'Resposta numérica: ', question.correct === undefined ? 'sem gabarito' : String(question.correct).replace('.', ','))
       : h('div', { class: 'atlas-bank-note' }, question.rubric?.length ? 'Questão discursiva com rubrica de correção.' : 'Questão discursiva: correção manual.'),
     question.explanation && h('div', { class: 'atlas-bank-note' }, h('strong', {}, 'Comentário pedagógico'), richText(question.explanation, { class: 'atlas-bank-explanation' }, 'div')),
     h('div', { class: 'atlas-bank-foot' },

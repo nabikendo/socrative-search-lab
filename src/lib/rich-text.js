@@ -23,8 +23,16 @@ function renderInto(span, tex, display) {
 
 // Só texto e fórmulas (células de tabela, rótulos, alternativas).
 function fillInline(el, text) {
-  for (const part of splitMath(text)) {
-    if (part.type === 'text') { el.append(document.createTextNode(part.value)); continue; }
+  const parts = splitMath(text);
+  for (const [i, part] of parts.entries()) {
+    if (part.type === 'text') {
+      // A fórmula em destaque já fica numa linha própria: a quebra digitada ao lado dela viraria uma linha vazia.
+      let value = part.value;
+      if (parts[i - 1]?.display) value = value.replace(/^\n/, '');
+      if (parts[i + 1]?.display) value = value.replace(/\n$/, '');
+      el.append(document.createTextNode(value));
+      continue;
+    }
     const span = document.createElement(part.display ? 'div' : 'span');
     span.className = `math math-pending${part.display ? ' math-display' : ''}`;
     span.textContent = part.value;
