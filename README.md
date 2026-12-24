@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.7.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.7.0](#novidades-da-versão-170): visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code, correção de prova de papel pela câmera e o Atlas rodando só no celular. Em teste (beta): a [1.8.0](#novidades-da-versão-180-beta), com prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada e simulado do ENEM.
+**Versão atual: 1.8.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.8.0](#novidades-da-versão-180): prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada, simulado do ENEM e, no celular, aviso de versão nova e ajustes sem ligar o Atlas.
 
 ---
 
@@ -35,7 +35,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.8.0 (beta)](#novidades-da-versão-180-beta)
+12. [Novidades da versão 1.8.0](#novidades-da-versão-180)
 13. [Novidades da versão 1.7.0](#novidades-da-versão-170)
 14. [Novidades da versão 1.6.0](#novidades-da-versão-160)
 15. [Novidades da versão 1.5.1](#novidades-da-versão-151)
@@ -436,9 +436,9 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
 
-## Novidades da versão 1.8.0 (beta)
+## Novidades da versão 1.8.0
 
-Versão de teste: só chega sozinha a quem usa o canal **Pré-lançamentos beta**. No celular, instale o APK da página desta versão.
+> **Ainda sem teste em uso real:** o envio direto das notas para uma planilha Google, que o Google pode recusar (copiar e colar a coluna não depende disso), e o aplicativo num celular de verdade (os testes foram num celular virtual). Quem já usa o aplicativo 1.7.0 no celular precisa baixar o APK desta versão à mão; o aviso de versão nova começa a partir dela.
 
 - **Prova de recuperação:** em **Resultados**, o Atlas ordena as questões que a turma menos acertou, e você cria um rascunho com as que escolher.
 - **Notas na planilha:** leva as notas para a coluna da sua planilha Google, na aba da turma, e mostra o que vai mudar antes de gravar. Se preferir não ligar nada, copie a coluna pronta e cole. **Teste primeiro numa cópia da planilha.**
