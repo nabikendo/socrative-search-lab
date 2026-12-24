@@ -18,7 +18,7 @@
 .exam-layout { max-width: 1240px; margin: 0 auto; padding: 24px 20px 96px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; animation: rise 0.35s both; }
 @media (min-width: 1000px) { .exam-layout { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .side { position: sticky; top: 124px; } }
 .side { display: grid; gap: 16px; }
-.q-card { display: grid; gap: 18px; padding: 24px; }
+.q-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px; } /* tabela larga rola dentro dela, sem alargar a questão */
 .q-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .q-num { font-size: 18px; font-weight: 600; letter-spacing: -0.012em; }
 .q-num small { font-size: 13px; font-weight: 400; color: var(--text-2); }

@@ -32,6 +32,7 @@ test('Banco mostra dados do sistema e não contém exemplos artificiais das refe
   assert.match(bank, /api\('\/api\/question-bank'\)/);
   assert.match(bank, /api\('\/api\/exams'\)/);
   assert.match(bank, /atlas\.bank\.pending/);
+  assert.match(bank, /richText\(question\.explanation/, 'a resolução com fórmulas não pode aparecer como LaTeX cru');
   assert.doesNotMatch(bank, /Prof\. Ricardo|148 questões|Q-2041|68\.4%/);
 });
 
