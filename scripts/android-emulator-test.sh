@@ -55,8 +55,8 @@ curl -fsS -o /dev/null -w 'Tela da prova: %{http_code}\n' http://127.0.0.1:8080/
 curl -fsS -o /dev/null -w 'Painel: %{http_code}\n' http://127.0.0.1:8080/professor
 api "http://127.0.0.1:8080/api/exams/$EXAM/results" | node -e 'const d=JSON.parse(require("fs").readFileSync(0)); console.log(`Resultados: ${d.results.length} aluno(s), ${d.participants.length} na turma`); if (!d.results.length) process.exit(1)'
 echo "Endereço para os alunos:"; api http://127.0.0.1:8080/api/network 2>/dev/null | head -c 400 || true; echo
-adb shell am start -n "$PKG/.MainActivity" --ez atlas_desligar true
-sleep 3
+adb shell am start --activity-clear-top -n "$PKG/.MainActivity" --ez atlas_desligar true
+sleep 6
 if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "O Atlas não desligou."; exit 1; fi
 echo "Desligou certo."
 log
