@@ -47,42 +47,6 @@ html:root {
   --hig-touch: 36px;
   --sidebar-w: 248px;
   --tabbar-h: 0px;
-
-  /* nomes antigos, usados pelos módulos e pelas camadas anteriores */
-  --font: var(--hig-font);
-  --bg: var(--hig-grouped);
-  --page-bg: var(--hig-grouped);
-  --surface: var(--hig-cell);
-  --surface-solid: var(--hig-cell);
-  --text: var(--hig-label);
-  --text-2: var(--hig-label-2);
-  --text-3: var(--hig-label-3);
-  --line: var(--hig-separator);
-  --fill: var(--hig-fill-3);
-  --accent: var(--hig-tint);
-  --accent-press: var(--hig-tint-press);
-  --on-accent: #ffffff;
-  --seg-on: var(--hig-thumb);
-  --ok: var(--hig-green);
-  --warn: var(--hig-orange);
-  --danger: var(--hig-red);
-  --radius: var(--hig-radius-card);
-  --radius-s: var(--hig-radius-cell);
-  --glass-border: transparent;
-  --shadow: none;
-  --chrome: var(--hig-bar);
-  --atlas-shadow: none;
-  --atlas-soft-blue: var(--hig-tint-soft);
-  --atlas-soft-green: rgba(52, 199, 89, 0.14);
-  --atlas-soft-red: rgba(255, 56, 60, 0.12);
-  /* Tons: só os de estado continuam coloridos (certo, atenção, erro); os demais viram neutros. */
-  --tone-blue: var(--hig-fill-4);   --tone-blue-ink: var(--hig-label-2);
-  --tone-violet: var(--hig-fill-4); --tone-violet-ink: var(--hig-label-2);
-  --tone-teal: var(--hig-fill-4);   --tone-teal-ink: var(--hig-label-2);
-  --tone-green: rgba(52, 199, 89, 0.14);  --tone-green-ink: var(--hig-green);
-  --tone-yellow: rgba(255, 141, 40, 0.14); --tone-yellow-ink: var(--hig-orange);
-  --tone-pink: rgba(255, 56, 60, 0.12);   --tone-pink-ink: var(--hig-red);
-  --ios-blue: #0088ff; --ios-green: #34c759; --ios-violet: #cb30e0; --ios-pink: #ff2d55; --ios-teal: #00c3d0; --ios-yellow: #ff8d28;
 }
 html:root[data-theme="dark"] {
   color-scheme: dark;
@@ -108,11 +72,6 @@ html:root[data-theme="dark"] {
   --hig-bar-solid: #161617;
   --hig-thumb: #636366;
   --hig-shadow-pop: 0 10px 38px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
-  --atlas-soft-green: rgba(48, 209, 88, 0.18);
-  --atlas-soft-red: rgba(255, 105, 97, 0.16);
-  --tone-green: rgba(48, 209, 88, 0.18);
-  --tone-yellow: rgba(255, 159, 10, 0.18);
-  --tone-pink: rgba(255, 105, 97, 0.16);
 }
 @media (prefers-color-scheme: dark) {
   html:root:not([data-theme]) {
@@ -139,11 +98,6 @@ html:root[data-theme="dark"] {
     --hig-bar-solid: #161617;
     --hig-thumb: #636366;
     --hig-shadow-pop: 0 10px 38px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
-    --atlas-soft-green: rgba(48, 209, 88, 0.18);
-    --atlas-soft-red: rgba(255, 105, 97, 0.16);
-    --tone-green: rgba(48, 209, 88, 0.18);
-    --tone-yellow: rgba(255, 159, 10, 0.18);
-    --tone-pink: rgba(255, 105, 97, 0.16);
   }
 }
 /* Aumentar contraste (Acessibilidade do sistema): separadores e textos secundários mais fortes. */
@@ -163,6 +117,47 @@ html:root[data-theme="dark"] {
     --hig-tint: #5cb8ff; --hig-tint-press: #8ccdff; --hig-green: #4ad968; --hig-orange: #ffa056; --hig-red: #ff8a85;
   }
 }
+
+/* Nomes antigos (usados pelos módulos e pelas camadas anteriores) apontando para as cores acima.
+ * O seletor é mais específico que os temas antigos (:root[data-theme="dark"]) para valer também no escuro;
+ * o modo apresentação (projetor) continua com as cores dele. */
+html:root:not([data-presentation]) {
+  --font: var(--hig-font);
+  --bg: var(--hig-grouped);
+  --page-bg: var(--hig-grouped);
+  --surface: var(--hig-cell);
+  --surface-solid: var(--hig-cell);
+  --text: var(--hig-label);
+  --text-2: var(--hig-label-2);
+  --text-3: var(--hig-label-3);
+  --line: var(--hig-separator);
+  --fill: var(--hig-fill-3);
+  --accent: var(--hig-tint);
+  --accent-press: var(--hig-tint-press);
+  --on-accent: #ffffff;
+  --seg-on: var(--hig-thumb);
+  --ok: var(--hig-green);
+  --warn: var(--hig-orange);
+  --danger: var(--hig-red);
+  --radius: var(--hig-radius-card);
+  --radius-s: var(--hig-radius-cell);
+  --glass-border: transparent;
+  --shadow: none;
+  --chrome: var(--hig-bar);
+  --atlas-shadow: none;
+  --atlas-soft-blue: var(--hig-tint-soft);
+  --atlas-soft-green: color-mix(in srgb, var(--hig-green-fill) 16%, transparent);
+  --atlas-soft-red: color-mix(in srgb, var(--hig-red) 13%, transparent);
+  /* Tons: só os de estado continuam coloridos (certo, atenção, erro); os demais viram neutros. */
+  --tone-blue: var(--hig-fill-4);   --tone-blue-ink: var(--hig-label-2);
+  --tone-violet: var(--hig-fill-4); --tone-violet-ink: var(--hig-label-2);
+  --tone-teal: var(--hig-fill-4);   --tone-teal-ink: var(--hig-label-2);
+  --tone-green: color-mix(in srgb, var(--hig-green-fill) 16%, transparent);  --tone-green-ink: var(--hig-green);
+  --tone-yellow: color-mix(in srgb, #ff8d28 17%, transparent); --tone-yellow-ink: var(--hig-orange);
+  --tone-pink: color-mix(in srgb, var(--hig-red) 14%, transparent);   --tone-pink-ink: var(--hig-red);
+  --ios-blue: #0088ff; --ios-green: #34c759; --ios-violet: #cb30e0; --ios-pink: #ff2d55; --ios-teal: #00c3d0; --ios-yellow: #ff8d28;
+}
+html:root[data-high-contrast]:not([data-presentation]) { --line: currentColor; --text-2: var(--text); --text-3: var(--text); }
 
 /* ---------- 2. Letras ---------- */
 /* Corpo 15 px no computador e 17 px no celular e em telas de toque (padrão do iPhone). A escala do
@@ -605,3 +600,34 @@ html:root .welcome-dots span.on { background: var(--accent); }
   html:root #app .rail, html:root #app .topbar { display: none; }
   html:root #app .shell { margin: 0; }
 }
+
+/* ---------- 11. Ajustes conferidos nas capturas de tela ---------- */
+/* sem brilho colorido atrás dos botões (o tema antigo punha sombra azul no botão principal) */
+html:root .btn, html:root #app .btn, html:root #exam .btn { box-shadow: none !important; }
+html:root .chip { border: 0; }
+/* Faixa do modo de teste: aviso amarelo discreto, como os avisos do sistema, com contraste AA. */
+html:root .test-banner { background: #fff4d1; color: #6b4300; font-size: calc(13px * var(--font-scale, 1)); font-weight: 600; padding: 6px 16px; gap: 8px 12px; border-bottom: 0.5px solid rgba(160, 110, 0, 0.3); }
+html:root .test-banner .btn.quiet { color: #6b4300; background: rgba(160, 110, 0, 0.12); min-height: 30px; text-decoration: none; }
+html:root .test-banner .btn.quiet:hover { background: rgba(160, 110, 0, 0.2); }
+html:root[data-theme="dark"] .test-banner { background: #3a2c00; color: #ffd66b; border-bottom-color: rgba(255, 214, 107, 0.25); }
+html:root[data-theme="dark"] .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme]) .test-banner { background: #3a2c00; color: #ffd66b; border-bottom-color: rgba(255, 214, 107, 0.25); }
+  html:root:not([data-theme]) .test-banner .btn.quiet { color: #ffd66b; background: rgba(255, 214, 107, 0.14); }
+}
+/* barra de abas do celular: só as cinco abas (as outras estão em "Mais") */
+@media (max-width: 720px) {
+  html:root #app .rail .rail-tabs button.tab-secondary { display: none; }
+  html:root .test-banner { justify-content: space-between; text-align: left; }
+}
+
+/* Presença: a cor do estado fica no selo e na faixa fina à esquerda, não no fundo da linha. */
+html:root .presence-row.left, html:root .presence-row.absent { background: transparent; }
+html:root .presence-row { border-left-width: 3px; }
+html:root .presence-col > .list { border: 0; max-height: 420px; }
+/* Resultados: o nome do aluno não quebra letra por letra na coluna estreita */
+html:root #app #tab-resultados .atlas-results-column .list-row { flex-wrap: wrap; }
+html:root #app #tab-resultados .atlas-results-column .list-row .grow { flex: 1 1 160px; min-width: 140px; }
+/* linhas dentro de listas agrupadas não têm cantos próprios (o grupo é que é arredondado) */
+html:root .list > .list-row, html:root .list-row { border-radius: 0; }
+html:root .list-row.clickable { border-radius: 0; }
