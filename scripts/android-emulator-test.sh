@@ -30,7 +30,7 @@ timeout 20 $LIBDIR/libatlasnode.so --disable-warning=ExperimentalWarning server.
 echo "saída: \$?"
 CHECK
   adb shell "run-as $PKG sh" < /tmp/atlas-server-check.sh || true
-  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -E "AtlasServer|libatlasnode|SIGSYS|seccomp|F DEBUG| $APPPID " | grep -v AppsFilter | tail -80 || true
+  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
 }
 ok=""
 for i in $(seq 1 90); do

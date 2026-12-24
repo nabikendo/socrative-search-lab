@@ -46,6 +46,7 @@ public class AtlasServer extends Service {
     public static final String ACTION_STOP = "br.com.atlas.provas.PARAR";
     private static final String CHANNEL = "atlas-servidor";
     private static final String NODE = "libatlasnode.so";
+    private static final String TAG = "AtlasServer";
 
     public enum State { STOPPED, STARTING, RUNNING, FAILED }
 
@@ -132,8 +133,11 @@ public class AtlasServer extends Service {
 
     private void launch() {
         try {
+            Log.i(TAG, "ligando");
             if (!supported(this)) throw new IOException("Este aparelho não consegue rodar o Atlas sozinho.");
+            Log.i(TAG, "preparando o servidor");
             File app = unpack();
+            Log.i(TAG, "servidor em " + app);
             File data = dataDir(this);
             data.mkdirs();
             File ipsFile = new File(getFilesDir(), "enderecos.txt");
@@ -158,15 +162,17 @@ public class AtlasServer extends Service {
             builder.environment().put("ATLAS_ANDROID", "1");
             final Process started = builder.start();
             process = started;
+            Log.i(TAG, "node iniciado");
             handler.post(() -> { if (process == started) { acquireLocks(); watchAddresses(ipsFile); } });
 
             // espera o servidor responder (até 60 s na primeira vez, que cria o banco)
             long until = System.currentTimeMillis() + 60_000;
             while (System.currentTimeMillis() < until) {
                 if (process != started) return; // o professor desligou enquanto ligava
-                if (!started.isAlive()) throw new IOException("O Atlas fechou ao ligar. " + lastLines(log));
+                if (!started.isAlive()) throw new IOException("O Atlas fechou ao ligar (código " + started.exitValue() + "). " + lastLines(log));
                 if (healthy()) {
                     state = State.RUNNING;
+                    Log.i(TAG, "servidor no ar");
                     List<String> ips = addresses();
                     showNotification(ips.isEmpty() ? "Ligado. Conecte o celular ao Wi‑Fi da sala ou ligue o roteador do celular." : "Alunos: http://" + ips.get(0) + ":" + PORT + "/prova");
                     int code = started.waitFor();
@@ -174,7 +180,7 @@ public class AtlasServer extends Service {
                         process = null;
                         state = State.FAILED;
                         problem = "O Atlas parou (código " + code + "). " + lastLines(log);
-                        Log.w("AtlasServer", problem);
+                        Log.w(TAG, problem);
                         handler.post(() -> { releaseLocks(); showNotification("O Atlas parou. Abra o app para ligar de novo."); stopForeground(false); });
                     }
                     return;
@@ -188,7 +194,7 @@ public class AtlasServer extends Service {
             process = null;
             state = State.FAILED;
             problem = error.getMessage() == null ? "Não foi possível ligar o Atlas." : error.getMessage();
-            Log.w("AtlasServer", problem, error);
+            Log.w(TAG, problem, error);
             handler.post(() -> { releaseLocks(); stopForeground(true); stopSelf(); });
         }
     }
