@@ -18,15 +18,18 @@ release() { # versão, nome do arquivo anexado
 screen() { adb shell uiautomator dump /sdcard/tela.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/tela.xml 2>/dev/null || true; }
 shot() {
   adb exec-out screencap -p > "$OUT/$1.png"
+  # também no registro, para quem não consegue baixar o artefato (como em capturas.yml)
+  base64 -w 3000 "$OUT/$1.png" | sed "s|^|ATLASIMG $1.png |"
 }
 wait_for() { for _ in $(seq 1 20); do if screen | grep -qF -- "$1"; then echo "ok: na tela, \"$1\""; return 0; fi; sleep 1; done; echo "FALHOU: não apareceu \"$1\""; screen | grep -o 'text="[^"]*"' | head -40; shot falha; return 1; }
 absent() { if screen | grep -qF -- "$1"; then echo "FALHOU: apareceu \"$1\""; shot falha; return 1; fi; echo "ok: não aparece \"$1\""; }
+scroll_down() { adb shell input swipe 540 1700 540 900 300; sleep 1; }
 tap() { # toca no elemento cujo texto contém $1 (rola a tela se precisar)
   local bounds=""
   for _ in $(seq 1 6); do
     bounds=$(screen | grep -oE "text=\"[^\"]*$1[^\"]*\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr -c '0-9\n' ' ' || true)
     [ -n "$bounds" ] && break
-    adb shell input swipe 500 1500 500 700 300; sleep 1
+    scroll_down
   done
   [ -n "$bounds" ] || { echo "FALHOU: não achei \"$1\" para tocar"; shot falha; return 1; }
   read -r x1 y1 x2 y2 <<< "$(echo $bounds)"
@@ -34,6 +37,10 @@ tap() { # toca no elemento cujo texto contém $1 (rola a tela se precisar)
 }
 open_app() { adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" --es atlas_versoes "$1" "${@:2}" >/dev/null; }
 API=http://10.0.2.2:8099/latest
+
+# tela do tamanho de um celular comum (o emulador padrão tem 320x640)
+adb shell wm size 1080x2280
+adb shell wm density 420
 
 adb install -r "$APK" >/dev/null
 adb shell pm clear "$PKG" >/dev/null
@@ -46,6 +53,7 @@ release "$INSTALLED" "Atlas-Android-$INSTALLED.apk"
 open_app "$API"; sleep 4
 absent "disponível: atualizar"
 tap "Buscar atualização"
+scroll_down
 wait_for "Nenhuma versão nova"
 
 echo "--- versão nova ainda sem o APK: sem aviso"
@@ -70,6 +78,7 @@ echo "--- sem Internet: o aviso continua, e buscar explica"
 open_app "http://10.0.2.2:8098/nada"
 wait_for "Atlas 99.0.0 disponível: atualizar"
 tap "Buscar atualização"
+scroll_down
 wait_for "Conecte o aparelho à Internet"
 
 echo "--- Atlas ligado neste celular: não oferece baixar"
