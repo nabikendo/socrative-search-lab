@@ -32,6 +32,12 @@ export async function downloadFile(path) {
   }
   const disposition = response.headers.get('content-disposition') || '';
   const name = decodeURIComponent(disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1] || disposition.match(/filename="([^"]+)"/i)?.[1] || path.split('/').pop().split('?')[0] || 'arquivo');
+  // No app Android, links "blob:" não baixam: o próprio app baixa o arquivo (com o login do painel) e guarda em Downloads/Atlas.
+  const app = globalThis.AtlasApp;
+  if (app?.download && app.download(new URL(path, location.href).href)) {
+    response.body?.cancel?.().catch?.(() => {});
+    return name;
+  }
   const url = URL.createObjectURL(await response.blob());
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(link); link.click(); link.remove();

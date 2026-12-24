@@ -21,5 +21,13 @@ export function printExam(title, questions, { key = false } = {}) {
   document.body.classList.add('printing');
   addEventListener('afterprint', done, { once: true });
   setTimeout(done, 300_000);
+  // No app Android, a impressão é a do sistema (window.print não existe na WebView): a folha some quando o professor volta.
+  const app = globalThis.AtlasApp;
+  if (app?.print) {
+    const back = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', back); setTimeout(done, 1000); } };
+    document.addEventListener('visibilitychange', back);
+    app.print(key ? `${title} — gabarito` : title);
+    return;
+  }
   print();
 }

@@ -3,17 +3,20 @@ package br.com.atlas.provas;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -22,113 +25,193 @@ import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
 
-/** Tela inicial: acha o computador do professor e abre a prova (aluno) ou o painel (professor). */
+/**
+ * Tela inicial no padrão Apple: título grande, listas agrupadas e um botão principal.
+ * Acha o computador do professor e abre a prova (aluno) ou o painel completo (professor), o mesmo do computador.
+ */
 public class MainActivity extends Activity {
     private static final String PREFS = "atlas";
     private static final String KEY_HOST = "host";
 
     private EditText addressField;
     private TextView status;
-    private Button scanButton;
+    private TextView scanRow;
 
-    private int dp(int value) {
+    private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private GradientDrawable shape(int color, int stroke) {
+    private int color(int id) {
+        return getResources().getColor(id, getTheme());
+    }
+
+    private GradientDrawable rounded(int fill, float radiusDp) {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(color);
-        drawable.setCornerRadius(dp(10));
-        if (stroke != 0) drawable.setStroke(dp(1), stroke);
+        drawable.setColor(fill);
+        drawable.setCornerRadius(dp(radiusDp));
         return drawable;
     }
 
-    private Button button(String text, boolean primary) {
-        Button button = new Button(this);
-        button.setText(text);
-        button.setAllCaps(false);
-        button.setTextSize(16);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setTextColor(primary ? Color.WHITE : Color.parseColor("#1D1D1F"));
-        button.setBackground(primary ? shape(Color.parseColor("#007AFF"), 0) : shape(Color.parseColor("#E9E9EE"), 0));
-        button.setStateListAnimator(null);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50));
-        params.topMargin = dp(10);
-        button.setLayoutParams(params);
+    /** Fundo que escurece ao tocar, como as linhas das listas do iPhone. */
+    private RippleDrawable pressable() {
+        return new RippleDrawable(ColorStateList.valueOf(color(R.color.atlas_fill)), null, new ColorDrawable(0xFFFFFFFF));
+    }
+
+    private TextView text(String value, float sizeSp, int colorId, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
+        view.setTextColor(color(colorId));
+        view.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        view.setLetterSpacing(-0.01f);
+        return view;
+    }
+
+    /** Cabeçalho de seção: letras pequenas em maiúsculas, acima do grupo. */
+    private TextView header(String value) {
+        TextView view = text(value.toUpperCase(new Locale("pt", "BR")), 13, R.color.atlas_label_3, false);
+        view.setPadding(dp(16), dp(26), dp(16), dp(7));
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        return view;
+    }
+
+    private TextView footer(String value) {
+        TextView view = text(value, 13, R.color.atlas_label_3, false);
+        view.setPadding(dp(16), dp(7), dp(16), 0);
+        view.setLineSpacing(0, 1.15f);
+        return view;
+    }
+
+    private LinearLayout group() {
+        LinearLayout group = new LinearLayout(this);
+        group.setOrientation(LinearLayout.VERTICAL);
+        group.setBackground(rounded(color(R.color.atlas_cell), 12));
+        group.setClipToOutline(true);
+        return group;
+    }
+
+    private View separator() {
+        View line = new View(this);
+        line.setBackground(new ColorDrawable(color(R.color.atlas_separator)));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.5f)));
+        params.setMarginStart(dp(16));
+        line.setLayoutParams(params);
+        return line;
+    }
+
+    /** Linha de lista; com seta (›) quando abre outra tela, em azul quando é uma ação. */
+    private TextView row(String label, boolean chevron, boolean action, View.OnClickListener listener) {
+        TextView view = text(label, 17, action ? R.color.atlas_tint : R.color.atlas_label, false);
+        view.setMinHeight(dp(50));
+        view.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        view.setPadding(dp(16), dp(12), dp(16), dp(12));
+        if (chevron) {
+            view.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, new ChevronDrawable(color(R.color.atlas_placeholder), dp(8), dp(14), dp(2)), null);
+        }
+        view.setBackground(pressable());
+        view.setClickable(true);
+        view.setFocusable(true);
+        view.setOnClickListener(listener);
+        return view;
+    }
+
+    /** Botão principal: cápsula azul, texto branco em negrito. */
+    private TextView prominent(String label, View.OnClickListener listener) {
+        TextView button = text(label, 17, R.color.atlas_label, true);
+        button.setTextColor(0xFFFFFFFF);
+        button.setGravity(Gravity.CENTER);
+        button.setMinHeight(dp(52));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), rounded(color(R.color.atlas_tint), 26), null));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setOnClickListener(listener);
         return button;
     }
 
-    private TextView text(String value, int size, String color, boolean bold) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextSize(size);
-        view.setTextColor(Color.parseColor(color));
-        if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
-        return view;
+    private static LinearLayout.LayoutParams fill() {
+        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#F5F5F7"));
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(color(R.color.atlas_grouped));
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(24), dp(48), dp(24), dp(24));
-        scroll.addView(column);
+        column.setPadding(dp(16), dp(20), dp(16), dp(32));
+        // em tablet, a coluna não passa de 560 dp (linhas muito largas cansam a leitura)
+        LinearLayout frame = new LinearLayout(this);
+        frame.setGravity(Gravity.CENTER_HORIZONTAL);
+        frame.addView(column, new LinearLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels, dp(560)), ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(frame);
 
-        column.addView(text("Atlas", 34, "#1D1D1F", true));
-        TextView lead = text("Provas na rede da sala, sem Internet. Conecte o celular ao Wi‑Fi do professor.", 16, "#6E6E73", false);
-        lead.setPadding(0, dp(6), 0, dp(24));
+        // marca do Atlas (o mesmo degradê do ícone) + título grande
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.HORIZONTAL);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        brand.setPadding(dp(4), dp(24), dp(4), 0);
+        TextView mark = text("◇", 22, R.color.atlas_label, true);
+        mark.setTextColor(0xFFFFFFFF);
+        mark.setGravity(Gravity.CENTER);
+        GradientDrawable icon = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {color(R.color.ic_launcher_gradient_start), color(R.color.ic_launcher_gradient_end)});
+        icon.setCornerRadius(dp(9));
+        mark.setBackground(icon);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        brand.addView(mark, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        TextView title = text("Atlas", 34, R.color.atlas_label, true);
+        title.setPadding(dp(12), 0, 0, 0);
+        if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+        brand.addView(title);
+        column.addView(brand);
+        TextView lead = text("Provas na rede da sala, sem Internet. Conecte este aparelho ao Wi‑Fi do professor.", 17, R.color.atlas_label_2, false);
+        lead.setPadding(dp(4), dp(8), dp(4), 0);
+        lead.setLineSpacing(0, 1.1f);
         column.addView(lead);
 
-        TextView label = text("Endereço do professor", 13, "#6E6E73", true);
-        column.addView(label);
+        // Computador do professor
+        column.addView(header("Computador do professor"));
+        LinearLayout address = group();
         addressField = new EditText(this);
-        addressField.setHint("ex.: 192.168.0.25");
+        addressField.setHint("Endereço, ex.: 192.168.0.25");
         addressField.setSingleLine(true);
         addressField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        addressField.setTextColor(Color.parseColor("#1D1D1F"));
-        addressField.setHintTextColor(Color.parseColor("#8E8E93"));
-        addressField.setBackground(shape(Color.WHITE, Color.parseColor("#D2D2D7")));
-        addressField.setPadding(dp(14), dp(12), dp(14), dp(12));
+        addressField.setImeOptions(EditorInfo.IME_ACTION_GO);
+        addressField.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        addressField.setTextColor(color(R.color.atlas_label));
+        addressField.setHintTextColor(color(R.color.atlas_placeholder));
+        addressField.setBackground(null);
+        addressField.setMinHeight(dp(50));
+        addressField.setPadding(dp(16), dp(12), dp(16), dp(12));
         addressField.setText(getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HOST, ""));
-        LinearLayout.LayoutParams fieldParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fieldParams.topMargin = dp(6);
-        column.addView(addressField, fieldParams);
-
-        scanButton = button("Procurar na rede", false);
-        scanButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { scan(); }
+        addressField.setContentDescription("Endereço do computador do professor");
+        addressField.setOnEditorActionListener((view, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_GO) return false;
+            open("/prova", true);
+            return true;
         });
-        column.addView(scanButton);
-
-        status = text("", 14, "#6E6E73", false);
-        status.setPadding(0, dp(10), 0, dp(10));
+        address.addView(addressField, fill());
+        address.addView(separator());
+        scanRow = row("Procurar na rede", false, true, view -> scan());
+        address.addView(scanRow, fill());
+        column.addView(address, fill());
+        status = footer("O Atlas precisa estar aberto no computador do professor.");
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         column.addView(status);
 
-        Button student = button("Entrar na prova (aluno)", true);
-        student.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { open("/prova"); }
-        });
-        column.addView(student);
+        // Aluno
+        column.addView(header("Aluno"));
+        column.addView(prominent("Entrar na prova", view -> open("/prova", true)), fill());
 
-        Button test = button("Testar a conexão", false);
-        test.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { open("/teste"); }
-        });
-        column.addView(test);
-
-        Button teacher = button("Painel do professor", false);
-        teacher.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) { open("/professor"); }
-        });
-        column.addView(teacher);
-
-        TextView note = text("O Atlas continua rodando no computador do professor. Este aplicativo só abre a prova e o painel dele.", 13, "#8E8E93", false);
-        note.setPadding(0, dp(24), 0, 0);
-        column.addView(note);
+        // Professor
+        column.addView(header("Professor"));
+        LinearLayout teacher = group();
+        teacher.addView(row("Painel do professor", true, false, view -> open("/professor", false)), fill());
+        teacher.addView(separator());
+        teacher.addView(row("Testar a conexão", true, false, view -> open("/teste", false)), fill());
+        column.addView(teacher, fill());
+        column.addView(footer("O painel é o mesmo do computador: turmas, provas, banco de questões, ENEM, resultados, planilhas e impressão. Ele pede o PIN, que aparece no menu Atlas do computador."));
 
         setContentView(scroll);
     }
@@ -142,35 +225,37 @@ public class MainActivity extends Activity {
         return value.matches("[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?") ? value : null;
     }
 
-    private void open(String path) {
+    private void open(String path, boolean student) {
         String host = normalize(addressField.getText().toString());
         if (host == null) {
             status.setText("Digite o endereço mostrado na tela do professor, ou toque em Procurar na rede.");
+            status.setTextColor(color(R.color.atlas_red));
+            addressField.requestFocus();
             return;
         }
+        status.setTextColor(color(R.color.atlas_label_3));
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_HOST, host).apply();
         Intent intent = new Intent(this, WebActivity.class);
         intent.putExtra(WebActivity.EXTRA_URL, "http://" + host + path);
+        intent.putExtra(WebActivity.EXTRA_STUDENT, student);
         startActivity(intent);
     }
 
     private void scan() {
-        scanButton.setEnabled(false);
-        status.setText("Procurando o Atlas na rede…");
-        new Thread(new Runnable() {
-            @Override public void run() {
-                final List<String> found = NetworkScanner.find();
-                runOnUiThread(new Runnable() {
-                    @Override public void run() { onFound(found); }
-                });
-            }
+        scanRow.setEnabled(false);
+        scanRow.setText("Procurando o Atlas na rede…");
+        status.setTextColor(color(R.color.atlas_label_3));
+        new Thread(() -> {
+            final List<String> found = NetworkScanner.find();
+            runOnUiThread(() -> onFound(found));
         }).start();
     }
 
     private void onFound(final List<String> found) {
-        scanButton.setEnabled(true);
+        scanRow.setEnabled(true);
+        scanRow.setText("Procurar na rede");
         if (found.isEmpty()) {
-            status.setText("Não encontrei o Atlas. Confira se o celular está no mesmo Wi‑Fi do professor e se o Atlas está aberto, ou digite o endereço.");
+            status.setText("Não encontrei o Atlas. Confira se este aparelho está no mesmo Wi‑Fi do professor e se o Atlas está aberto, ou digite o endereço.");
         } else if (found.size() == 1) {
             addressField.setText(found.get(0));
             status.setText("Atlas encontrado: " + found.get(0));
@@ -178,11 +263,9 @@ public class MainActivity extends Activity {
             status.setText("Encontrei mais de um Atlas. Escolha o do seu professor.");
             new AlertDialog.Builder(this)
                 .setTitle("Escolha o professor")
-                .setItems(found.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface dialog, int which) {
-                        addressField.setText(found.get(which));
-                        status.setText("Atlas selecionado: " + found.get(which));
-                    }
+                .setItems(found.toArray(new String[0]), (dialog, which) -> {
+                    addressField.setText(found.get(which));
+                    status.setText("Atlas selecionado: " + found.get(which));
                 })
                 .show();
         }

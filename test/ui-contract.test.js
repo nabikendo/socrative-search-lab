@@ -85,5 +85,6 @@ test('todas as telas usam o visual no padrão Apple (hig.css por último) e o ce
   assert.match(css, /prefers-reduced-transparency: reduce/);
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /prefers-color-scheme: dark/);
-  assert.doesNotMatch(css, /#6a5af9|radial-gradient/i, 'sem o roxo e os degradês do tema antigo');
+  assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
+  assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
 });

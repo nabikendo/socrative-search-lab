@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="atlas_grouped">#000000</color>
+    <color name="atlas_cell">#1C1C1E</color>
+    <color name="atlas_bar">#161617</color>
+    <color name="atlas_label">#FFFFFF</color>
+    <color name="atlas_label_2">#AEAEB2</color>
+    <color name="atlas_label_3">#98989D</color>
+    <color name="atlas_placeholder">#7C7C80</color>
+    <color name="atlas_separator">#38383A</color>
+    <color name="atlas_fill">#3D767680</color>
+    <color name="atlas_tint">#0A84FF</color>
+    <color name="atlas_tint_press">#409CFF</color>
+    <color name="atlas_green">#30D158</color>
+    <color name="atlas_red">#FF6961</color>
+</resources>
