@@ -93,6 +93,28 @@ function showJoin() {
   joinTimer = setInterval(refreshJoinStatus, 5000);
 }
 
+// Cartão com QR Code por aluno: /prova#c=1234&n=12 preenche o código e o número e vai direto para "Você é …?".
+// O endereço fica sem esses dados logo em seguida (não aparece no histórico nem se a página for compartilhada).
+function takeCardLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const code = params.get('c') || '';
+  const number = params.get('n') || '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  return /^\d{4}$/.test(code) && /^\d{1,4}$/.test(number) ? { code, number } : null;
+}
+let cardLink = takeCardLink();
+async function useCardLink() {
+  const card = cardLink;
+  cardLink = null;
+  show('join');
+  $('#code').value = card.code;
+  $('#number').value = card.number;
+  await refreshJoinStatus();
+  clearInterval(joinTimer);
+  joinTimer = setInterval(refreshJoinStatus, 5000);
+  if (!$('#join-button').disabled) $('#join-form').requestSubmit();
+}
+
 let candidate = null;
 $('#join-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -752,6 +774,7 @@ function watchReopen(credentials) {
       try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
     }
   }
+  if (cardLink) { await useCardLink(); return; }
   const last = readJson('atlas.last-receipt');
   if (!saved && last?.receipt && last.credentials) {
     reviewCredentials = last.credentials;

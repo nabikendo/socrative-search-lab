@@ -3,7 +3,7 @@ import qrcode from 'qrcode-generator';
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { questionId, parseQuestionsText, parsePdfQuestionText } from '../../shared/exam.js';
-import { printExam } from './print.js';
+import { printExam, printStudentCards } from './print.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { askText, askYesNo } from '../lib/ask.js';
@@ -297,8 +297,17 @@ function openBanner(m) {
       h('div', { class: 'hero-code' }, m.accessCode),
       h('p', {}, 'Endereço para os alunos: ', h('strong', {}, url)),
       state.urls.length > 1 && h('p', { class: 'caption' }, 'Outros endereços deste computador: ', state.urls.slice(1).map((u) => `${u}/prova`).join(' · ')),
-      h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
+      h('div', { class: 'row' },
+        h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
+        h('button', { class:'btn secondary', type:'button', title:'Um cartão por aluno: o aluno aponta a câmera e entra sem digitar código nem número', onclick: () => printCards(m, url).catch((error) => toast(error.message)) }, 'Imprimir cartões com QR por aluno')),
       h('span', { id: 'live', class: 'badge ok' }, liveText())));
+}
+
+async function printCards(m, url) {
+  const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
+  if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
+  const className = state.classes.find((item) => item.id === m.classId)?.name || '';
+  await printStudentCards({ title: m.title, code: m.accessCode, url, students, className });
 }
 
 function localDateTime(value) {

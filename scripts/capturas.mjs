@@ -134,6 +134,12 @@ try {
         await settle(exam);
         await shot(exam, `${device}-${scheme}-aluno-questao-${step + 1}`, device === 'celular');
       }
+      // Cartão com QR por aluno: o link já traz código e número e para em "Você é …?"
+      const cardPage = await student.newPage();
+      await cardPage.goto(`${base}/prova#c=${code}&n=${encodeURIComponent(numbers[nextStudent++ % numbers.length])}`);
+      await cardPage.waitForSelector('#confirm:not([hidden])', { timeout: 10000 }).catch(() => {});
+      await settle(cardPage);
+      await shot(cardPage, `${device}-${scheme}-aluno-cartao-qr`, false);
       await student.close();
       await context.close();
     }
