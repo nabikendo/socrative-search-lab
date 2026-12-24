@@ -686,3 +686,10 @@ html:root .list-row.clickable { border-radius: 0; }
 .rich-table th, .rich-table td { overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 4.5em; }
 .rich-table th { white-space: nowrap; }
 .chart-lines { justify-self: center; }
+/* Celular: "Pedir ajuda" vira um botão redondo e pequeno no canto, para não cobrir "Próxima" nem as alternativas. */
+@media (max-width: 720px) {
+  html:root #exam #help-button { width: 52px; min-height: 52px; height: 52px; padding: 0; border-radius: 50%; bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px)); }
+  html:root #exam #help-button .help-icon { font-size: 24px; }
+  html:root #exam #help-button .help-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:root #exam #help-button[aria-pressed="true"] { background: var(--tone-yellow); }
+}
