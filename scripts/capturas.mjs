@@ -200,6 +200,31 @@ try {
       await context.close();
     }
   }
+  // Notas na planilha: a janela de ligação de verdade e a prévia com uma planilha fictícia.
+  for (const [device, options] of Object.entries(VIEWPORTS)) {
+    const context = await browser.newContext({ ...options, colorScheme: 'light', locale: 'pt-BR' });
+    await context.addCookies(cookies);
+    const page = await context.newPage();
+    const open = async () => {
+      await page.goto(`${base}/professor#inicio`);
+      await page.waitForSelector('#app:not([hidden])');
+      await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
+      await settle(page);
+      await page.getByRole('button', { name: 'Notas na planilha' }).click();
+      await page.waitForSelector('dialog.sheet-dialog[open]');
+      await settle(page);
+    };
+    await open();
+    await shot(page, `${device}-light-planilha-ligar`, false);
+    const connected = { connected: true, title: 'Planilha de teste', column: 'Prov.', scale: 3 };
+    await page.route('**/api/sheet', (route) => route.fulfill({ json: connected }));
+    await page.route('**/api/exams/*/sheet*', (route) => route.fulfill({ json: { ...connected, tabs: ['TESTE - 11.01', 'TESTE - 11.02'], tab: 'TESTE - 11.01',
+      items: [{ number: '1', name: 'Aluno Fictício Um', before: 0, grade: 2.4, state: 'new' }, { number: '2', name: 'Aluno Fictício Dois', before: 1.5, grade: 2.1, state: 'change' }, { number: '3', name: 'Aluno Fictício Três', before: 3, grade: 3, state: 'same' }],
+      skipped: [{ number: '4', name: 'Aluno Fictício Quatro', why: 'falta corrigir questão' }], absent: [{ number: '9', name: 'Aluno Fictício Nove' }] } }));
+    await open();
+    await shot(page, `${device}-light-planilha-previa`, false);
+    await context.close();
+  }
   console.log(`Capturas salvas em ${out}`);
 } finally {
   await browser.close();
