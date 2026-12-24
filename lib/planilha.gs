@@ -15,7 +15,11 @@ function doPost(e) {
 
 function atlasAtender_(pedido) {
   if (pedido.key !== ATLAS_CHAVE) return { ok: false, code: 'key' };
-  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  // Num script preso à planilha isto funciona no app da Web e pede acesso só a ela. A documentação do Google não garante;
+  // openById seria o caminho documentado, mas exigiria acesso a todas as planilhas da conta. Se falhar, o Atlas avisa.
+  let planilha = null;
+  try { planilha = SpreadsheetApp.getActiveSpreadsheet(); } catch (erro) { /* tratado abaixo */ }
+  if (!planilha) return { ok: false, code: 'active' };
   if (pedido.action === 'tabs') {
     const abas = planilha.getSheets().filter(function (aba) { return atlasTabela_(aba, pedido.column); });
     return { ok: true, title: planilha.getName(), tabs: abas.map(function (aba) { return aba.getName(); }) };

@@ -37,7 +37,10 @@ export async function openSheetDialog(exam, results) {
   const action = (label, kind, run) => {
     const el = h('button', { class: `btn ${kind}`.trim(), type: 'button', onclick: async () => {
       el.disabled = true;
-      try { await run(); } catch (error) { toast(error.message); } finally { el.disabled = false; }
+      body.querySelector('.sheet-error')?.remove();
+      try { await run(); }
+      catch (error) { el.closest('.row, li, .card')?.after(h('p', { class: 'notice warn sheet-error', role: 'alert' }, error.message)); }
+      finally { el.disabled = false; }
     } }, label);
     return el;
   };

@@ -184,6 +184,10 @@ test('planilha mexida, fórmula na coluna, chave errada e falta de Internet: nad
   assert.equal((await send()).data.error, 'sheet_key');
   script = 'function doPost() { return "<html>login</html>"; }';
   assert.equal((await send()).data.error, 'sheet_unreachable');
+  for (const broken of ['() => null', '() => { throw new Error("indisponível"); }']) {
+    script = `${good}\nSpreadsheetApp.getActiveSpreadsheet = ${broken};`;
+    assert.equal((await send()).data.error, 'sheet_active');
+  }
   script = good; offline = true;
   assert.equal((await send()).data.error, 'sheet_offline');
   offline = false;
