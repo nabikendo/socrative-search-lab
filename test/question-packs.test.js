@@ -173,7 +173,10 @@ test('gabaritos que saem de comparar dados da tabela ou do gráfico', () => {
   const basic = table(byId.get('qui2-eql-07')).filter((row) => Number(row[1].match(/-(\d+)/)[1]) > 7).map((row) => row[0].toLowerCase());
   assert.equal(byId.get('qui2-eql-07').correct.toLowerCase(), basic.join(' e '));
   // Indicadores: um só valor de pH dá as três cores observadas
-  const indicators = table(byId.get('qui2-eql-11')).map(([, low, range, high, seen]) => ({ low, high, seen, from: number(range.split(' a ')[0]), to: number(range.split(' a ')[1]) }));
+  const indicators = table(byId.get('qui2-eql-11')).map(([, change, seen]) => {
+    const [, low, from, high, to] = change.match(/^(\w+) até pH ([\d,]+); (\w+) a partir de ([\d,]+)$/);
+    return { low, high, seen, from: number(from), to: number(to) };
+  });
   const color = ({ low, high, from, to }, pH) => pH <= from ? low : pH >= to ? high : 'intermediária';
   assert.deepEqual(byId.get('qui2-eql-11').options.filter((o) => indicators.every((i) => color(i, number(o)) === i.seen)), [byId.get('qui2-eql-11').correct]);
   // Maior ddp entre os pares, e todas as alternativas com a ddp certa do próprio par

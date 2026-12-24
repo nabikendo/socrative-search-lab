@@ -684,7 +684,6 @@ html:root .list-row.clickable { border-radius: 0; }
 }
 /* cabeçalho da tabela não quebra no meio da palavra ("Substânc-ia"): a tabela rola de lado se precisar */
 .rich-table th, .rich-table td { overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 4.5em; }
-.rich-table th { white-space: nowrap; }
 .chart-lines { justify-self: center; }
 /* Celular: "Pedir ajuda" vira um botão redondo e pequeno no canto, para não cobrir "Próxima" nem as alternativas. */
 @media (max-width: 720px) {
