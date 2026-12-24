@@ -25,9 +25,10 @@ wait_for() { for _ in $(seq 1 20); do if screen | grep -qiF -- "$1"; then echo "
 absent() { if screen | grep -qiF -- "$1"; then echo "FALHOU: apareceu \"$1\""; shot falha; return 1; fi; echo "ok: não aparece \"$1\""; }
 scroll_down() { adb shell input swipe 540 1700 540 900 300; sleep 1; }
 tap() { # toca no elemento cujo texto contém $1, sem ligar para maiúsculas (rola a tela se precisar)
-  local bounds=""
+  local bounds="" any='[^"]*'
+  [ "${2:-}" = exato ] && any='' # botões: "Baixar" também está no texto do aviso
   for _ in $(seq 1 6); do
-    bounds=$(screen | grep -oiE "text=\"[^\"]*$1[^\"]*\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr -c '0-9\n' ' ' || true)
+    bounds=$(screen | grep -oiE "text=\"$any$1$any\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr -c '0-9\n' ' ' || true)
     [ -n "$bounds" ] && break
     scroll_down
   done
@@ -72,7 +73,7 @@ shot 1-aviso
 tap "disponível: atualizar"
 wait_for "73 MB"
 shot 2-baixar
-tap "Depois"
+tap "Depois" exato
 
 echo "--- sem Internet: o aviso continua, e buscar explica"
 open_app "http://10.0.2.2:8098/nada"
@@ -95,7 +96,7 @@ wait_for "O Atlas está ligado neste celular"
 absent "Baixar"
 shot 3-atlas-ligado
 curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null && echo "ok: o Atlas continua ligado"
-tap "OK"
+tap "OK" exato
 
 echo "--- Atlas desligado: Baixar abre o APK no navegador"
 adb shell am start --activity-clear-top -n "$PKG/.MainActivity" --es atlas_versoes "$API" --ez atlas_desligar true >/dev/null
@@ -103,7 +104,7 @@ sleep 4
 adb logcat -c || true
 tap "disponível: atualizar"
 wait_for "73 MB"
-tap "Baixar"
+tap "Baixar" exato
 sleep 3
 adb logcat -d | grep -E 'START u0 .*android.intent.action.VIEW.*dat=https://github.com' | head -1 | grep . || { echo "FALHOU: não abriu o endereço do APK"; shot falha; exit 1; }
 
