@@ -83,7 +83,7 @@
 #app #tab-banco .atlas-bank-sidebar .topic-chips { display:flex;flex-wrap:wrap;gap:5px; }
 #app #tab-banco .atlas-bank-sidebar .topic-chips button { width:auto;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:11px;background:var(--fill);cursor:pointer; }
 #app #tab-banco .atlas-bank-cards { display:grid;gap:13px; }
-#app #tab-banco .atlas-bank-question { padding:17px 18px;display:grid;gap:12px;overflow:hidden; }
+#app #tab-banco .atlas-bank-question { padding:17px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow:hidden; }
 #app #tab-banco .atlas-bank-question-header { display:flex;flex-wrap:wrap;gap:6px;align-items:center; }
 #app #tab-banco .atlas-bank-question-title { font-size:17px;line-height:1.5;font-weight:560;white-space:pre-wrap;overflow-wrap:anywhere; }
 #app #tab-banco .atlas-bank-answers { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
