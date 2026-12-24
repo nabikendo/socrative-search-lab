@@ -102,7 +102,7 @@ function editor(existing = null) {
     const payload = {
       // All metadata that is not edited in this modal must survive a text edit.
       ...(existing ? { id: existing.id, image: existing.image, imageAlt: existing.imageAlt,
-        rubric: existing.rubric } : {}),
+        rubric: existing.rubric, area: existing.area, enem: existing.enem } : {}),
       type, text, weight: Number(data.get('weight') || 1),
       topic: String(data.get('topic') || '').trim(),
       skill: String(data.get('skill') || '').trim(),
