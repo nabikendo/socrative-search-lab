@@ -3,10 +3,10 @@ import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
+import { recoveryCard } from './recovery.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
-import { recoveryCard } from './recovery.js';
 
 let root;
 let timer;
