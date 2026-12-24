@@ -7,7 +7,7 @@ import { printExam } from './print.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { askText, askYesNo } from '../lib/ask.js';
-import { fillRichText, hasMath } from '../lib/rich-text.js';
+import { fillRichText, hasRich } from '../lib/rich-text.js';
 
 let root;
 let timer;
@@ -331,7 +331,7 @@ function questionText(question, index, locked) {
   const preview = h('div', { class: 'math-preview', 'aria-live': 'polite', hidden: true });
   let previewTimer;
   const refreshPreview = () => {
-    const show = hasMath(question.text) || (question.options || []).some(hasMath);
+    const show = hasRich(question.text) || (question.options || []).some(hasRich);
     preview.hidden = !show;
     if (!show) return;
     const options = (question.options || []).filter((option) => String(option).trim());
@@ -371,39 +371,13 @@ function questionText(question, index, locked) {
       const value = await askText('Expoente inteiro');
       if (value && /^-?\d+$/.test(value)) insert([...value].map((character) => character === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(character)]).join(''));
     } }, 'Potência'),
-    h('button', { class: 'btn quiet', onclick: async () => {
-      const values = await askText('Valores do gráfico de barras, separados por ponto e vírgula', '2;5;3');
-      if (!values) return;
-      const points = values.split(';').map((value) => value.trim().replace(',', '.'));
-      const numbers = points.map(Number);
-      if (numbers.length > 12 || points.some((value, i) => !value || !Number.isFinite(numbers[i]))) { toast('Informe até 12 valores numéricos.'); return; }
-      if (question.image && !await askYesNo('Substituir a imagem atual por este gráfico?')) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 320;
-      const context = canvas.getContext('2d');
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, 720, 320);
-      context.font = '16px sans-serif';
-      const min = Math.min(0, ...numbers);
-      const max = Math.max(0, ...numbers);
-      const range = max - min || 1;
-      const y = (number) => 254 - 205 * (number - min) / range;
-      context.fillStyle = '#111';
-      context.fillRect(24, y(0), 672, 1);
-      const width = 672 / numbers.length;
-      numbers.forEach((number, i) => {
-        const left = 24 + i * width;
-        context.fillStyle = '#51439f';
-        context.fillRect(left + 10, Math.min(y(0), y(number)), width - 20, Math.abs(y(number) - y(0)));
-        context.fillStyle = '#111';
-        context.fillText(`${String.fromCharCode(65 + i)}: ${points[i]}`, left + 4, 289, width - 8);
-      });
-      question.image = canvas.toDataURL('image/png');
-      question.imageAlt = `Gráfico de barras. ${points.map((value, i) => `${String.fromCharCode(65 + i)}: ${value}`).join('; ')}.`;
-      touch();
-      render();
-    } }, 'Gráfico de barras')));
+    h('button', { class: 'btn quiet', title: 'Tabela: uma linha por linha da tabela, colunas separadas por |', onclick: () => {
+      insert('\n| Substância | Ponto de fusão (°C) | Ponto de ebulição (°C) |\n| Água | 0 | 100 |\n| Etanol | -114 | 78 |\n');
+    } }, 'Tabela'),
+    h('button', { class: 'btn quiet', title: 'Gráfico: troque "barras" por "linhas" ou "pizza" e escreva um item por linha', onclick: () => {
+      insert('\n[gráfico de barras: Título do gráfico]\nItem A: 12\nItem B: 7,5\nItem C: 20\n[/gráfico]\n');
+    } }, 'Gráfico')),
+    !locked && h('p', { class: 'caption' }, 'Fórmulas entre $ (como $x^2$ ou $\\ce{H2O}$). Tabela: linhas com | entre as colunas. Gráfico: [gráfico de barras], [gráfico de linhas] ou [gráfico de pizza], um "item: valor" por linha e [/gráfico] no fim.'));
 }
 
 function questionCard(q, index) {

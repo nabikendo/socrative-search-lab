@@ -5,7 +5,7 @@ import { $, h, clear, plural, toast } from './lib/dom.js';
 import { orderForStudent } from '../shared/shuffle.js';
 import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
 import { richText } from './lib/rich-text.js';
-import { plainMath } from '../shared/rich-text.js';
+import { plainRich } from '../shared/rich-text.js';
 
 initializeThemeButton();
 const appearanceDialog = document.getElementById('student-settings-dialog');
@@ -276,7 +276,7 @@ function setScale(delta) {
 function speakQuestion(question) {
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Leitura em voz alta não está disponível neste aparelho.');return;}
   speechSynthesis.cancel();
-  const text=[question.text,...(question.options||[])].map(plainMath).join('. ');
+  const text=[question.text,...(question.options||[])].map(plainRich).join('. ');
   const speech=new SpeechSynthesisUtterance(text);speech.lang='pt-BR';speechSynthesis.speak(speech);
 }
 function toggleHighContrast() {

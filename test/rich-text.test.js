@@ -38,3 +38,32 @@ test('JSON da IA com LaTeX de barra simples é lido sem estragar as quebras de l
   assert.deepEqual(draft.options, ['$\\sqrt{4}$', '\\theta']);
   assert.equal(extractJson('{"a":"\\\\frac ok"}').a, '\\frac ok');
 });
+
+import { parseBlocks, plainRich, chartSummary } from '../shared/rich-text.js';
+
+test('tabela com | vira tabela; a linha |---| é opcional', () => {
+  const text = 'Observe:\n| Substância | Fusão (°C) |\n|---|---|\n| Água | 0 |\n| Etanol | -114 |\nQual funde primeiro?';
+  const blocks = parseBlocks(text);
+  assert.deepEqual(blocks.map((block) => block.type), ['text', 'table', 'text']);
+  assert.deepEqual(blocks[1].rows, [['Substância', 'Fusão (°C)'], ['Água', '0'], ['Etanol', '-114']]);
+  assert.equal(plainRich(text), 'Observe:\nSubstância | Fusão (°C)\nÁgua | 0\nEtanol | -114\nQual funde primeiro?');
+});
+
+test('uma linha solta com | não vira tabela', () => {
+  assert.deepEqual(parseBlocks('Use | para separar').map((block) => block.type), ['text']);
+});
+
+test('gráfico de barras, linhas e pizza com números em formato brasileiro', () => {
+  const [chart] = parseBlocks('[gráfico de barras: Produção (t)]\nJaneiro: 1.234,5\nFevereiro: 980\n[/gráfico]');
+  assert.equal(chart.type, 'chart');
+  assert.equal(chart.kind, 'barras');
+  assert.equal(chart.title, 'Produção (t)');
+  assert.deepEqual(chart.points, [{ label: 'Janeiro', value: 1234.5 }, { label: 'Fevereiro', value: 980 }]);
+  assert.equal(parseBlocks('[grafico de setores]\nA: 1\nB: 3\n[/grafico]')[0].kind, 'pizza');
+  assert.equal(parseBlocks('[Gráfico de colunas]\nA: 2\n[/gráfico]')[0].kind, 'barras');
+  assert.equal(chartSummary(parseBlocks('[gráfico de pizza]\nA: 1\nB: 3\n[/gráfico]')[0]), 'Gráfico de pizza. A: 1 (25%); B: 3 (75%).');
+});
+
+test('bloco de gráfico sem fechamento continua texto', () => {
+  assert.deepEqual(parseBlocks('[gráfico de barras]\nA: 1').map((block) => block.type), ['text']);
+});

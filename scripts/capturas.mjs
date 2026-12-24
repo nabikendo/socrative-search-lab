@@ -62,6 +62,8 @@ try {
     const questions = [
       { id: 'q1', type: 'choice', text: 'Qual é a massa molar do $\\ce{H2SO4}$? Use $H = 1$, $S = 32$ e $O = 16$ (em $g\\,mol^{-1}$).', options: ['$49$', '$98$', '$96$', '$100$'], correct: '$98$', weight: 1 },
       { id: 'q2', type: 'choice', text: 'As raízes de $x^2 - 5x + 6 = 0$ são:\n$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$', options: ['$2$ e $3$', '$-2$ e $-3$', '$1$ e $6$', '$-1$ e $-6$'], correct: '$2$ e $3$', weight: 1 },
+      { id: 'q4', type: 'choice', text: 'Observe a tabela e o gráfico:\n| Substância | Fusão (°C) | Ebulição (°C) |\n| Água | 0 | 100 |\n| Etanol | -114 | 78 |\n[gráfico de barras: Ebulição (°C)]\nÁgua: 100\nEtanol: 78\nAcetona: 56\n[/gráfico]\nQual tem a menor temperatura de ebulição?', options: ['Água', 'Etanol', 'Acetona', 'Todas iguais'], correct: 'Acetona', weight: 1 },
+      { id: 'q5', type: 'choice', text: '[gráfico de pizza: Composição do ar]\nNitrogênio: 78\nOxigênio: 21\nOutros: 1\n[/gráfico]\n[gráfico de linhas: Temperatura (°C)]\n0 min: 20\n2 min: 45\n4 min: 80\n6 min: 100\n8 min: 100\n[/gráfico]\nO gás mais abundante é:', options: ['Oxigênio', 'Nitrogênio', 'Argônio', 'Gás carbônico'], correct: 'Nitrogênio', weight: 1 },
       { id: 'q3', type: 'text', text: 'Balanceie a reação $\\ce{H2 + O2 -> H2O}$ e explique. Um kit custa R$ 12,50.', weight: 2 },
     ];
     const response = await fetch('/api/exams', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: '[TESTE] Fórmulas e química', classId, questions }) });
@@ -126,6 +128,12 @@ try {
       await exam.locator('#q-card input[type=radio]').first().check({ force: true }).catch(() => {});
       await settle(exam);
       await shot(exam, `${device}-${scheme}-aluno-prova-respondida`, device === 'celular');
+      for (const step of [2, 3, 4]) {
+        if (!(await exam.locator('#q-card .q-nav .btn:not(.secondary):not(.quiet)').count())) break;
+        await exam.locator('#q-card .q-nav .btn:not(.secondary):not(.quiet)').first().click();
+        await settle(exam);
+        await shot(exam, `${device}-${scheme}-aluno-questao-${step + 1}`, device === 'celular');
+      }
       await student.close();
       await context.close();
     }
