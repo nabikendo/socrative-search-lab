@@ -5,7 +5,7 @@ import { $, h, clear, plural, toast } from './lib/dom.js';
 import { LARGE_TEXT_SCALE } from '../shared/exam-clock.js';
 import { orderForStudent } from '../shared/shuffle.js';
 import { AREA_SHORT, NOT_ENEM_SCORE, questionArea } from '../shared/simulado.js';
-import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
+import { initializeThemeButton, getAppearance, rememberOnDevice, setAppearance } from './lib/theme.js';
 import { richText } from './lib/rich-text.js';
 import { plainRich } from '../shared/rich-text.js';
 
@@ -318,6 +318,8 @@ function toggleHighContrast() {
   const enabled=document.documentElement.dataset.contrast!=='high';
   document.documentElement.dataset.contrast=enabled?'high':'normal';
   writeJson(viewKey(contrastKey),enabled);
+  // o ajuste de quem tem prova adaptada é só daquela sessão: não vai para o aparelho
+  if(viewKey(contrastKey)===contrastKey)rememberOnDevice({highContrast:enabled});
   renderQuestion();
 }
 function toggleFlag() {

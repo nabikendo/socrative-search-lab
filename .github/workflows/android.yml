@@ -118,6 +118,7 @@ jobs:
           script: |
             bash scripts/android-emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk
             bash scripts/android-update-test.sh android/app/build/outputs/apk/debug/app-debug.apk
+            bash scripts/android-settings-test.sh android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

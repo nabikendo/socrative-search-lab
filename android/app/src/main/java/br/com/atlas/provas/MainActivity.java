@@ -1,18 +1,12 @@
 package br.com.atlas.provas;
 
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,10 +18,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -35,15 +30,7 @@ import java.util.Locale;
  * Tela inicial no padrão Apple: título grande, listas agrupadas e um botão principal.
  * Acha o computador do professor e abre a prova (aluno) ou o painel completo (professor), o mesmo do computador.
  */
-public class MainActivity extends Activity {
-    private static final String PREFS = "atlas";
-    private static final String KEY_HOST = "host";
-    private static final String KEY_UPDATE_VERSION = "update_version";
-    private static final String KEY_UPDATE_URL = "update_url";
-    private static final String KEY_UPDATE_BYTES = "update_bytes";
-    private static final String KEY_UPDATE_SUCCESS = "update_success";
-    private static final String KEY_UPDATE_TRY = "update_try";
-
+public class MainActivity extends HigActivity {
     private EditText addressField;
     private TextView status;
     private TextView scanRow;
@@ -52,12 +39,7 @@ public class MainActivity extends Activity {
     private View serverPanelLine;
     private TextView serverInfo;
     private AtlasServer.State shownState;
-    private LinearLayout updateGroup;
-    private TextView updateRow;
-    private TextView checkRow;
-    private TextView checkInfo;
-    private boolean checking;
-    private String updateApi = UpdateCheck.API;
+    private Updater updater;
     private final Handler poll = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -66,115 +48,10 @@ public class MainActivity extends Activity {
         }
     };
 
-    private int dp(float value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private int color(int id) {
-        return getResources().getColor(id, getTheme());
-    }
-
-    private GradientDrawable rounded(int fill, float radiusDp) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(fill);
-        drawable.setCornerRadius(dp(radiusDp));
-        return drawable;
-    }
-
-    /** Fundo que escurece ao tocar, como as linhas das listas do iPhone. */
-    private RippleDrawable pressable() {
-        return new RippleDrawable(ColorStateList.valueOf(color(R.color.atlas_fill)), null, new ColorDrawable(0xFFFFFFFF));
-    }
-
-    private TextView text(String value, float sizeSp, int colorId, boolean bold) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp);
-        view.setTextColor(color(colorId));
-        view.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
-        view.setLetterSpacing(-0.01f);
-        return view;
-    }
-
-    /** Cabeçalho de seção: letras pequenas em maiúsculas, acima do grupo. */
-    private TextView header(String value) {
-        TextView view = text(value.toUpperCase(new Locale("pt", "BR")), 13, R.color.atlas_label_3, false);
-        view.setPadding(dp(16), dp(26), dp(16), dp(7));
-        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
-        return view;
-    }
-
-    private TextView footer(String value) {
-        TextView view = text(value, 13, R.color.atlas_label_3, false);
-        view.setPadding(dp(16), dp(7), dp(16), 0);
-        view.setLineSpacing(0, 1.15f);
-        return view;
-    }
-
-    private LinearLayout group() {
-        LinearLayout group = new LinearLayout(this);
-        group.setOrientation(LinearLayout.VERTICAL);
-        group.setBackground(rounded(color(R.color.atlas_cell), 12));
-        group.setClipToOutline(true);
-        return group;
-    }
-
-    private View separator() {
-        View line = new View(this);
-        line.setBackground(new ColorDrawable(color(R.color.atlas_separator)));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(0.5f)));
-        params.setMarginStart(dp(16));
-        line.setLayoutParams(params);
-        return line;
-    }
-
-    /** Linha de lista; com seta (›) quando abre outra tela, em azul quando é uma ação. */
-    private TextView row(String label, boolean chevron, boolean action, View.OnClickListener listener) {
-        TextView view = text(label, 17, action ? R.color.atlas_tint : R.color.atlas_label, false);
-        view.setMinHeight(dp(50));
-        view.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        view.setPadding(dp(16), dp(12), dp(16), dp(12));
-        if (chevron) {
-            view.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, new ChevronDrawable(color(R.color.atlas_placeholder), dp(8), dp(14), dp(2)), null);
-        }
-        view.setBackground(pressable());
-        view.setClickable(true);
-        view.setFocusable(true);
-        view.setOnClickListener(listener);
-        return view;
-    }
-
-    /** Botão principal: cápsula azul, texto branco em negrito. */
-    private TextView prominent(String label, View.OnClickListener listener) {
-        TextView button = text(label, 17, R.color.atlas_label, true);
-        button.setTextColor(0xFFFFFFFF);
-        button.setGravity(Gravity.CENTER);
-        button.setMinHeight(dp(52));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), rounded(color(R.color.atlas_tint), 26), null));
-        button.setClickable(true);
-        button.setFocusable(true);
-        button.setOnClickListener(listener);
-        return button;
-    }
-
-    private static LinearLayout.LayoutParams fill() {
-        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(color(R.color.atlas_grouped));
-        LinearLayout column = new LinearLayout(this);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(16), dp(20), dp(16), dp(32));
-        // em tablet, a coluna não passa de 560 dp (linhas muito largas cansam a leitura)
-        LinearLayout frame = new LinearLayout(this);
-        frame.setGravity(Gravity.CENTER_HORIZONTAL);
-        frame.addView(column, new LinearLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels, dp(560)), ViewGroup.LayoutParams.WRAP_CONTENT));
-        scroll.addView(frame);
+        LinearLayout column = column();
 
         // marca do Atlas (o mesmo degradê do ícone) + título grande
         LinearLayout brand = new LinearLayout(this);
@@ -192,7 +69,17 @@ public class MainActivity extends Activity {
         TextView title = text("Atlas", 34, R.color.atlas_label, true);
         title.setPadding(dp(12), 0, 0, 0);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
-        brand.addView(title);
+        brand.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        // engrenagem no alto: os ajustes ficam à vista sem rolar a tela
+        ImageView gear = new ImageView(this);
+        gear.setImageResource(R.drawable.ic_ajustes);
+        gear.setScaleType(ImageView.ScaleType.CENTER);
+        gear.setContentDescription("Ajustes");
+        gear.setBackground(new RippleDrawable(ColorStateList.valueOf(color(R.color.atlas_fill)), rounded(color(R.color.atlas_cell), 22), null));
+        gear.setClickable(true);
+        gear.setFocusable(true);
+        gear.setOnClickListener(view -> startActivity(new Intent(this, SettingsActivity.class)));
+        brand.addView(gear, new LinearLayout.LayoutParams(dp(44), dp(44)));
         column.addView(brand);
         TextView lead = text("Provas na rede da sala, sem Internet. Conecte este aparelho ao Wi‑Fi do professor.", 17, R.color.atlas_label_2, false);
         lead.setPadding(dp(4), dp(8), dp(4), 0);
@@ -200,8 +87,8 @@ public class MainActivity extends Activity {
         column.addView(lead);
 
         // Versão nova: só aparece quando existe uma
-        updateGroup = group();
-        updateRow = row("", true, true, view -> offerUpdate());
+        LinearLayout updateGroup = group();
+        TextView updateRow = row("", true, true, null);
         updateGroup.addView(updateRow, fill());
         LinearLayout.LayoutParams updateParams = fill();
         updateParams.topMargin = dp(20);
@@ -230,6 +117,7 @@ public class MainActivity extends Activity {
         column.addView(header("Computador do professor"));
         LinearLayout address = group();
         addressField = new EditText(this);
+        addressField.setId(R.id.endereco);
         addressField.setHint("Endereço, ex.: 192.168.0.25");
         addressField.setSingleLine(true);
         addressField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
@@ -269,18 +157,23 @@ public class MainActivity extends Activity {
         column.addView(teacher, fill());
         column.addView(footer("O painel é o mesmo do computador: turmas, provas, banco de questões, ENEM, resultados, planilhas e impressão. Ele pede o PIN, que aparece no menu Atlas do computador."));
 
-        // Versão do aplicativo
-        column.addView(header("Aplicativo"));
-        LinearLayout about = group();
-        checkRow = row("Buscar atualização", false, true, view -> checkUpdate(true));
-        about.addView(checkRow, fill());
-        column.addView(about, fill());
-        checkInfo = footer("Versão instalada: " + installedVersion());
+        // Ajustes que não precisam do Atlas ligado; o resto fica em "Todos os ajustes"
+        column.addView(header("Ajustes"));
+        LinearLayout settings = group();
+        settings.addView(valueRow("Aparência", themeName(Appearance.text(Appearance.read(this), Appearance.THEME, "auto")), view -> chooseTheme()), fill());
+        settings.addView(separator());
+        TextView checkRow = row("Buscar atualização", false, true, null);
+        settings.addView(checkRow, fill());
+        settings.addView(separator());
+        settings.addView(row("Todos os ajustes", true, false, view -> startActivity(new Intent(this, SettingsActivity.class))), fill());
+        column.addView(settings, fill());
+        TextView checkInfo = footer("");
         checkInfo.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         column.addView(checkInfo);
 
-        setContentView(scroll);
-        testHook(getIntent());
+        updater = new Updater(this, updateGroup, updateRow, checkRow, checkInfo);
+        // ao refazer a tela (tema novo, aparelho girado), não repete o comando do teste
+        if (savedInstanceState == null) testHook(getIntent());
     }
 
     @Override
@@ -291,8 +184,8 @@ public class MainActivity extends Activity {
 
     /** Só no app de teste (debug): o teste automático liga e desliga o Atlas sem tocar na tela. */
     private void testHook(Intent intent) {
-        if (intent == null || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
-        if (intent.hasExtra("atlas_versoes")) updateApi = intent.getStringExtra("atlas_versoes");
+        if (intent == null || !debuggable()) return;
+        if (intent.hasExtra("atlas_versoes")) Updater.api = intent.getStringExtra("atlas_versoes");
         if (intent.getBooleanExtra("atlas_ligar", false)) AtlasServer.start(this);
         if (intent.getBooleanExtra("atlas_desligar", false)) AtlasServer.stop(this);
     }
@@ -301,8 +194,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (serverRow != null) poll.post(refresh);
-        showUpdate();
-        checkUpdate(false);
+        updater.resume();
     }
 
     @Override
@@ -311,94 +203,14 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
-    private String installedVersion() {
-        try {
-            String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-            return name == null ? "" : name;
-        } catch (PackageManager.NameNotFoundException error) {
-            return "";
-        }
-    }
-
-    /** A última versão encontrada, se for mais nova que a instalada. Fica guardada: o aviso aparece também sem Internet. */
-    private UpdateCheck.Release pendingUpdate() {
-        SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String version = prefs.getString(KEY_UPDATE_VERSION, "");
-        String url = prefs.getString(KEY_UPDATE_URL, "");
-        if (!url.startsWith(UpdateCheck.DOWNLOADS) || !UpdateCheck.newer(version, installedVersion())) return null;
-        return new UpdateCheck.Release(version, url, prefs.getLong(KEY_UPDATE_BYTES, 0));
-    }
-
-    private void showUpdate() {
-        UpdateCheck.Release update = pendingUpdate();
-        updateGroup.setVisibility(update == null ? View.GONE : View.VISIBLE);
-        if (update != null) updateRow.setText("Atlas " + update.version + " disponível: atualizar");
-    }
-
-    /** Sozinho, consulta no máximo uma vez por dia e não diz nada se falhar; pelo botão, sempre consulta e responde. */
-    private void checkUpdate(boolean manual) {
-        final SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        if (checking || (!manual && !UpdateCheck.due(now, prefs.getLong(KEY_UPDATE_SUCCESS, 0), prefs.getLong(KEY_UPDATE_TRY, 0)))) return;
-        checking = true;
-        prefs.edit().putLong(KEY_UPDATE_TRY, now).apply();
-        if (manual) { checkRow.setEnabled(false); checkRow.setText("Buscando…"); }
-        final String api = updateApi;
-        new Thread(() -> {
-            boolean reached = false;
-            try {
-                UpdateCheck.Release found = UpdateCheck.fetch(api);
-                // release ainda sem o APK: não avisa, e consulta de novo em uma hora
-                if (found != null) {
-                    prefs.edit().putLong(KEY_UPDATE_SUCCESS, now).putString(KEY_UPDATE_VERSION, found.version)
-                        .putString(KEY_UPDATE_URL, found.url).putLong(KEY_UPDATE_BYTES, found.bytes).apply();
-                }
-                reached = true;
-            } catch (Exception ignored) {
-                // sem Internet é o normal na sala de aula
-            }
-            final boolean ok = reached;
-            runOnUiThread(() -> onChecked(manual, ok));
-        }, "atlas-versao").start();
-    }
-
-    private void onChecked(boolean manual, boolean ok) {
-        checking = false;
-        checkRow.setEnabled(true);
-        checkRow.setText("Buscar atualização");
-        if (isFinishing() || isDestroyed()) return;
-        showUpdate();
-        if (!manual) return;
-        if (!ok) checkInfo.setText("Não foi possível buscar agora. Conecte o aparelho à Internet e tente de novo.");
-        else if (pendingUpdate() == null) checkInfo.setText("Nenhuma versão nova. Versão instalada: " + installedVersion());
-        else offerUpdate();
-    }
-
-    private void offerUpdate() {
-        final UpdateCheck.Release update = pendingUpdate();
-        if (update == null) { showUpdate(); return; }
-        AtlasServer.State current = AtlasServer.state();
-        // instalar fecha o app: com o Atlas ligado aqui, os alunos perderiam a conexão no meio da prova
-        if (current == AtlasServer.State.RUNNING || current == AtlasServer.State.STARTING) {
-            new AlertDialog.Builder(this)
-                .setTitle("Atlas " + update.version + " disponível")
-                .setMessage("O Atlas está ligado neste celular, e atualizar derruba os alunos. Termine a prova, desligue o Atlas e toque em atualizar de novo.")
-                .setPositiveButton("OK", null)
-                .show();
-            return;
-        }
-        String size = update.bytes > 0 ? " (" + Math.max(1, Math.round(update.bytes / 1_000_000.0)) + " MB)" : "";
+    private void chooseTheme() {
+        int current = Arrays.asList(Appearance.THEMES).indexOf(Appearance.text(Appearance.read(this), Appearance.THEME, "auto"));
+        String[] names = new String[Appearance.THEMES.length];
+        for (int i = 0; i < names.length; i++) names[i] = themeName(Appearance.THEMES[i]);
         new AlertDialog.Builder(this)
-            .setTitle("Atlas " + update.version + " disponível")
-            .setMessage("O navegador vai baixar o arquivo" + size + ". Quando terminar, abra o arquivo e confirme a instalação.\n\nInstale por cima, sem apagar o app: as provas, turmas e respostas deste celular continuam aqui.")
-            .setNegativeButton("Depois", null)
-            .setPositiveButton("Baixar", (dialog, which) -> {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(update.url)).addCategory(Intent.CATEGORY_BROWSABLE));
-                } catch (ActivityNotFoundException error) {
-                    checkInfo.setText("Nenhum navegador encontrado para baixar a versão nova.");
-                }
-            })
+            .setTitle("Aparência")
+            .setSingleChoiceItems(names, current, (dialog, which) -> { dialog.dismiss(); choose(Appearance.THEME, Appearance.THEMES[which]); })
+            .setNegativeButton("Cancelar", null)
             .show();
     }
 
@@ -413,19 +225,12 @@ public class MainActivity extends Activity {
                 .show();
             return;
         }
-        // o aviso fixo mostra o endereço dos alunos e o botão Desligar
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
-        }
-        AtlasServer.start(this);
+        startServer();
         showServer();
     }
 
     private void openLocal() {
-        Intent intent = new Intent(this, WebActivity.class);
-        intent.putExtra(WebActivity.EXTRA_URL, "http://127.0.0.1:" + AtlasServer.PORT + "/professor");
-        intent.putExtra(WebActivity.EXTRA_STUDENT, false);
-        startActivity(intent);
+        openPage(LOCAL + "/professor", false);
     }
 
     private void showServer() {
@@ -489,10 +294,7 @@ public class MainActivity extends Activity {
         }
         status.setTextColor(color(R.color.atlas_label_3));
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_HOST, host).apply();
-        Intent intent = new Intent(this, WebActivity.class);
-        intent.putExtra(WebActivity.EXTRA_URL, "http://" + host + path);
-        intent.putExtra(WebActivity.EXTRA_STUDENT, student);
-        startActivity(intent);
+        openPage("http://" + host + path, student);
     }
 
     private void scan() {

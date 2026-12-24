@@ -47,3 +47,30 @@ test('celular sem computador: o app liga o servidor com o Node que vem nele', ()
   assert.match(read('scripts/android-node.sh'), /patchelf --remove-rpath/);
   assert.match(read('.github/workflows/android.yml'), /android-prepare\.sh "aarch64 arm"/);
 });
+
+test('Ajustes do app: cada linha do painel existe nas Configurações, e a tela não lê dados do professor', () => {
+  const screen = java('SettingsActivity');
+  const panel = read('src/professor/settings.js');
+  const ids = [...screen.split('String[][] PANEL')[1].split('};')[0].matchAll(/\{"([a-z]+)", "/g)].map((match) => match[1]);
+  const sections = [...panel.split('const sections = [')[1].split('\n];')[0].matchAll(/^ {2}\['([a-z]+)'/gm)].map((match) => match[1]);
+  // aparência fica na própria tela do app; o resto está listado, sem sumir nada
+  assert.deepEqual([...ids, 'appearance'].sort(), [...sections].sort());
+  assert.match(screen, /"\/professor#configuracoes\/" \+ section/);
+  assert.match(read('src/professor/main.js'), /tab === 'configuracoes' && section\) selectSection\(section\)/);
+  // alunos usam o mesmo app: o PIN só aparece na tela inicial de quem ligou o Atlas, como antes
+  assert.doesNotMatch(screen, /AtlasServer\.(pin|dataDir)/);
+  assert.match(read('android/app/src/main/AndroidManifest.xml'), /android:name="\.SettingsActivity"[^>]*android:exported="false"/);
+});
+
+test('a aparência escolhida no app chega à prova e ao painel, também num Atlas antigo no computador', () => {
+  const web = java('WebActivity');
+  for (const name of ['String appearance()', 'void setAppearance(String change)', 'String systemTheme()']) assert.ok(web.includes(`@JavascriptInterface\n        public ${name}`), name);
+  assert.match(web, /if \(!pageAdopted && sameServer\(Uri\.parse\(url\)\)\)/);
+  const theme = read('src/lib/theme.js');
+  for (const key of ['atlas.theme', 'atlas.fontsize', 'atlas.highcontrast', 'atlas.compact']) assert.ok(theme.includes(`'${key}'`) && web.includes(`'${key}'`), key);
+  // a letra das telas do app cresce como a das páginas
+  const css = read('src/styles/base.css');
+  const look = java('Appearance');
+  const scale = (size) => Number(css.match(new RegExp(`data-font-size="${size}"\\] \\{ --font-scale: ([\\d.]+)`))[1]);
+  assert.match(look, new RegExp(`"small"\\.equals\\(size\\) \\? ${scale('small')}f : "large"\\.equals\\(size\\) \\? ${scale('large')}f`));
+});
