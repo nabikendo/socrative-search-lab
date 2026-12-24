@@ -11,7 +11,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
@@ -237,8 +236,10 @@ abstract class HigActivity extends Activity {
         GradientDrawable knob = new GradientDrawable();
         knob.setShape(GradientDrawable.OVAL);
         knob.setColor(Color.WHITE);
-        knob.setSize(dp(27), dp(27));
-        view.setThumbDrawable(new InsetDrawable(knob, dp(2)));
+        // a borda transparente deixa o botão menor que o trilho (o Switch desconta a margem de um InsetDrawable)
+        knob.setSize(dp(31), dp(31));
+        knob.setStroke(dp(4), Color.TRANSPARENT);
+        view.setThumbDrawable(knob);
         StateListDrawable track = new StateListDrawable();
         track.addState(new int[] {android.R.attr.state_checked}, rounded(color(R.color.atlas_green), 16));
         track.addState(new int[] {}, rounded(color(R.color.atlas_separator), 16));
