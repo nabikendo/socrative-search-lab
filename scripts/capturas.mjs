@@ -216,6 +216,7 @@ try {
     };
     await open();
     await shot(page, `${device}-light-planilha-ligar`, false);
+    await page.getByRole('button', { name: 'Fechar' }).click();
     const connected = { connected: true, title: 'Planilha de teste', column: 'Prov.', scale: 3 };
     await page.route('**/api/sheet', (route) => route.fulfill({ json: connected }));
     await page.route('**/api/exams/*/sheet*', (route) => route.fulfill({ json: { ...connected, tabs: ['TESTE - 11.01', 'TESTE - 11.02'], tab: 'TESTE - 11.01',

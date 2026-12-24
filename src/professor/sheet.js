@@ -54,7 +54,7 @@ export async function openSheetDialog(exam, results) {
           action('Copiar o código', 'secondary sm', async () => copy((await api('/api/sheet/script')).script, 'Código copiado.'))),
         h('li', {}, 'Salve e toque em ', h('strong', {}, 'Implantar › Nova implantação › App da Web'), '.'),
         h('li', {}, 'Escolha “Executar como: ', h('strong', {}, 'Eu'), '” e “Quem pode acessar: ', h('strong', {}, 'Qualquer pessoa'), '”. Só quem tem a chave do código consegue usar.'),
-        h('li', {}, 'Autorize, copie o endereço do app da Web e cole aqui.')),
+        h('li', {}, 'Autorize com a sua conta. Se o Google avisar que o app não foi verificado, é o código que você acabou de colar: toque em Avançado e continue. Depois copie o endereço do app da Web e cole aqui.')),
       h('label', { class: 'field' }, h('span', {}, 'Endereço do app da Web'), url),
       h('div', { class: 'class-grid' },
         h('label', { class: 'field' }, h('span', {}, 'Título da coluna da nota'), column),
