@@ -6,7 +6,7 @@ APK="${1:?caminho do APK}"
 PKG=br.com.atlas.provas
 adb install -r "$APK"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
-adb shell am start-foreground-service -n "$PKG/.AtlasServer"
+adb shell am start -W -n "$PKG/.MainActivity" --ez atlas_ligar true
 adb forward tcp:8080 tcp:8080
 log() { adb shell run-as "$PKG" cat files/atlas-servidor.log 2>/dev/null | tail -40 || true; }
 ok=""
@@ -32,7 +32,7 @@ curl -fsS -o /dev/null -w 'Tela da prova: %{http_code}\n' http://127.0.0.1:8080/
 curl -fsS -o /dev/null -w 'Painel: %{http_code}\n' http://127.0.0.1:8080/professor
 api "http://127.0.0.1:8080/api/exams/$EXAM/results" | node -e 'const d=JSON.parse(require("fs").readFileSync(0)); console.log(`Resultados: ${d.results.length} aluno(s), ${d.participants.length} na turma`); if (!d.results.length) process.exit(1)'
 echo "Endereço para os alunos:"; api http://127.0.0.1:8080/api/network 2>/dev/null | head -c 400 || true; echo
-adb shell am start-service -n "$PKG/.AtlasServer" -a br.com.atlas.provas.PARAR
+adb shell am start -n "$PKG/.MainActivity" --ez atlas_desligar true
 sleep 3
 if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "O Atlas não desligou."; exit 1; fi
 echo "Desligou certo."

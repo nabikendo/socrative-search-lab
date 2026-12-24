@@ -246,6 +246,20 @@ public class MainActivity extends Activity {
         column.addView(footer("O painel é o mesmo do computador: turmas, provas, banco de questões, ENEM, resultados, planilhas e impressão. Ele pede o PIN, que aparece no menu Atlas do computador."));
 
         setContentView(scroll);
+        testHook(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        testHook(intent);
+    }
+
+    /** Só no app de teste (debug): o teste automático liga e desliga o Atlas sem tocar na tela. */
+    private void testHook(Intent intent) {
+        if (intent == null || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+        if (intent.getBooleanExtra("atlas_ligar", false)) AtlasServer.start(this);
+        if (intent.getBooleanExtra("atlas_desligar", false)) AtlasServer.stop(this);
     }
 
     @Override
