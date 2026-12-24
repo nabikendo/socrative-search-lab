@@ -1,5 +1,6 @@
 // Regras de prova: validação de questões e cálculo de nota.
 import { MATRIX_SKILLS } from './skills.js';
+import { ENEM_AREAS } from './enem-import.js';
 
 export class ExamError extends Error {
   constructor(code, message) { super(message || code); this.code = code; }
@@ -62,7 +63,8 @@ export function normalizeQuestions(input) {
       levels: (Array.isArray(criterion?.levels) ? criterion.levels : []).slice(0, 8).map((level) => ({ score: Number(level?.score), description: text(level?.description, 400) }))
         .filter((level) => Number.isFinite(level.score) && level.score >= 0 && level.score <= 1000),
     })).filter((criterion) => criterion.label && criterion.levels.length >= 2) : [];
-    const metadata = { ...(enem ? { enem } : {}), ...(SAEB_SKILL_IDS.has(skill) || LEGACY_SKILL_IDS.has(skill) ? { skill } : {}), ...(explanation ? { explanation } : {}), ...(topic ? { topic } : {}), ...(difficulty ? { difficulty } : {}), ...(image ? { image, imageAlt } : {}), ...(rubric.length ? { rubric } : {}), ...(criteria.length ? { criteria } : {}) };
+    const area = Object.hasOwn(ENEM_AREAS, String(raw?.area ?? '')) ? raw.area : undefined; // área do ENEM (simulado)
+    const metadata = { ...(enem ? { enem } : {}), ...(area ? { area } : {}), ...(SAEB_SKILL_IDS.has(skill) || LEGACY_SKILL_IDS.has(skill) ? { skill } : {}), ...(explanation ? { explanation } : {}), ...(topic ? { topic } : {}), ...(difficulty ? { difficulty } : {}), ...(image ? { image, imageAlt } : {}), ...(rubric.length ? { rubric } : {}), ...(criteria.length ? { criteria } : {}) };
     if (type === 'text') return { id, type, text: body, options: [], weight: Math.round(weight * 100) / 100, ...metadata };
 
     if (type === 'numeric') {

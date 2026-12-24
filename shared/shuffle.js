@@ -15,6 +15,12 @@ export function seededShuffle(list, seed) {
 }
 
 // Questões e alternativas na ordem própria de cada aluno (a resposta continua sendo o texto da alternativa).
-export function orderForStudent(questions, seed) {
-  return seededShuffle(questions, `${seed}:q`).map((q) => (q.type === 'choice' ? { ...q, options: seededShuffle(q.options, `${seed}:${q.id}`) } : q));
+// Com `groupOf` (simulado do ENEM: a área), cada grupo continua junto e a mistura acontece dentro dele.
+export function orderForStudent(questions, seed, groupOf = null) {
+  let order = seededShuffle(questions, `${seed}:q`);
+  if (groupOf) {
+    const groups = [...new Set(questions.map(groupOf))];
+    order = groups.flatMap((group) => order.filter((q) => groupOf(q) === group));
+  }
+  return order.map((q) => (q.type === 'choice' ? { ...q, options: seededShuffle(q.options, `${seed}:${q.id}`) } : q));
 }

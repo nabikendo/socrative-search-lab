@@ -23,6 +23,11 @@
 .stat-n { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .insights summary { cursor: pointer; list-style: none; }
 .insights summary::-webkit-details-marker { display: none; }
+/* Acertos por área de cada aluno: as quatro áreas cabem na tela do celular. */
+#app .area-table { font-size: 14px; }
+#app .area-table :is(th, td) { min-width: 0; padding: 8px 6px; text-align: center; white-space: normal; font-variant-numeric: tabular-nums; }
+#app .area-table th:first-child { padding-left: 12px; text-align: left; overflow-wrap: anywhere; }
+#app .area-table small { display: block; font-weight: 400; color: var(--text-2); }
 .bar-row { display: grid; gap: 6px; }
 .bar-row .progress > div { transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (max-width: 600px) { .stats { grid-template-columns: 1fr 1fr; } }

@@ -18,6 +18,7 @@ import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
 import { parseRosterRows } from './shared/roster.js';
 import { MAX_EXTRA_MINUTES, studentEndsAt, timeIsUp } from './shared/exam-clock.js';
+import { MAX_DURATION_MINUTES, NOT_ENEM_SCORE, classAreas, studentAreas } from './shared/simulado.js';
 import { skillLabel } from './shared/skills.js';
 import { openAiSettings } from './lib/ai-settings.mjs';
 import { registerAiRoutes } from './lib/ai-routes.mjs';
@@ -126,7 +127,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   const lastActivity = (s) => Math.max(s.lastSeen || 0, lastSeen.get(s.id) || 0);
   const isOnline = (s) => s.status !== 'submitted' && !explicitlyLeft.has(s.id) && Date.now() - lastActivity(s) < ONLINE_MS;
   const publicExam = (exam) => ({
-    id: exam.id, title: exam.title, shuffle: exam.shuffle, feedback: exam.feedback,
+    id: exam.id, title: exam.title, shuffle: exam.shuffle, feedback: exam.feedback, simulado: exam.simulado,
     questions: studentQuestions(exam.questions),
     document: exam.document ? { id: exam.document.id, name: exam.document.name, kind: exam.document.kind, html: exam.document.kind === 'docx' ? store.getDocument(exam.document.id)?.html : undefined } : null,
   });
@@ -185,17 +186,22 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   const localTime = (iso) => { if (!iso) return ''; const d = new Date(iso); if (Number.isNaN(d.getTime())) return String(iso); const z = (n) => String(n).padStart(2, '0'); return `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
   const asNumber = (v) => (/^\d{1,6}$/.test(String(v ?? '')) ? Number(v) : v);
 
+  // Simulado do ENEM: uma coluna de acertos por área nas planilhas e um bloco nos relatórios.
+  const areaHeaders = (exam) => (exam.simulado ? studentAreas(exam).map((item) => `Acertos ${item.label} (de ${item.total})`) : []);
+  const areaCells = (exam, r) => (exam.simulado ? studentAreas(exam, r.detail).map((item) => item.correct) : []);
+  const areaLines = (exam, items) => (exam.simulado ? ['', 'ACERTOS POR AREA', ...items, NOT_ENEM_SCORE] : []);
+
   function examCsv(exam) {
-    const rows = [['numero', 'nome', 'turma', 'status', 'inicio', 'envio', 'nota', 'maximo', 'pendentes', 'saidas_da_pagina', 'segundos_fora', ...exam.questions.map((q, i) => `Q${i + 1} — ${q.text}`)]];
+    const rows = [['numero', 'nome', 'turma', 'status', 'inicio', 'envio', 'nota', 'maximo', 'pendentes', 'saidas_da_pagina', 'segundos_fora', ...areaHeaders(exam), ...exam.questions.map((q, i) => `Q${i + 1} — ${q.text}`)]];
     for (const r of resultsFor(exam)) {
-      rows.push([r.number, r.name, r.className, r.status === 'submitted' ? 'enviada' : 'em andamento', localTime(r.startedAt), localTime(r.submittedAt), decimal(r.score), decimal(r.max), r.pending, r.away.count, r.away.seconds, ...exam.questions.map((q) => r.answers[q.id] || '')]);
+      rows.push([r.number, r.name, r.className, r.status === 'submitted' ? 'enviada' : 'em andamento', localTime(r.startedAt), localTime(r.submittedAt), decimal(r.score), decimal(r.max), r.pending, r.away.count, r.away.seconds, ...areaCells(exam, r), ...exam.questions.map((q) => r.answers[q.id] || '')]);
     }
     return '\uFEFF' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
   }
 
   function examXlsx(exam) {
     const results=resultsFor(exam);
-    const rows=[['Número','Estudante','Turma','Situação','Início','Entrega','Nota','Máximo','Pendentes','Saídas da página','Segundos fora',...exam.questions.map((q,i)=>`Q${i+1} — ${q.text}`)],...results.map(r=>[asNumber(r.number),r.name,r.className,r.status==='submitted'?'Entregue':r.status==='paused'?'Pausada':'Em andamento',localTime(r.startedAt),localTime(r.submittedAt),r.score,r.max,r.pending,r.away.count,r.away.seconds,...exam.questions.map(q=>Array.isArray(r.answers[q.id])?r.answers[q.id].join(', '):r.answers[q.id]||'')])];
+    const rows=[['Número','Estudante','Turma','Situação','Início','Entrega','Nota','Máximo','Pendentes','Saídas da página','Segundos fora',...areaHeaders(exam),...exam.questions.map((q,i)=>`Q${i+1} — ${q.text}`)],...results.map(r=>[asNumber(r.number),r.name,r.className,r.status==='submitted'?'Entregue':r.status==='paused'?'Pausada':'Em andamento',localTime(r.startedAt),localTime(r.submittedAt),r.score,r.max,r.pending,r.away.count,r.away.seconds,...areaCells(exam,r),...exam.questions.map(q=>Array.isArray(r.answers[q.id])?r.answers[q.id].join(', '):r.answers[q.id]||'')])];
     const xml=(value)=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
     const column=(index)=>{let name='';for(index++;index;index=Math.floor((index-1)/26))name=String.fromCharCode(65+(index-1)%26)+name;return name;};
     const sheet=rows.map((row,r)=>`<row r="${r+1}">${row.map((value,c)=>{const ref=`${column(c)}${r+1}`;if(typeof value==='number'&&Number.isFinite(value))return `<c r="${ref}"><v>${value}</v></c>`;return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`;}).join('')}</row>`).join('');
@@ -474,9 +480,10 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     return { session: { id: session.id, token: session.token }, student: { number: student.number, name: student.name, className: student.className, accommodation: screenOptions(session.studentId) }, exam: publicExam(exam), answers: store.getAnswers(session.id) };
   });
   route('POST', '/api/session/heartbeat', async ({ req }) => {
-    const session = studentSession(await readJson(req));
+    const input = await readJson(req);
+    store.activateSchedules(); // antes de ler a sessão: o tempo pode ter acabado agora
+    const session = studentSession(input);
     seenDevice(req);
-    store.activateSchedules();
     lastSeen.set(session.id, Date.now());
     explicitlyLeft.delete(session.id);
     if (session.status !== 'submitted' && presenceState.get(session.id) !== 'online') {
@@ -486,7 +493,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     }
     const exam = store.getExam(session.examId);
     const endsAt = studentEndsAt(exam, accommodation(session.studentId));
-    return { ok: true, serverNow: Date.now(), endsAt, examOpen: exam?.status === 'open' && !applicationEnded(exam, session.studentId), examPaused:exam?.status==='paused', studentPaused:session.status==='paused', submitted: session.status === 'submitted',
+    // timed: prova com duração, em que a pausa da turma também para o cronômetro do aluno
+    return { ok: true, serverNow: Date.now(), endsAt, timed: !!exam?.durationMinutes, examOpen: exam?.status === 'open' && !applicationEnded(exam, session.studentId), examPaused:exam?.status==='paused', studentPaused:session.status==='paused', submitted: session.status === 'submitted',
       receipt: session.submittedAt ? { number: session.id, submittedAt: session.submittedAt } : null, help: helpRequests.has(session.id) };
   });
   route('POST', '/api/session/away', async ({ req }) => {
@@ -536,7 +544,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       throw new HttpError(409, 'review_unavailable', 'A devolutiva ainda não foi liberada.');
     }
     const result = resultsFor(exam).find((entry) => entry.sessionId === session.id);
-    return { score: result.score, max: result.max, pending: result.pending, questions: exam.questions.map((question) => ({
+    return { score: result.score, max: result.max, pending: result.pending, ...(exam.simulado ? { areas: studentAreas(exam, result.detail) } : {}), questions: exam.questions.map((question) => ({
       text: question.text, answer: result.answers[question.id], correct: question.correct,
       explanation: question.explanation, annulled: !!exam.annulled[question.id],
     })) };
@@ -906,7 +914,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const secondCall = input.kind === 'second-call';
     const title = `${original.title.slice(0, 99)} (${secondCall ? 'segunda chamada' : 'nova versão'})`;
     const document = original.document && store.getDocument(original.document.id);
-    const duplicate = store.saveExam({ title, questions: original.questions, classId: original.classId, shuffle: original.shuffle, feedback: original.feedback });
+    const duplicate = store.saveExam({ title, questions: original.questions, classId: original.classId, shuffle: original.shuffle, feedback: original.feedback, simulado: original.simulado, durationMinutes: original.durationMinutes });
     let file;
     try {
       if (document) {
@@ -942,8 +950,16 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     if (!Array.isArray(input.questions) || (!input.questions.length && !existingDocument)) {
       throw new HttpError(400, 'questions_or_document_required', 'Adicione questões ou anexe o PDF da prova antes de salvar.');
     }
+    // Tempo de prova: vazio = sem tempo contado. Com a prova em andamento ou agendada, o horário de fim já está marcado.
+    const durationMinutes = input.durationMinutes === undefined ? undefined : input.durationMinutes === null || input.durationMinutes === '' ? null : Number(input.durationMinutes);
+    if (durationMinutes != null && (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > MAX_DURATION_MINUTES)) {
+      throw new HttpError(400, 'invalid_duration', `O tempo de prova deve ter de 1 a ${MAX_DURATION_MINUTES} minutos.`);
+    }
     if (input.id) {
       const current = needExam(String(input.id));
+      if (durationMinutes !== undefined && durationMinutes !== current.durationMinutes && ['open', 'paused', 'scheduled'].includes(current.status)) {
+        throw new HttpError(409, 'exam_in_progress', 'Encerre a prova ou cancele o agendamento antes de mudar o tempo.');
+      }
       if (store.hasSessions(current.id)) {
         const classChanged = input.classId !== undefined && (input.classId || null) !== current.classId;
         const feedbackChanged = input.feedback !== undefined && !!input.feedback !== current.feedback;
@@ -951,7 +967,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       }
     }
     if (input.classId && !store.getClass(String(input.classId))) throw new HttpError(400, 'class_not_found');
-    return { ok: true, exam: store.saveExam({ id: input.id ? String(input.id) : null, title, questions: input.questions, shuffle: input.shuffle, classId: input.classId, feedback: input.feedback }) };
+    return { ok: true, exam: store.saveExam({ id: input.id ? String(input.id) : null, title, questions: input.questions, shuffle: input.shuffle, classId: input.classId, feedback: input.feedback, simulado: input.simulado, durationMinutes }) };
   });
   route('DELETE', '/api/exams/:id', { admin: true }, ({ params, url }) => {
     const exam = needExam(params.id);
@@ -1056,7 +1072,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   route('GET', '/api/exams/:id/results', { admin: true }, ({ params }) => {
     const exam = needExam(params.id);
     const participants = exam.classId ? store.classRoster(exam.classId) : store.getRoster();
-    return { exam: { id: exam.id, title: exam.title, status: exam.status, classId: exam.classId || null, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
+    return { exam: { id: exam.id, title: exam.title, status: exam.status, classId: exam.classId || null, simulado: exam.simulado, questions: exam.questions, annulled: exam.annulled, releaseAt: exam.releaseAt }, results: resultsFor(exam), participants };
   });
   route('GET', '/api/reports/compare', {admin:true}, ({url}) => {
     const ids=[...new Set(String(url.searchParams.get('ids')||'').split(',').filter(Boolean))].slice(0,2);
@@ -1081,6 +1097,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       total, started: results.length, online: results.filter((r) => r.online).length,
       submitted: results.filter((r) => r.status === 'submitted').length,
       questions, scheduledStart: exam.scheduledStart, scheduledEnd: exam.scheduledEnd,
+      endsAt: status === 'closed' ? null : studentEndsAt(exam), timed: !!exam.durationMinutes, serverNow: Date.now(),
     };
   });
   route('GET', '/api/exams/:id/export.csv', { admin: true }, ({ res, params, url }) => {
@@ -1108,7 +1125,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   });
   route('GET','/api/exams/:id/report.pdf',{admin:true},({res,params})=>{
     const exam=needExam(params.id);const results=resultsFor(exam);const submitted=results.filter((r)=>r.status==='submitted');const average=submitted.length?submitted.reduce((sum,r)=>sum+(r.max?r.score/r.max:0),0)/submitted.length*100:null;
-    const lines=['ATLAS - RELATORIO DA TURMA',`Prova: ${exam.title}`,`Turma: ${results[0]?.className||'Nao informada'}`,`Criada em: ${exam.createdAt||'Nao informada'}`,`Entregues: ${submitted.length}`,`Estudantes inscritos: ${exam.classId?store.classRoster(exam.classId).length:store.getRoster().length}`,`Media da turma: ${average===null?'Sem envios':`${average.toFixed(1)}%`}`,'','RESULTADOS',...results.map((r)=>`${r.number} ${r.name} - ${r.status==='submitted'?'Entregue':'Pendente'} - ${r.score}/${r.max} - ${r.pending} pendente(s)`)];
+    const lines=['ATLAS - RELATORIO DA TURMA',`Prova: ${exam.title}`,`Turma: ${results[0]?.className||'Nao informada'}`,`Criada em: ${exam.createdAt||'Nao informada'}`,`Entregues: ${submitted.length}`,`Estudantes inscritos: ${exam.classId?store.classRoster(exam.classId).length:store.getRoster().length}`,`Media da turma: ${average===null?'Sem envios':`${average.toFixed(1)}%`}`,...areaLines(exam,classAreas(exam,results).map((a)=>a.percent===null?`${a.label}: sem envios`:`${a.label}: media de ${decimal(a.average)} de ${a.total} (${a.percent}%)`)),'','RESULTADOS',...results.map((r)=>`${r.number} ${r.name} - ${r.status==='submitted'?'Entregue':'Pendente'} - ${r.score}/${r.max} - ${r.pending} pendente(s)`)];
     const pdf=simplePdf(lines);res.writeHead(200,{'content-type':'application/pdf','content-length':pdf.length,'content-disposition':`attachment; filename="atlas-relatorio-turma-${exam.id}.pdf"`,'cache-control':'no-store'});res.end(pdf);return null;
   });
   route('GET', '/api/sessions/:id/report.pdf', { admin: true }, ({ res, params }) => {
@@ -1118,7 +1135,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const lines = [
       'ATLAS - RELATORIO INDIVIDUAL', `Prova: ${exam.title}`, `Estudante: ${result.name} - numero ${result.number}`,
       `Turma: ${result.className || 'Nao informada'}`, `Situacao: ${result.status === 'submitted' ? 'Entregue' : 'Em andamento'}`,
-      `Nota: ${result.score} / ${result.max}`, `Saidas da pagina da prova: ${result.away.count} (${spokenDuration(result.away.seconds)} fora)`, '', 'RESPOSTAS',
+      `Nota: ${result.score} / ${result.max}`, `Saidas da pagina da prova: ${result.away.count} (${spokenDuration(result.away.seconds)} fora)`,
+      ...areaLines(exam, studentAreas(exam, result.detail).map((a) => `${a.label}: ${a.correct} de ${a.total}`)), '', 'RESPOSTAS',
       ...exam.questions.flatMap((q, i) => [`${i + 1}. ${q.text}`, `Habilidade: ${skillLabel(q.skill) || 'Nao informada'} | Nota: ${result.detail[q.id]?.earned ?? 'Pendente'} / ${q.weight}`, `Resposta: ${result.answers[q.id] || 'Sem resposta'}`, '']),
     ];
     const pdf = simplePdf(lines);
@@ -1177,7 +1195,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const exam = needExam(params.id);
     const input = await readJson(req);
     const start = Date.parse(input.startAt);
-    const end = input.endAt ? Date.parse(input.endAt) : null;
+    const end = input.endAt ? Date.parse(input.endAt) : exam.durationMinutes ? start + exam.durationMinutes * 60_000 : null;
     if (!Number.isFinite(start) || start <= Date.now() + 5000 || (input.endAt && (!Number.isFinite(end) || end <= start))) {
       throw new HttpError(400, 'invalid_schedule', 'Escolha um início futuro e um encerramento posterior ao início.');
     }
