@@ -100,6 +100,8 @@ Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`
 
 A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). O aplicativo só abre páginas do computador do professor. Requer Android 8 ou mais novo.
 
+**Versão nova:** com Internet, o aplicativo consulta esta página de Releases uma vez por dia e mostra **Atlas … disponível: atualizar** no alto da tela inicial. Toque em **Baixar**, abra o arquivo e confirme a instalação por cima da atual, sem apagar o aplicativo: as provas, turmas e respostas do celular continuam. Para consultar na hora, use **Aplicativo › Buscar atualização**. Se o Atlas estiver ligado no próprio celular, ele pede para desligar antes, para não derrubar os alunos.
+
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
 1. Abra a página **[Releases](../../releases/latest)** deste repositório (barra lateral direita, no GitHub).
@@ -368,7 +370,7 @@ O fluxo `.github/workflows/pacotes.yml` roda os testes, monta os pacotes para Wi
 
 ### Publicar o aplicativo Android
 
-O projeto fica em `android/` (Java, sem bibliotecas externas) e é compilado por `.github/workflows/android.yml` a cada mudança nessa pasta na branch `main`. Para anexar o APK à release da versão do `package.json`, use `[publish atlas apk]` na mensagem do commit ou rode o fluxo em **Actions → Atlas Android → Run workflow** marcando *publish*. A assinatura vem dos segredos `ATLAS_KEYSTORE_B64` e `ATLAS_KEYSTORE_PASSWORD` do repositório; guarde uma cópia da chave, pois sem ela as próximas versões não instalam por cima das anteriores.
+O projeto fica em `android/` (Java, sem bibliotecas externas) e é compilado por `.github/workflows/android.yml` a cada mudança nessa pasta na branch `main`. Para anexar o APK à release da versão do `package.json`, use `[publish atlas apk]` na mensagem do commit ou rode o fluxo em **Actions → Atlas Android → Run workflow** marcando *publish*. A assinatura vem dos segredos `ATLAS_KEYSTORE_B64` e `ATLAS_KEYSTORE_PASSWORD` do repositório; guarde uma cópia da chave, pois sem ela as próximas versões não instalam por cima das anteriores. Os celulares só avisam da versão nova depois que o `Atlas-Android-….apk` está anexado à release estável mais recente.
 
 ### Publicar o instalador do Windows e do Linux
 
