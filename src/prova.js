@@ -2,6 +2,7 @@ import { api, ApiError } from './lib/api.js';
 import { answerFailure } from '../shared/answer-sync.js';
 import { timeWarning, secondsLeft, reviewSummary, newDeviceId } from '../shared/student-ui.js';
 import { $, h, clear, plural, toast } from './lib/dom.js';
+import { LARGE_TEXT_SCALE } from '../shared/exam-clock.js';
 import { orderForStudent } from '../shared/shuffle.js';
 import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
 import { richText } from './lib/rich-text.js';
@@ -31,6 +32,15 @@ const flagsKey = (sessionId) => `atlas.flags.${sessionId}`;
 const scratchKey = (sessionId) => `atlas.scratch.${sessionId}`;
 const scaleKey = 'atlas.fontscale';
 const contrastKey='atlas.highcontrast';
+// Ajustes de letra e contraste de quem tem adaptação ficam presos à sessão e somem na entrega: no mesmo aparelho,
+// o próximo aluno abre a prova no padrão e não percebe nada.
+const viewKey = (key) => (Object.values(state.student?.accommodation || {}).some(Boolean) ? `${key}.${state.session.id}` : key);
+function resetView() {
+  for (const key of [scaleKey, contrastKey]) if (viewKey(key) !== key) { try { localStorage.removeItem(viewKey(key)); } catch { /* sem armazenamento */ } }
+  document.documentElement.style.removeProperty('--fs');
+  delete document.documentElement.dataset.contrast;
+  delete $('#doc-body').dataset.loaded; // o documento reabre no zoom do próximo aluno
+}
 
 const show = (id) => { for (const s of ['join', 'confirm', 'exam', 'done']) $('#' + s).hidden = s !== id; };
 const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
@@ -174,7 +184,7 @@ function beginSession(data, code, number) {
   const sessionPersisted = writeJson(SESSION_KEY, { code, number, sessionId: data.session.id, token: data.session.token });
   if (!sessionPersisted) toast('Este navegador bloqueou o armazenamento da sessão. Mantenha a prova aberta até entregar.');
   renderExam();
-  if (data.timeEnded) lockExam('Seu tempo de prova terminou. Entregue as respostas já recebidas pelo Atlas.');
+  if (data.timeEnded) lockExam('O tempo de prova terminou. Entregue as respostas já recebidas pelo Atlas.');
   else if (!state.paused) flush();
   clearInterval(state.heartbeat);
   state.heartbeat = setInterval(beat, 10000);
@@ -200,9 +210,9 @@ function renderExam() {
   state.questions = q.shuffle ? orderForStudent(q.questions, state.session.id) : q.questions;
   state.index = Math.max(0, Math.min(state.index, state.questions.length - 1));
   state.flags = new Set(readJson(flagsKey(state.session.id)) || []);
-  state.scale = Math.max(state.student.accommodation?.largeText ? 1.25 : 1, Number(readJson(scaleKey)) || 1);
+  state.scale = Number(readJson(viewKey(scaleKey))) || (state.student.accommodation?.largeText ? LARGE_TEXT_SCALE : 1);
   document.documentElement.style.setProperty('--fs', String(state.scale));
-  document.documentElement.dataset.contrast=state.student.accommodation?.highContrast || readJson(contrastKey)?'high':'normal';
+  document.documentElement.dataset.contrast=(readJson(viewKey(contrastKey)) ?? state.student.accommodation?.highContrast)?'high':'normal';
 
   const className = state.student.className;
   $('#exam-title').textContent = className ? `${className} · ${q.title}` : q.title;
@@ -293,7 +303,7 @@ function go(index) {
 function setScale(delta) {
   state.scale = Math.min(1.6, Math.max(0.8, Math.round((state.scale + delta) * 10) / 10));
   document.documentElement.style.setProperty('--fs', String(state.scale));
-  writeJson(scaleKey, state.scale);
+  writeJson(viewKey(scaleKey), state.scale);
 }
 function speakQuestion(question) {
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Leitura em voz alta não está disponível neste aparelho.');return;}
@@ -304,7 +314,7 @@ function speakQuestion(question) {
 function toggleHighContrast() {
   const enabled=document.documentElement.dataset.contrast!=='high';
   document.documentElement.dataset.contrast=enabled?'high':'normal';
-  writeJson(contrastKey,enabled);
+  writeJson(viewKey(contrastKey),enabled);
   renderQuestion();
 }
 function toggleFlag() {
@@ -372,7 +382,7 @@ $('#doc-open').addEventListener('click', async () => {
     try {
       const { mountPdf } = await import('./lib/pdf-viewer.js');
       pdf = await mountPdf(body, `/api/document/${doc.id}`);
-      pdf.setZoom(1);
+      zoom = pdf.setZoom(state.student.accommodation?.largeText ? 1.5 : 1);
     } catch {
       clear(body, h('div', { class: 'notice warn' }, 'Não consegui mostrar o documento aqui. ', h('a', { href: `/api/document/${doc.id}`, target: '_blank', rel: 'noopener' }, 'Abrir em outra aba')));
       return;
@@ -680,6 +690,7 @@ function finish(receipt) {
   away.since = 0;
   const hasUnconfirmedAnswers = state.session && Object.keys(readJson(queueKey(state.session.id)) || {}).length > 0;
   if (state.session) {
+    resetView();
     for (const key of [flagsKey(state.session.id), scratchKey(state.session.id), ...(hasUnconfirmedAnswers ? [] : [queueKey(state.session.id)])]) {
       try { localStorage.removeItem(key); } catch { /* ignore */ }
     }

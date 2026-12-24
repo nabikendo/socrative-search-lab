@@ -33,7 +33,7 @@ function world({ live = true } = {}) {
   const A = store.saveClass('33.01', [{ number: '1', name: 'Ana' }, { number: '2', name: 'Bia' }, { number: '3', name: 'Caio' }]);
   const B = store.saveClass('33.02', [{ number: '1', name: 'Dora' }, { number: '2', name: 'Edu' }]);
   const studentA1 = store.classRoster(A.id)[0];
-  store.setAccommodation(studentA1.id, { extraTime: 10 });
+  store.setAccommodation(studentA1.id, { extraMinutes: 10 });
   const closed = store.saveExam({ title: 'Prova encerrada', questions: [choice], classId: A.id });
   const draftA = store.saveExam({ title: 'Rascunho A', questions: [choice], classId: A.id });
   const draftB = store.saveExam({ title: 'Rascunho B', questions: [choice], classId: B.id });

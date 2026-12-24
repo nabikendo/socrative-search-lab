@@ -78,7 +78,7 @@ try {
     : (await admin.evaluate(() => fetch('/api/roster').then((r) => r.json()))).roster;
   const numbers = roster.map((student) => student.number);
   if (!numbers.length) throw new Error('A turma de teste não tem alunos.');
-  let nextStudent = 0;
+  let nextStudent = 1; // o 1º aluno da turma de teste tem adaptação: as capturas gerais usam os outros
   const cookies = await setup.cookies();
   await setup.close();
 
@@ -199,6 +199,87 @@ try {
       }
       await context.close();
     }
+  }
+  // Prova adaptada: a janela do professor, a tela do aluno, as folhas ampliadas e o encerramento com tempo extra.
+  {
+    const [demoStudent, adapted, nextOnDevice] = [roster[0], roster.at(-2), roster.at(-3)]; // o 1º da turma de teste já tem adaptação
+    const context = await browser.newContext({ ...VIEWPORTS.computador, colorScheme: 'light', locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+    await context.addCookies(cookies);
+    await context.addInitScript(() => { globalThis.print = () => {}; });
+    const page = await context.newPage();
+    await page.goto(`${base}/professor#inicio`);
+    await page.waitForSelector('#app:not([hidden])');
+    const goto = async (tab) => { await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab); await settle(page); };
+    await goto('turma');
+    await page.getByLabel(`Ações de ${adapted.name}`, { exact: true }).click();
+    await page.locator('details.kebab[open]').getByText('Adaptações').click();
+    await page.waitForSelector('dialog.accommodation-dialog[open]');
+    await page.locator('.accommodation-dialog input[type=number]').fill('20');
+    await page.locator('.accommodation-dialog input[type=checkbox]').first().check();
+    await settle(page);
+    await shot(page, 'adaptada-professor-janela', false);
+    await page.locator('.accommodation-dialog').getByRole('button', { name: 'Salvar' }).click();
+    await page.waitForSelector('dialog.accommodation-dialog', { state: 'detached' });
+
+    const enter = async (device, student) => {
+      const tab = await device.newPage();
+      await tab.goto(`${base}/prova#c=${code}&n=${encodeURIComponent(student.number)}`);
+      await tab.waitForSelector('#confirm:not([hidden])');
+      await tab.click('#confirm-yes');
+      await tab.waitForSelector('#exam:not([hidden])');
+      await settle(tab);
+      return tab;
+    };
+    const fontOf = (tab) => tab.$eval('#q-text', (el) => globalThis.getComputedStyle(el).fontSize);
+    const newDevice = (options) => browser.newContext({ ...options, colorScheme: 'light', locale: 'pt-BR' });
+    // Mesmo celular, um aluno depois do outro: o segundo abre a prova no tamanho padrão.
+    const phone = await newDevice(VIEWPORTS.celular);
+    const first = await enter(phone, adapted);
+    await first.getByLabel('Aumentar a letra').click();
+    await shot(first, 'adaptada-celular-aluno', false);
+    console.log(`Letra com adaptação, depois de um toque em A+: ${await fontOf(first)}`);
+    await first.locator('#submit').click();
+    await first.locator('#submit-confirm').click();
+    await first.waitForSelector('#done:not([hidden])');
+    await first.close();
+    const second = await enter(phone, nextOnDevice);
+    console.log(`Letra do aluno seguinte no mesmo aparelho: ${await fontOf(second)}`);
+    await shot(second, 'adaptada-celular-aluno-seguinte', false);
+
+    // Impressão: a mesma prova normal e ampliada, e a folha de respostas ampliada.
+    await goto('prova');
+    for (const [name, label] of [['normal', 'Imprimir prova'], ['ampliada', 'Imprimir com letra maior'], ['folha', 'Imprimir folhas de resposta']]) {
+      await page.getByText('Mais ações').click();
+      await page.getByRole('button', { name: label, exact: true }).click();
+      await page.waitForSelector('#print-sheet', { state: 'attached' });
+      await page.emulateMedia({ media: 'print' });
+      await settle(page);
+      const target = name === 'folha' ? page.locator('.print-answer-sheet').nth(roster.length - 2) : page.locator('.print-copy').first();
+      await target.screenshot({ path: path.join(out, `adaptada-papel-${name}.jpg`), type: 'jpeg', quality: 62 });
+      console.log(`Impressão ${name}: ${await page.locator('.print-copy, .print-answer-sheet').count()} cópia(s)`);
+      await page.evaluate(() => globalThis.dispatchEvent(new Event('afterprint')));
+      await page.emulateMedia({ media: 'screen' });
+    }
+
+    // Encerrar mantendo o tempo extra: só quem tem continua, com o cronômetro; os demais e o projetor veem "encerrada".
+    const laptop = await newDevice(VIEWPORTS.computador);
+    const extra = await enter(laptop, demoStudent);
+    await page.getByRole('button', { name: 'Encerrar prova' }).click();
+    await page.waitForSelector('dialog.ask-dialog[open]');
+    await settle(page);
+    await shot(page, 'adaptada-professor-encerrar', false);
+    await page.getByRole('button', { name: 'Encerrar e manter o tempo extra' }).click();
+    await extra.waitForSelector('#hud-time:not([hidden])', { timeout: 15000 });
+    await second.waitForSelector('#banner:not([hidden])', { timeout: 15000 });
+    await settle(page);
+    await shot(page, 'adaptada-professor-depois', false);
+    await shot(extra, 'adaptada-computador-tempo-extra', false);
+    await shot(second, 'adaptada-celular-colega-encerrada', false);
+    console.log(`Com tempo extra: ${await extra.textContent('#hud-time')} · colega: ${await second.textContent('#banner')}`);
+    await page.goto(`${base}/projetor?exam=${encodeURIComponent(draft.id)}`);
+    await settle(page);
+    await shot(page, 'adaptada-projetor-depois', false);
+    for (const item of [phone, laptop, context]) await item.close();
   }
   console.log(`Capturas salvas em ${out}`);
 } finally {

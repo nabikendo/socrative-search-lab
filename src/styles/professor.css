@@ -47,6 +47,14 @@
   .print-opts { list-style: none; margin: 4pt 0 0; padding: 0 0 0 12pt; }
   .print-line { border-bottom: 1px solid #000; height: 20pt; }
   #print-sheet img { max-width: 100%; max-height: 160pt; }
+  .print-copy + .print-copy { break-before: page; }
+  /* letra ampliada: 18 pt, linhas mais altas e figuras maiores */
+  body.printing #print-sheet.print-large { font-size: 18pt; line-height: 1.6; }
+  #print-sheet.print-large h1 { font-size: 22pt; }
+  #print-sheet.print-large .print-q { margin-bottom: 22pt; }
+  #print-sheet.print-large .print-opts li + li { margin-top: 6pt; }
+  #print-sheet.print-large .print-line { height: 32pt; }
+  #print-sheet.print-large img { max-height: 280pt; }
 }
 
 /* ---------- Configurações: navegação por seções ---------- */
@@ -171,6 +179,8 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 
 /* Janela de correção das folhas de papel */
 .paper-dialog { width: min(640px, calc(100vw - 32px)); }
+.accommodation-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; }
+.accommodation-dialog .option { padding-inline: 0; }
 .paper-results { max-height: min(60vh, 560px); overflow: auto; }
 .paper-answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .paper-answer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

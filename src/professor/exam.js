@@ -7,7 +7,7 @@ import { printExam, printStudentCards } from './print.js';
 import { printAnswerSheets, openPaperScanner } from './paper.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
-import { askText, askYesNo } from '../lib/ask.js';
+import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich } from '../lib/rich-text.js';
 
 let root;
@@ -220,9 +220,9 @@ function render() {
     state.error && h('p', { class: 'error', role: 'alert' }, state.error),
     h('div', { class: 'row exam-actions' },
         isPaused
-          ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);toast('Prova encerrada');})},'Encerrar prova'))
+          ? h('div',{class:'row'},h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/resume`,{method:'POST'});await loadList();await select(m.id);toast('Prova retomada para toda a turma');})},'Retomar prova'),h('button',{class:'btn danger',onclick:guard(()=>closeForStudents(m))},'Encerrar prova'))
           : isOpen
-          ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(async()=>{await api(`/api/exams/${m.id}/close`,{method:'POST'});await loadList();await select(m.id);})},'Encerrar prova'))
+          ? h('div',{class:'row'},h('button',{class:'btn quiet',onclick:guard(async()=>{await api(`/api/exams/${m.id}/pause`,{method:'POST'});await loadList();await select(m.id);toast('Prova pausada para toda a turma');})},'Pausar turma'),h('button',{class:'btn secondary',onclick:guard(()=>closeForStudents(m))},'Encerrar prova'))
           : isScheduled
           ? h('button', { class:'btn secondary', onclick:guard(async () => { await api(`/api/exams/${m.id}/schedule/cancel`, { method:'POST' }); await loadList(); await select(m.id); toast('Agendamento cancelado'); }) }, 'Cancelar agendamento')
           : h('button', { class: 'btn', onclick: guard(async () => {
@@ -259,6 +259,7 @@ function render() {
           m.id && h('a', { class: 'btn quiet', href: `/prova?ensaio=${encodeURIComponent(m.id)}` }, 'Ensaiar prova salva'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Mesma prova em letra 18, uma cópia por aluno da turma que usa letra maior', onclick: guard(() => printLarge(m)) }, 'Imprimir com letra maior'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma folha por aluno, com o número dele. Depois você corrige fotografando as folhas.', onclick: guard(async () => printSheets(await savedExam(m))) }, 'Imprimir folhas de resposta'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => openPaperScanner(await savedExam(m))) }, 'Corrigir folhas pela câmera'),
@@ -289,7 +290,30 @@ async function deleteExam(m) {
 }
 const payloadQuestions = (m) => payload().questions.map((q) => ({ ...q, id: questionId() }));
 
+// Encerrar: se alguém ainda está no tempo extra, o professor decide se a prova continua só para essas pessoas.
+// O painel pode estar no projetor, então o aviso não traz nomes.
+async function closeForStudents(m) {
+  const { running, minutes, classEnded } = await api(`/api/exams/${m.id}/extra-time`);
+  let keepExtraTime = false;
+  if (running && classEnded) {
+    if (!await askYesNo(`${plural(running, 'prova ainda está', 'provas ainda estão')} no prazo. Encerrar mesmo assim?`, { title: 'Encerrar prova', okLabel: 'Encerrar', danger: true })) return;
+  } else if (running) {
+    keepExtraTime = await askChoice(`${plural(running, 'prova ainda tem', 'provas ainda têm')} tempo extra (até ${minutes} min).`, [
+      { label: 'Encerrar e manter o tempo extra', value: true }, { label: 'Encerrar para todos', value: false, danger: true }], { title: 'Encerrar prova' });
+    if (keepExtraTime === null) return;
+  }
+  await api(`/api/exams/${m.id}/close`, { method: 'POST', body: { keepExtraTime } });
+  await loadList(); await select(m.id);
+  toast(keepExtraTime ? 'Encerrada para a turma. Fecha sozinha no fim do tempo extra.' : 'Prova encerrada');
+}
+const accommodationsOf = async (classId) => (classId ? (await api(`/api/classes/${encodeURIComponent(classId)}/accommodations`)).accommodations : {});
+async function printLarge(m) {
+  const copies = Object.values(await accommodationsOf(m.classId)).filter((item) => item.largeText).length || 1;
+  await printExam(m.title, payload().questions, { large: true, copies });
+}
+
 function openBanner(m) {
+  if (m.scheduledEnd && Date.parse(m.scheduledEnd) <= Date.now()) return h('div', { class: 'notice' }, 'O horário da turma acabou. A prova fecha sozinha quando terminar o último prazo.');
   const url = state.urls.length ? `${state.urls[0]}/prova` : '';
   if (!url) return h('div', { class: 'notice warn' }, `Código: ${m.accessCode}. Conecte este computador à rede dos alunos para gerar o endereço de acesso.`);
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
@@ -315,7 +339,7 @@ async function printSheets(exam) {
   const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
   if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
   const className = state.classes.find((item) => item.id === exam.classId)?.name || '';
-  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className });
+  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className, accommodations: await accommodationsOf(exam.classId) });
 }
 async function printCards(m, url) {
   const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
