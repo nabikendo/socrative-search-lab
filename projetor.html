@@ -13,6 +13,7 @@
       .projector { max-width:1280px; margin:auto; }
       .projector h1 { font-size:clamp(32px,6vw,72px); margin:0; }
       .projector .hero { font-size:clamp(60px,12vw,140px); line-height:1; font-weight:800; letter-spacing:.12em; }
+      .projector #clock { font-size:clamp(28px,5vw,64px); font-weight:700; font-variant-numeric:tabular-nums; margin:8px 0; }
       .projector-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:32px 0; }
       .projector-stat { padding:clamp(16px,3vw,30px); border-radius:var(--radius); background:var(--surface); }
       .projector-stat strong { display:block; font-size:clamp(32px,5vw,60px); }
@@ -28,6 +29,7 @@
       <p class="eyebrow">Atlas · acompanhamento ao vivo</p>
       <h1 id="title">Carregando prova…</h1>
       <p id="status" class="lead">Conectando ao painel do professor</p>
+      <p id="clock" role="timer" aria-live="off" hidden></p>
       <div id="code" class="hero"></div>
       <section class="projector-stats" aria-label="Resumo da turma">
         <div class="projector-stat"><span class="caption">Iniciaram</span><strong id="started">—</strong></div>

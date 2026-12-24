@@ -222,6 +222,19 @@ Na aba **Turma**, abra o **⋯** do aluno e toque em **Adaptações**. Dá para 
 
 A adaptação não aparece para os colegas: tela de entrada, cartão, QR Code, projetor, folha impressa e planilha não dizem quem tem adaptação. O Atlas guarda só a adaptação, sem motivo nem laudo. Vale para alunos de uma turma, não para a lista geral. Se você reimportar a turma com o nome ou o número do aluno diferente, confira as adaptações dele.
 
+### Simulado do ENEM (tempo contado e acertos por área)
+
+Na aba **Prova**, em **Configurações da avaliação**:
+
+1. Marque **Simulado do ENEM**. Cada questão ganha o campo **Área do ENEM**: Linguagens, Ciências Humanas, Ciências da Natureza ou Matemática. Questão com habilidade do ENEM, ou copiada da aba **ENEM**, já vem com a área. Para as outras, dá para marcar todas de uma vez.
+2. Escolha o **Tempo de prova**. Os botões trazem os tempos do ENEM 2026: 5 h 30 min no 1º dia, 5 h no 2º, ou o mesmo ritmo do 2º dia (90 questões em 5 horas) para a quantidade de questões do seu simulado. O tempo também serve para prova comum.
+
+O tempo começa quando você toca em **Abrir para os alunos** e aparece na tela do aluno e no projetor. **Pausar turma** para o relógio. Quem tem tempo extra recebe os minutos a mais. Quando o tempo do aluno acaba, o que ele já respondeu é entregue sozinho.
+
+Em **Resultados**, o cartão **Acertos por área** mostra a média da turma e uma tabela por aluno. As planilhas, os relatórios em PDF e a devolutiva do aluno trazem os mesmos acertos. Com **Embaralhar para cada aluno**, as questões se misturam dentro de cada área.
+
+> São acertos, não a nota do ENEM. A nota oficial usa a Teoria de Resposta ao Item (TRI), que o Atlas não calcula. Redação, questões abertas e questões sem gabarito não entram nos acertos.
+
 ### A aba Ajuda
 
 - **Primeiros passos:** o guia rápido, **Rever boas-vindas** e os botões **Criar prova de exemplo** e **Criar alunos de teste** (só funciona se a lista de alunos estiver vazia), para você ensaiar sem alunos de verdade.

@@ -284,6 +284,106 @@ try {
     await shot(page, 'adaptada-projetor-depois', false);
     for (const item of [phone, laptop, context]) await item.close();
   }
+  // Simulado do ENEM: áreas e tempo no editor, cronômetro do aluno e do projetor, acertos por área.
+  {
+    const open = async (device) => {
+      const context = await browser.newContext({ ...VIEWPORTS[device], colorScheme: 'light', locale: 'pt-BR', timezoneId: 'America/Fortaleza' });
+      await context.addCookies(cookies);
+      const page = await context.newPage();
+      await page.goto(`${base}/professor#inicio`);
+      await page.waitForSelector('#app:not([hidden])');
+      return page;
+    };
+    const goto = async (page, tab) => { await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab); await settle(page); };
+    const page = await open('computador');
+    const mock = await page.evaluate(async (classId) => {
+      const send = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+      const { exams } = await fetch('/api/exams').then((r) => r.json());
+      for (const exam of exams.filter((item) => ['open', 'paused'].includes(item.status))) await send(`/api/exams/${exam.id}/close`, {});
+      const q = (id, text, options, extra = {}) => ({ id, type: 'choice', text, options, correct: options[0], weight: 1, ...extra });
+      const questions = [
+        q('s1', 'No aviso “Desligue o celular durante a sessão”, a função principal da linguagem é:', ['convencer o leitor a agir', 'expressar emoção', 'explicar o próprio código', 'testar o canal'], { area: 'LC' }),
+        q('s2', 'A abertura de uma estrada perto de uma vila costuma provocar, em primeiro lugar:', ['mais circulação de pessoas e produtos', 'fim da agricultura', 'queda da temperatura', 'isolamento da vila'], { area: 'CH' }),
+        q('s3', 'Um comprimido efervescente se dissolve mais rápido quando é triturado porque aumenta:', ['a superfície de contato', 'a massa do comprimido', 'o volume de água', 'a pressão do ar'], { skill: 'ENEMCN-H24' }),
+        q('s4', 'Uma solução tem 20 g de sal em 500 mL. A concentração, em g/L, é:', ['40', '10', '20', '100']),
+        q('s5', 'Uma camisa de R$ 80,00 com 15% de desconto custa:', ['R$ 68,00', 'R$ 65,00', 'R$ 72,00', 'R$ 95,00'], { area: 'MT' }),
+        q('s6', 'Uma torneira enche 12 litros em 4 minutos. Em 10 minutos, enche:', ['30 litros', '24 litros', '36 litros', '48 litros'], { area: 'MT' }),
+      ];
+      return (await send('/api/exams', { title: '[TESTE] Simulado do ENEM', classId, simulado: true, questions })).exam;
+    }, draft.classId);
+    await goto(page, 'prova');
+    await page.getByLabel('Escolher prova').selectOption(mock.id);
+    await settle(page);
+    await shot(page, 'simulado-professor-editor', false);
+    await page.locator('.simulado-options select').selectOption('CN');
+    await page.getByRole('button', { name: /Mesmo ritmo/ }).click();
+    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    await settle(page);
+    await page.locator('.simulado-options').scrollIntoViewIfNeeded();
+    await shot(page, 'simulado-professor-tempo', false);
+    await page.getByRole('button', { name: 'Abrir para os alunos' }).click();
+    await page.waitForSelector('dialog.ask-dialog[open]');
+    await settle(page);
+    await shot(page, 'simulado-professor-abrir', false);
+    await page.locator('dialog.ask-dialog').getByRole('button', { name: 'Abrir para os alunos' }).click();
+    await page.waitForSelector('.open-banner');
+    await settle(page);
+    await shot(page, 'simulado-professor-aberta', false);
+    const { exam } = await page.evaluate((id) => fetch(`/api/exams/${id}`).then((r) => r.json()), mock.id);
+    console.log(`Simulado: ${exam.durationMinutes} min; áreas ${exam.questions.map((item) => item.area || item.skill).join(' ')}`);
+
+    // Oito alunos respondem pela API (acertam quantidades diferentes); outro usa a tela, no celular.
+    await page.evaluate(async ({ code, numbers, questions }) => {
+      const send = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+      for (const [i, number] of numbers.entries()) {
+        const { session } = await send('/api/session/start', { code, number, deviceId: `d-${String(i).padStart(32, '0')}` });
+        const who = { sessionId: session.id, token: session.token };
+        for (const [n, item] of questions.entries()) await send('/api/answer', { ...who, questionId: item.id, answer: item.options[(i * 5 + n * 3) % 7 < 4 ? 0 : 1] });
+        await send('/api/session/submit', who);
+      }
+    }, { code: exam.accessCode, numbers: numbers.slice(1, 9), questions: exam.questions });
+    const phone = await browser.newContext({ ...VIEWPORTS.celular, colorScheme: 'light', locale: 'pt-BR' });
+    const student = await phone.newPage();
+    await student.goto(`${base}/prova#c=${exam.accessCode}&n=${encodeURIComponent(numbers[9])}`);
+    await student.waitForSelector('#confirm:not([hidden])');
+    await student.click('#confirm-yes');
+    await student.waitForSelector('#hud-time:not([hidden])', { timeout: 15000 });
+    await student.locator('#q-card input[type=radio]').first().check({ force: true });
+    await settle(student);
+    await shot(student, 'simulado-celular-aluno', false);
+    console.log(`Simulado, relógio do aluno: ${await student.textContent('#hud-time')}`);
+    await page.goto(`${base}/projetor?exam=${encodeURIComponent(mock.id)}`);
+    await page.waitForSelector('#clock:not([hidden])');
+    await settle(page);
+    await shot(page, 'simulado-projetor', false);
+    await student.locator('#submit').click();
+    await student.locator('#submit-confirm').click();
+    await student.waitForSelector('#done:not([hidden])');
+
+    for (const device of Object.keys(VIEWPORTS)) {
+      const results = await open(device);
+      await results.evaluate((id) => sessionStorage.setItem('atlas.resultsExam', id), mock.id);
+      await goto(results, 'resultados');
+      await results.locator('.area-insights').scrollIntoViewIfNeeded();
+      await settle(results);
+      await results.locator('.area-insights').screenshot({ path: path.join(out, `simulado-${device}-areas.jpg`), type: 'jpeg', quality: 70 });
+      await shot(results, `simulado-${device}-resultados`, device === 'computador');
+      if (device === 'celular') { await goto(results, 'prova'); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
+      await results.context().close();
+    }
+    // Devolutiva do aluno, com os acertos por área.
+    await page.evaluate(async (id) => {
+      const send = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      await send(`/api/exams/${id}/close`, {});
+      await send(`/api/exams/${id}/release`, { date: new Date(Date.now() - 1000).toISOString() });
+    }, mock.id);
+    await student.click('#review-button');
+    await student.waitForSelector('#review-results .card');
+    await settle(student);
+    await shot(student, 'simulado-celular-devolutiva', false);
+    await phone.close();
+    await page.context().close();
+  }
   console.log(`Capturas salvas em ${out}`);
 } finally {
   await browser.close();

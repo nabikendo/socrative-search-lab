@@ -3,6 +3,7 @@ import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
+import { NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
@@ -75,6 +76,7 @@ function render() {
     return;
   }
   const left = h('div', { class: 'atlas-results-column' },
+    areaInsights(d),
     d.results.length ? insights(d) : null,
     d.results.length ? skillInsights(d) : null,
     d.results.length ? missingKeys(d) : null,
@@ -247,6 +249,24 @@ async function controlSession(result, action) {
     toast(action==='pause'?'Aluno pausado':'Prova do aluno retomada');
     refresh(true);
   } catch(error) { toast(error.message); }
+}
+
+// Simulado do ENEM: acertos por área, da turma (barras) e de cada aluno (tabela).
+function areaInsights(d) {
+  if (!d.exam.simulado) return null;
+  const areas = classAreas(d.exam, d.results);
+  const sent = d.results.filter((r) => r.status === 'submitted');
+  const left = leftOutCount(d.exam);
+  return h('details', { class: 'card insights area-insights', open: true }, h('summary', { class: 'headline' }, 'Acertos por área · somente provas entregues'),
+    h('div', { class: 'stack-s', style: 'margin-top:16px' },
+      !areas.length ? h('p', { class: 'caption' }, 'Nenhuma questão com gabarito para contar.') : [
+        areas.map((item) => h('div', { class: 'bar-row' },
+          h('div', { class: 'row between caption' }, h('strong', {}, item.label), h('span', {}, item.percent === null ? 'Sem entregas' : `média ${formatScore(item.average)} de ${item.total} · ${item.percent}%`)),
+          h('div', { class: 'progress' }, h('div', { style: `width:${item.percent || 0}%;background:${item.percent !== null && item.percent < 50 ? 'var(--warn)' : 'var(--ok)'}` })))),
+        sent.length > 0 && h('div', { class: 'rich-table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Acertos por área de cada aluno' }, h('table', { class: 'rich-table' },
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Aluno'), areas.map((item) => h('th', { scope: 'col' }, `${item.label} (${item.total})`)))),
+          h('tbody', {}, sent.map((r) => h('tr', {}, h('th', { scope: 'row' }, `${r.number} · ${r.name}`), studentAreas(d.exam, r.detail).map((item) => h('td', {}, String(item.correct))))))))],
+      h('p', { class: 'caption' }, NOT_ENEM_SCORE, left ? ` ${plural(left, 'questão aberta, sem gabarito ou anulada ficou', 'questões abertas, sem gabarito ou anuladas ficaram')} fora desta conta.` : '')));
 }
 
 function skillInsights(d) {
