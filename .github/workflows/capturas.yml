@@ -28,6 +28,14 @@ jobs:
       - run: npm i --no-save --no-audit --no-fund playwright-core@1
       - name: Fotografar as telas
         run: CHROME="$(command -v google-chrome || command -v chromium)" node scripts/capturas.mjs capturas
+      - name: Imagens no registro (para quem não consegue baixar o artefato)
+        if: always()
+        run: |
+          for f in capturas/*.jpg; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f")
+            base64 -w 3000 "$f" | sed "s|^|ATLASIMG $name |"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

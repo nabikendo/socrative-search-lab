@@ -92,6 +92,8 @@ function openTab(name) {
   const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#page-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
   $('#settings-open').classList.toggle('active', name === 'configuracoes');
+  // No celular, as seções que não cabem na barra de abas ficam em "Mais": a aba Mais acende quando uma delas está aberta.
+  $('#more-open')?.classList.toggle('active', MORE_TABS.includes(name));
   document.querySelector('.shell')?.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
   history.replaceState(null, '', `#${name}`);
@@ -100,6 +102,28 @@ function openTab(name) {
 }
 
 $('#settings-open').addEventListener('click', () => openTab('configuracoes'));
+
+// Folha "Mais" (celular): Banco, ENEM, Descritores, Ajuda e Ajustes, numa lista agrupada como no iPhone.
+const MORE_TABS = ['banco', 'enem', 'descritores', 'ajuda', 'configuracoes'];
+function openMoreSheet() {
+  const sources = { configuracoes: $('#settings-open') };
+  for (const button of $$('[data-tab]')) sources[button.dataset.tab] = button;
+  const close = () => { dialog.close(); dialog.remove(); };
+  const items = MORE_TABS.map((name) => {
+    const item = h('button', { type: 'button', 'aria-current': $(`#tab-${name}`)?.hidden === false ? 'page' : null, onclick: () => { close(); openTab(name); } }, TITLES[name] ?? name);
+    const icon = sources[name]?.querySelector('svg');
+    if (icon) item.prepend(icon.cloneNode(true));
+    return item;
+  });
+  const dialog = h('dialog', { class: 'more-sheet', 'aria-labelledby': 'more-title' },
+    h('div', { class: 'more-head' }, h('h2', { class: 'headline', id: 'more-title' }, 'Mais'), h('button', { class: 'btn quiet', type: 'button', onclick: close }, 'Fechar')),
+    h('div', { class: 'list more-list' }, items));
+  dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+$('#more-open')?.addEventListener('click', openMoreSheet);
 initSearch($('#search-open'));
 // querySelectorAll returns the iterable collection of tab buttons.
 for (const button of document.querySelectorAll('[data-tab]')) button.addEventListener('click', () => openTab(button.dataset.tab));

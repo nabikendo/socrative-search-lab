@@ -37,7 +37,9 @@ const VIEWPORTS = {
 const TABS = ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes'];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-const shot = (page, name, full = true) => page.screenshot({ path: path.join(out, `${name}.png`), fullPage: full, animations: 'disabled' });
+// JPEG (padrão) deixa as imagens pequenas; CAPTURAS_FORMATO=png para imagens sem perda.
+const format = process.env.CAPTURAS_FORMATO === 'png' ? 'png' : 'jpeg';
+const shot = (page, name, full = true) => page.screenshot({ path: path.join(out, `${name}.${format === 'png' ? 'png' : 'jpg'}`), fullPage: full, animations: 'disabled', type: format, ...(format === 'jpeg' ? { quality: 62 } : {}) });
 const settle = (page) => page.waitForTimeout(700);
 
 try {
@@ -56,6 +58,12 @@ try {
   const { exams } = await admin.evaluate(() => fetch('/api/exams').then((r) => r.json()));
   const draft = exams.find((exam) => exam.status === 'draft') || exams[0];
   const { code } = await admin.evaluate((id) => fetch(`/api/exams/${id}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json()), draft.id);
+  const roster = draft.classId
+    ? (await admin.evaluate((id) => fetch(`/api/classes/${id}/roster`).then((r) => r.json()), draft.classId)).roster
+    : (await admin.evaluate(() => fetch('/api/roster').then((r) => r.json()))).roster;
+  const numbers = roster.map((student) => student.number);
+  if (!numbers.length) throw new Error('A turma de teste não tem alunos.');
+  let nextStudent = 0;
   const cookies = await setup.cookies();
   await setup.close();
 
@@ -95,13 +103,10 @@ try {
       await exam.waitForSelector('#join-button:not([disabled])');
       await settle(exam);
       await shot(exam, `${device}-${scheme}-aluno-entrada`, false);
-      for (let number = 1; number <= 40; number++) {
-        await exam.fill('#code', code);
-        await exam.fill('#number', String(number + (scheme === 'dark' ? 10 : 0) + (device === 'computador' ? 20 : 0)));
-        await exam.click('#join-button');
-        await exam.waitForTimeout(500);
-        if (await exam.locator('#confirm:not([hidden])').count()) break;
-      }
+      await exam.fill('#code', code);
+      await exam.fill('#number', String(numbers[nextStudent++ % numbers.length]));
+      await exam.click('#join-button');
+      await exam.waitForSelector('#confirm:not([hidden])');
       await shot(exam, `${device}-${scheme}-aluno-confirmar`, false);
       await exam.click('#confirm-yes');
       await exam.waitForSelector('#exam:not([hidden])');
