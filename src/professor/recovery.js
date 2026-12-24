@@ -8,6 +8,13 @@ const saved = new Map();
 
 const short = (text) => { const plain = plainRich(text).replace(/\s+/g, ' ').trim(); return plain.length > 90 ? `${plain.slice(0, 90)}…` : plain; };
 
+function missedText({ question, missed, total }) {
+  if (!missed) return 'Todos acertaram';
+  const students = `${missed} de ${plural(total, 'aluno', 'alunos')}`;
+  if (question.type === 'text') return `${students} sem a nota completa`;
+  return `${students} não ${missed === 1 ? 'acertou' : 'acertaram'}`;
+}
+
 // `settings` é a prova na lista (embaralhar, feedback e documento não vêm junto com os resultados).
 export function recoveryCard({ exam, results }, settings = {}) {
   const { ranked, pending } = rankMissedQuestions(exam, results);
@@ -39,7 +46,7 @@ export function recoveryCard({ exam, results }, settings = {}) {
       h('div', { class: 'list' }, ranked.map((item) => h('label', { class: 'list-row' },
         h('input', { type: 'checkbox', checked: isPicked(item), onchange: (event) => { memory.picks.set(item.question.id, event.target.checked); update(); } }),
         h('span', { class: 'grow' }, h('span', {}, `Q${item.index + 1} · ${short(item.question.text)}`),
-          h('span', { class: 'caption', style: 'display:block' }, `${item.missed} de ${plural(item.total, 'aluno', 'alunos')} sem acerto completo${item.blank ? ` · ${item.blank} em branco` : ''}`)),
+          h('span', { class: 'caption', style: 'display:block' }, `${missedText(item)}${item.blank ? ` · ${item.blank} em branco` : ''}`)),
         h('span', { class: 'score' }, `${item.percent}%`)))),
       pending.length > 0 && h('p', { class: 'caption' }, `Fora da lista até você dar as notas: ${pending.map((index) => `Q${index + 1}`).join(', ')}.`),
       settings.document && h('p', { class: 'caption' }, 'O documento anexado à prova original não vai junto.'),
