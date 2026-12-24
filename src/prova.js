@@ -4,6 +4,8 @@ import { timeWarning, secondsLeft, reviewSummary, newDeviceId } from '../shared/
 import { $, h, clear, plural, toast } from './lib/dom.js';
 import { orderForStudent } from '../shared/shuffle.js';
 import { initializeThemeButton, getAppearance, setAppearance } from './lib/theme.js';
+import { richText } from './lib/rich-text.js';
+import { plainMath } from '../shared/rich-text.js';
 
 initializeThemeButton();
 const appearanceDialog = document.getElementById('student-settings-dialog');
@@ -68,10 +70,10 @@ $('#review-button').addEventListener('click', async () => {
     const review = await api('/api/session/review', { method: 'POST', body: reviewCredentials });
     clear($('#review-results'), h('strong', {}, `Nota: ${review.score} / ${review.max}${review.pending ? ' · correção pendente' : ''}`),
       review.questions.map((question) => h('article', { class: 'card' },
-        h('strong', {}, question.text),
+        richText(question.text, {}, 'strong'),
         h('p', {}, `Sua resposta: ${question.answer || 'Sem resposta'}`),
         h('p', {}, question.annulled ? 'Questão anulada' : `Gabarito: ${question.correct ?? 'Correção manual'}`),
-        question.explanation && h('p', {}, question.explanation))));
+        question.explanation && richText(question.explanation, {}, 'p'))));
   } catch (error) { clear($('#review-results'), error.message); }
 });
 async function refreshJoinStatus() {
@@ -219,13 +221,13 @@ function renderQuestion() {
     control = h('fieldset', { class: 'opts', style: 'border:0;padding:0;margin:0', 'aria-labelledby': 'q-text' },
       q.options.map((option, i) => h('label', { class: 'opt' },
         h('input', { type: 'radio', name: q.id, value: option, checked: currentAnswer(q.id) === option, disabled: state.closed || state.paused || !!state.feedback[q.id], onchange: () => saveChoice(q.id, option) }),
-        h('span', { class: 'letter' }, letter(i)), h('span', {}, option))));
+        h('span', { class: 'letter' }, letter(i)), richText(option))));
   } else if(q.type==='multi') {
     const selected=currentAnswer(q.id);
     control=h('fieldset',{class:'opts',style:'border:0;padding:0;margin:0','aria-labelledby':'q-text'},
       q.options.map((option,i)=>h('label',{class:'opt'},
         h('input',{type:'checkbox',name:q.id,value:option,checked:selected.includes(option),disabled:state.closed||state.paused||!!state.feedback[q.id],onchange:()=>saveMultiAnswer(q.id,option)}),
-        h('span',{class:'letter'},letter(i)),h('span',{},option))));
+        h('span',{class:'letter'},letter(i)),richText(option))));
   } else {
     let timer;
     control = q.type==='numeric' ? h('input', { type:'number',step:'any',name:q.id,placeholder:'Digite o valor',value:currentAnswer(q.id),disabled:state.closed||state.paused,'aria-labelledby':'q-text',oninput:(event)=>{clearTimeout(timer);const value=event.target.value;setAnswer(q.id,value,true);markSaving();timer=setTimeout(()=>saveTextAnswer(q.id,value),1000);},onblur:(event)=>{clearTimeout(timer);saveTextAnswer(q.id,event.target.value);} }) : h('textarea', {
@@ -245,13 +247,13 @@ function renderQuestion() {
         h('button',{type:'button',title:'Ouvir enunciado e alternativas','aria-label':'Ouvir questão',onclick:()=>speakQuestion(q)},'🔊'),
         h('button',{type:'button','aria-pressed':String(document.documentElement.dataset.contrast==='high'),title:'Alternar alto contraste',onclick:toggleHighContrast},'◐ Contraste'),
         h('button', { type: 'button', 'aria-pressed': String(flagged), title: 'Marcar para revisar depois (R)', onclick: toggleFlag }, flagged ? '⚑ Revisar' : '⚐ Revisar'))),
-    h('div', { class: 'q-text', id: 'q-text' }, q.text),
+    richText(q.text, { class: 'q-text', id: 'q-text' }, 'div'),
     q.image&&h('img',{src:q.image,alt:q.imageAlt||'Imagem da questão',style:'display:block;max-width:100%;max-height:55vh;object-fit:contain;border-radius:10px'}),
     control,
     q.type==='multi'&&state.exam.feedback&&!state.feedback[q.id]&&hasAnswer(currentAnswer(q.id))&&h('button',{class:'btn secondary',disabled:state.closed||state.paused,onclick:()=>checkMultiAnswer(q)},'Confirmar resposta e ver feedback'),
     state.exam.feedback && state.feedback[q.id] && sameAnswer(state.feedback[q.id].answer,currentAnswer(q.id)) && h('div', { class: `notice ${state.feedback[q.id].correct && !feedbackIsCorrect(q,state.feedback[q.id]) ? 'warn' : ''}` },
       h('strong', {}, state.feedback[q.id].correct ? (feedbackIsCorrect(q,state.feedback[q.id]) ? 'Resposta correta!' : `Resposta correta: ${Array.isArray(state.feedback[q.id].correct)?state.feedback[q.id].correct.join(', '):state.feedback[q.id].correct}`) : 'Orientação do professor'),
-      state.feedback[q.id].explanation && h('p', {}, state.feedback[q.id].explanation)),
+      state.feedback[q.id].explanation && richText(state.feedback[q.id].explanation, {}, 'p')),
     h('div', { class: 'q-nav' },
       h('button', { class: 'btn secondary', type: 'button', disabled: state.index === 0, onclick: () => go(state.index - 1) }, '← Anterior'),
       h('button', { class: 'btn quiet', type: 'button', disabled: state.closed || state.paused || !hasAnswer(currentAnswer(q.id)), onclick: clearAnswer }, q.type === 'choice' ? 'Limpar seleção' : 'Limpar resposta'),
@@ -274,7 +276,7 @@ function setScale(delta) {
 function speakQuestion(question) {
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Leitura em voz alta não está disponível neste aparelho.');return;}
   speechSynthesis.cancel();
-  const text=[question.text,...(question.options||[])].join('. ');
+  const text=[question.text,...(question.options||[])].map(plainMath).join('. ');
   const speech=new SpeechSynthesisUtterance(text);speech.lang='pt-BR';speechSynthesis.speak(speech);
 }
 function toggleHighContrast() {

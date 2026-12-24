@@ -56,7 +56,18 @@ try {
     await send('/api/test-mode', 'POST', { action: 'enable' });
   });
   const { exams } = await admin.evaluate(() => fetch('/api/exams').then((r) => r.json()));
-  const draft = exams.find((exam) => exam.status === 'draft') || exams[0];
+  const base0 = exams.find((exam) => exam.status === 'draft') || exams[0];
+  // Prova de exemplo com fórmulas, tabela e gráfico: mostra o texto rico na tela do aluno e no editor.
+  const sample = await admin.evaluate(async (classId) => {
+    const questions = [
+      { id: 'q1', type: 'choice', text: 'Qual é a massa molar do $\\ce{H2SO4}$? Use $H = 1$, $S = 32$ e $O = 16$ (em $g\\,mol^{-1}$).', options: ['$49$', '$98$', '$96$', '$100$'], correct: '$98$', weight: 1 },
+      { id: 'q2', type: 'choice', text: 'As raízes de $x^2 - 5x + 6 = 0$ são:\n$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$', options: ['$2$ e $3$', '$-2$ e $-3$', '$1$ e $6$', '$-1$ e $-6$'], correct: '$2$ e $3$', weight: 1 },
+      { id: 'q3', type: 'text', text: 'Balanceie a reação $\\ce{H2 + O2 -> H2O}$ e explique. Um kit custa R$ 12,50.', weight: 2 },
+    ];
+    const response = await fetch('/api/exams', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: '[TESTE] Fórmulas e química', classId, questions }) });
+    return (await response.json()).exam;
+  }, base0.classId);
+  const draft = sample?.id ? sample : base0;
   const { code } = await admin.evaluate((id) => fetch(`/api/exams/${id}/open`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json()), draft.id);
   const roster = draft.classId
     ? (await admin.evaluate((id) => fetch(`/api/classes/${id}/roster`).then((r) => r.json()), draft.classId)).roster

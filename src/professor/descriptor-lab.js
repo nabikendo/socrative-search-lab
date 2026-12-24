@@ -1,6 +1,7 @@
 import { selectSection } from './settings.js';
 import { api } from '../lib/api.js';
 import { h, clear, toast } from '../lib/dom.js';
+import { richText } from '../lib/rich-text.js';
 import { SAEB_LEVELS, SAEB_SKILLS, ENEM_LEVELS, ENEM_SKILLS, MATRIX_LEVELS, MATRIX_SKILLS, findSkill, enemArea, MATRIZ_SOURCES } from '../../shared/skills.js';
 import { ENEM_AXES, ENEM_ESSAY, ENEM_SOURCE, essayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { generateDescriptorQuestion, SUPPORTED_GENERATORS } from '../../shared/descriptor-generator.js';
@@ -189,7 +190,7 @@ async function reviewQuestion(q) {
   }},'Analisar questão');
   const dialog=h('dialog',{class:'atlas-descriptor-editor'},
     h('h2',{class:'headline'},'Análise de questão por IA'),
-    h('p',{class:'caption'},q.text),
+    richText(q.text,{class:'caption'},'p'),
     outcome,
     h('div',{class:'row'},submit,h('button',{class:'btn secondary',onclick:()=>dialog.close()},'Fechar')));
   document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
@@ -198,10 +199,10 @@ function questionCard(q,draft=false){
   const keys=Array.isArray(q.correct)?q.correct:[q.correct];
   return h('article',{class:'card stack-s atlas-descriptor-question'},
     h('div',{class:'row between'},h('span',{class:'badge'},q.type==='text'?'Discursiva':'Questão objetiva'),h('span',{class:'caption'},q.skill)),
-    h('strong',{},q.text),
+    richText(q.text,{},'strong'),
     q.options?.length?h('div',{class:'atlas-descriptor-options'},q.options.map((option,index)=>h('div',
       {class:'atlas-descriptor-option'+(keys.includes(option)?' is-correct':'')},
-      String.fromCharCode(65+index)+') '+option))):null,
+      String.fromCharCode(65+index)+') ',richText(option)))):null,
     q.explanation&&h('div',{class:'notice'},'Resolução: '+q.explanation),
     h('div',{class:'row'},
       draft&&h('button',{class:'btn secondary',onclick:()=>save(q).catch(e=>toast(e.message))},'Salvar no banco'),

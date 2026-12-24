@@ -1,5 +1,6 @@
 import { api, downloadFile } from '../lib/api.js';
 import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
+import { richText } from '../lib/rich-text.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
 import { createPresencePanel } from './presence.js';
@@ -213,7 +214,7 @@ function row(r, exam) {
       const answer = r.answers[q.id];
       const auto = ['choice','multi','numeric'].includes(q.type) && q.correct !== undefined;
       return h('div', { class: 'answer-block' },
-        h('div', { class: 'q' }, `${i + 1}. ${q.text}`),
+        h('div', { class: 'q' }, `${i + 1}. `, richText(q.text)),
         h('div', { class: answer ? 'a' : 'a empty' }, answer || 'Sem resposta'),
         auto ? h('div', { class: 'caption' }, feedbackText(q,answer))
           : h('label', { class: 'row caption' }, 'Nota (0 a ' + formatScore(q.weight) + ')',

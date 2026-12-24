@@ -7,6 +7,7 @@ import { printExam } from './print.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { fillRichText, hasMath } from '../lib/rich-text.js';
 
 let root;
 let timer;
@@ -326,24 +327,45 @@ function scheduleCard(m) {
 }
 
 function questionText(question, index, locked) {
-  const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado',
-    'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); } });
+  // Pré-visualização das fórmulas ($…$), do jeito que o aluno vai ver; some quando o enunciado não tem fórmula.
+  const preview = h('div', { class: 'math-preview', 'aria-live': 'polite', hidden: true });
+  let previewTimer;
+  const refreshPreview = () => {
+    const show = hasMath(question.text) || (question.options || []).some(hasMath);
+    preview.hidden = !show;
+    if (!show) return;
+    const options = (question.options || []).filter((option) => String(option).trim());
+    preview.replaceChildren(h('span', { class: 'caption' }, 'Como o aluno vê'), fillRichText(h('div', { class: 'math-preview-text' }), question.text),
+      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : null);
+  };
+  const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado (fórmulas entre $, por exemplo $x^2$ ou $\\ce{H2O}$)',
+    'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); clearTimeout(previewTimer); previewTimer = setTimeout(refreshPreview, 250); } });
   const insert = (value) => {
     input.setRangeText(value, input.selectionStart, input.selectionEnd, 'end');
     question.text = input.value;
     touch();
+    refreshPreview();
     input.focus();
   };
-  return h('div', { class: 'stack-s' }, input, !locked && h('div', { class: 'row' },
+  refreshPreview();
+  return h('div', { class: 'stack-s' }, input, preview, !locked && h('div', { class: 'row math-tools' },
+    h('button', { class: 'btn quiet', title: 'Escreva em LaTeX: x^2, \\frac{a}{b}, \\sqrt{x}, \\Delta H', onclick: async () => {
+      const value = await askText('Fórmula em LaTeX (ex.: x^2 + 3x - 4 = 0, \\frac{n}{V}, \\Delta H = -286\\,kJ)');
+      if (value?.trim()) insert(`$${value.trim()}$`);
+    } }, 'Fórmula'),
+    h('button', { class: 'btn quiet', title: 'Fórmulas e reações químicas com índices automáticos', onclick: async () => {
+      const value = await askText('Fórmula ou reação química (ex.: H2SO4, 2 H2 + O2 -> 2 H2O, Fe^3+)');
+      if (value?.trim()) insert(`$\\ce{${value.trim().replace(/[{}]/g, '')}}$`);
+    } }, 'Química'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const top = await askText('Numerador');
       if (!top) return;
       const bottom = await askText('Denominador');
-      if (bottom) insert(`(${top})⁄(${bottom})`);
+      if (bottom) insert(`$\\frac{${top}}{${bottom}}$`);
     } }, 'Fração'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const value = await askText('Expressão dentro da raiz');
-      if (value) insert(`√(${value})`);
+      if (value) insert(`$\\sqrt{${value}}$`);
     } }, 'Raiz'),
     h('button', { class: 'btn quiet', onclick: async () => {
       const value = await askText('Expoente inteiro');

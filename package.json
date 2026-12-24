@@ -25,6 +25,7 @@
     "electron-builder": "^26.0.0",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
+    "katex": "^0.16.47",
     "pdfjs-dist": "5.4.149",
     "qrcode-generator": "^2.0.4",
     "vite": "^6.1.0"
