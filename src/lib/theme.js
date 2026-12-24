@@ -7,6 +7,21 @@ const themes = ['auto', 'light', 'dark'];
 const sizes = ['small', 'medium', 'large'];
 const read = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage may be disabled */ } };
+// No aplicativo Android, a aparência é do aparelho: escolhida nos Ajustes do app, na prova ou no painel, vale nos três.
+const DEVICE_KEYS = { theme: KEY, fontSize: FONT, highContrast: CONTRAST, compact: COMPACT };
+export function isDeviceAppearance(field) { return field in DEVICE_KEYS && typeof globalThis.AtlasApp?.setAppearance === 'function'; }
+export function deviceAppearance() {
+  let chosen = {};
+  try { chosen = JSON.parse(globalThis.AtlasApp?.appearance?.() || '{}') || {}; } catch { /* app antigo ou resposta estranha: segue a página */ }
+  return Object.fromEntries(Object.keys(DEVICE_KEYS).filter((field) => chosen[field] !== undefined).map((field) => [field, chosen[field]]));
+}
+export function rememberOnDevice(partial) {
+  const own = Object.fromEntries(Object.entries(partial).filter(([field]) => isDeviceAppearance(field)));
+  if (Object.keys(own).length) globalThis.AtlasApp.setAppearance(JSON.stringify(own));
+}
+function adoptDeviceAppearance() {
+  for (const [field, value] of Object.entries(deviceAppearance())) save(DEVICE_KEYS[field], String(value));
+}
 export function getAppearance() {
   const theme = read(KEY, 'auto');
   const fontSize = read(FONT, 'medium');
@@ -17,7 +32,10 @@ export function getAppearance() {
 export function applySavedTheme() {
   const settings = getAppearance();
   const root = document.documentElement;
-  if (settings.theme === 'auto') root.removeAttribute('data-theme');
+  // app aberto com outro tema: "Automático" precisa dizer qual é o do sistema (o prefers-color-scheme é o do app)
+  const system = settings.theme === 'auto' ? globalThis.AtlasApp?.systemTheme?.() : '';
+  if (system === 'light' || system === 'dark') root.dataset.theme = system;
+  else if (settings.theme === 'auto') root.removeAttribute('data-theme');
   else root.dataset.theme = settings.theme;
   root.dataset.fontSize = settings.fontSize;
   root.toggleAttribute('data-high-contrast', settings.highContrast);
@@ -30,7 +48,9 @@ export function applySavedTheme() {
   window.dispatchEvent(new CustomEvent('atlas:appearance-changed', { detail: settings }));
   return settings;
 }
-export function setAppearance(partial) {
+// remember: false quando a mudança não foi escolha de quem usa este aparelho (preferência vinda do servidor).
+export function setAppearance(partial, { remember = true } = {}) {
+  if (remember) rememberOnDevice(partial);
   if (partial.theme !== undefined && themes.includes(partial.theme)) save(KEY, partial.theme);
   if (partial.fontSize !== undefined && sizes.includes(partial.fontSize)) save(FONT, partial.fontSize);
   for (const [field, key] of [['highContrast', CONTRAST], ['compact', COMPACT], ['presentation', PRESENT]]) {
@@ -43,6 +63,7 @@ export function toggleTheme() {
   return setAppearance({ theme: themes[(themes.indexOf(current) + 1) % themes.length] }).theme;
 }
 export function initializeThemeButton() {
+  adoptDeviceAppearance();
   applySavedTheme();
   for (const button of document.querySelectorAll('[data-theme-toggle]')) button.addEventListener('click', toggleTheme);
 }

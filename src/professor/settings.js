@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { setAppearance } from '../lib/theme.js';
+import { deviceAppearance, isDeviceAppearance, setAppearance } from '../lib/theme.js';
 import { h, clear } from '../lib/dom.js';
 import { notice } from './settings-kit.js';
 
@@ -55,6 +55,8 @@ async function save(key, value) {
   const before = { ...preferences };
   preferences[key] = value;
   if (appearanceKeys.has(key)) setAppearance({ [key]: value });
+  // no app Android, a aparência é deste aparelho: não muda o computador nem os outros
+  if (isDeviceAppearance(key)) { status('Preferência salva neste aparelho.'); return; }
   try { preferences = await api('/api/teacher-settings', { method: 'PUT', body: { [key]: value } }); status('Preferência salva.'); }
   catch (error) { preferences = before; if (appearanceKeys.has(key)) setAppearance({ [key]: before[key] }); status('Erro ao salvar: ' + error.message); showSection(current); }
 }
@@ -91,7 +93,8 @@ async function renderAbout(target) {
 
 // Seções pesadas são carregadas só quando abertas (o painel do professor continua leve).
 const renderers = {
-  appearance: async (target) => clear(target, group('Aparência', appearance.map(setting))),
+  appearance: async (target) => clear(target, group('Aparência', appearance.map(setting)),
+    isDeviceAppearance('theme') && h('p', { class: 'caption' }, 'Tema, fonte, contraste e modo compacto valem só neste aparelho. Também ficam nos Ajustes do aplicativo.')),
   exams: async (target) => clear(target, group('Padrões das provas novas', examDefaults.map(setting))),
   about: renderAbout,
   profiles: async (target) => (await import('./settings-profiles.js')).render(target, { status }),
@@ -144,8 +147,9 @@ function render() { return current ? showSection(current) : renderHome(); }
 export async function activate() {
   try {
     preferences = await api('/api/teacher-settings');
-    // As preferências do servidor são a referência do perfil do professor.
-    setAppearance(Object.fromEntries([...appearanceKeys].map((key) => [key, preferences[key]])));
+    // As preferências do servidor são a referência do perfil do professor; no app Android, vale antes o que foi escolhido no aparelho.
+    preferences = { ...preferences, ...deviceAppearance() };
+    setAppearance(Object.fromEntries([...appearanceKeys].map((key) => [key, preferences[key]])), { remember: false });
     await render();
   } catch (error) { clear(root, h('p', { class: 'error', role: 'alert' }, error.message)); }
 }

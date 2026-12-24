@@ -21,7 +21,7 @@ test('o app procura a versão nova no mesmo repositório e com o mesmo nome de A
 });
 
 test('com o Atlas ligado no celular, o app não oferece baixar a versão nova', () => {
-  const offer = java('MainActivity').split('private void offerUpdate()')[1].split('private void toggleServer()')[0];
+  const offer = java('Updater').split('private void offerUpdate()')[1];
   const guard = offer.indexOf('AtlasServer.State.RUNNING');
   assert.ok(guard > 0 && guard < offer.indexOf('ACTION_VIEW'));
   assert.match(offer.slice(guard, offer.indexOf('ACTION_VIEW')), /return;/);
@@ -29,5 +29,6 @@ test('com o Atlas ligado no celular, o app não oferece baixar a versão nova', 
 
 test('trocar o endereço da consulta só vale no app de teste (debug)', () => {
   const hook = java('MainActivity').split('private void testHook(Intent intent)')[1];
-  assert.ok(hook.indexOf('FLAG_DEBUGGABLE') < hook.indexOf('atlas_versoes'));
+  assert.ok(hook.indexOf('!debuggable()) return;') > 0 && hook.indexOf('!debuggable()) return;') < hook.indexOf('atlas_versoes'));
+  assert.match(java('HigActivity'), /boolean debuggable\(\) \{\s+return [^;]*FLAG_DEBUGGABLE\) != 0;/);
 });

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../src/lib/theme.js', import.meta.url), 'utf8')
   .replaceAll('export function ', 'function ');
-function harness(initial = {}) {
+function harness(initial = {}, AtlasApp) {
   const values = new Map(Object.entries(initial));
   const attrs = new Map();
   const root = {
@@ -17,8 +17,8 @@ function harness(initial = {}) {
   const document = { documentElement:root, querySelectorAll:()=>[] };
   const localStorage = { getItem:key=>values.get(key)??null, setItem:(key,value)=>values.set(key,value) };
   const window = { dispatchEvent(){} };
-  const context = vm.createContext({ document, localStorage, window, CustomEvent:class { constructor(type,options){this.type=type;this.detail=options.detail;} } });
-  vm.runInContext(source+'\nthis.api={getAppearance,setAppearance,applySavedTheme,toggleTheme}',context);
+  const context = vm.createContext({ AtlasApp, document, localStorage, window, CustomEvent:class { constructor(type,options){this.type=type;this.detail=options.detail;} } });
+  vm.runInContext(source+'\nthis.api={getAppearance,setAppearance,applySavedTheme,toggleTheme,initializeThemeButton,isDeviceAppearance}',context);
   return { ...context.api,root,attrs,values };
 }
 test('theme cycle light → dark → auto → light',()=>{
@@ -46,4 +46,47 @@ test('presentation independent of selected theme',()=>{
   h.setAppearance({presentation:true});
   assert.equal(h.root.dataset.theme,'light');
   assert.equal(h.attrs.has('data-presentation'),true);
+});
+
+// O app Android guarda a aparência do aparelho e conversa com a página por AtlasApp (ver Appearance.java).
+function phone(chosen = {}, system = '') {
+  const app = { chosen: { ...chosen }, appearance: () => JSON.stringify(app.chosen), setAppearance: (json) => { Object.assign(app.chosen, JSON.parse(json)); }, systemTheme: () => system };
+  return app;
+}
+test('no app Android, a escolha feita na tela inicial vale na página, mesmo com outra guardada nela', () => {
+  const h = harness({ 'atlas.theme': 'light' }, phone({ theme: 'dark', fontSize: 'large' }));
+  h.initializeThemeButton();
+  assert.equal(h.root.dataset.theme, 'dark');
+  assert.equal(h.root.dataset.fontSize, 'large');
+});
+test('no app Android, o que nunca foi escolhido no aparelho segue a página', () => {
+  const h = harness({ 'atlas.theme': 'dark' }, phone({ compact: true }));
+  h.initializeThemeButton();
+  assert.equal(h.root.dataset.theme, 'dark');
+  assert.equal(h.attrs.has('data-compact'), true);
+});
+test('mudar na prova ou no painel guarda no aparelho; a preferência do servidor e o modo apresentação, não', () => {
+  const app = phone();
+  const h = harness({}, app);
+  h.setAppearance({ theme: 'light', fontSize: 'large', highContrast: true, compact: false, presentation: true }, { remember: false });
+  assert.deepEqual(app.chosen, {});
+  h.setAppearance({ theme: 'dark', presentation: true });
+  assert.deepEqual(app.chosen, { theme: 'dark' });
+  assert.equal(h.isDeviceAppearance('presentation'), false);
+});
+test('app aberto no escuro com o sistema no claro: voltar para Automático mostra o claro', () => {
+  const h = harness({}, phone({ theme: 'dark' }, 'light'));
+  h.initializeThemeButton();
+  assert.equal(h.root.dataset.theme, 'dark');
+  h.setAppearance({ theme: 'auto' });
+  assert.equal(h.root.dataset.theme, 'light');
+});
+test('app Android antigo ou resposta estranha: a página continua como antes', () => {
+  for (const app of [{ download() {} }, { appearance: () => 'x', setAppearance() {} }, { appearance: () => 'null', setAppearance() {} }]) {
+    const h = harness({ 'atlas.theme': 'dark' }, app);
+    h.initializeThemeButton();
+    h.setAppearance({ fontSize: 'small' });
+    assert.equal(h.root.dataset.theme, 'dark');
+    assert.equal(h.root.dataset.fontSize, 'small');
+  }
 });

@@ -6,9 +6,11 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -17,6 +19,7 @@ import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -54,6 +57,16 @@ public class WebActivity extends Activity {
     private boolean student;
     private ValueCallback<Uri[]> chooser;
     private String pendingDownload;
+    /** A página já leu a aparência do app; as de um Atlas mais antigo no computador não leem. */
+    private volatile boolean pageAdopted;
+
+    /** Abre no tema escolhido no app. A letra fica com a página, que aumenta a dela. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        Configuration changes = Appearance.override(base, false);
+        if (changes != null) applyOverrideConfiguration(changes);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,7 +89,7 @@ public class WebActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(false);
-        // a página sabe que está no app (tema escuro do sistema já chega pelo prefers-color-scheme)
+        // a página sabe que está no app; o tema chega pelo prefers-color-scheme e pela ponte (Bridge.appearance)
         settings.setUserAgentString(settings.getUserAgentString() + " AtlasAndroid");
         CookieManager.getInstance().setAcceptCookie(true);
         web.addJavascriptInterface(new Bridge(), "AtlasApp");
@@ -88,6 +101,14 @@ public class WebActivity extends Activity {
                 if (sameServer(uri)) return false;
                 openOutside(uri);
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) { pageAdopted = false; }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (!pageAdopted && sameServer(Uri.parse(url))) view.evaluateJavascript(adoptScript(), null);
             }
 
             @Override
@@ -125,7 +146,35 @@ public class WebActivity extends Activity {
     }
 
     private boolean darkMode() {
-        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return Appearance.night(getResources().getConfiguration());
+    }
+
+    /** O mesmo que src/lib/theme.js faz ao abrir, para o Atlas do computador de uma versão que ainda não conhece o app. */
+    private String adoptScript() {
+        return "(function(a){var k={theme:'atlas.theme',fontSize:'atlas.fontsize',highContrast:'atlas.highcontrast',compact:'atlas.compact'},r=document.documentElement;"
+            + "for(var n in a)try{localStorage.setItem(k[n],String(a[n]))}catch(e){}"
+            + "if(a.theme==='auto')r.removeAttribute('data-theme');else if(a.theme)r.setAttribute('data-theme',a.theme);"
+            + "if(a.fontSize)r.setAttribute('data-font-size',a.fontSize);"
+            + "if('highContrast' in a)r.toggleAttribute('data-high-contrast',a.highContrast);"
+            + "if('compact' in a)r.toggleAttribute('data-compact',a.compact);"
+            + "})(" + Appearance.read(this) + ")";
+    }
+
+    /** O tema mudou dentro da página: as barras do sistema acompanham na hora, sem recarregar a prova. */
+    private void paintBars() {
+        if (isFinishing() || isDestroyed()) return;
+        String theme = Appearance.text(Appearance.read(this), Appearance.THEME, "auto");
+        boolean dark = "auto".equals(theme) ? Appearance.systemNight(this) : "dark".equals(theme);
+        Configuration config = new Configuration();
+        config.uiMode = (getResources().getConfiguration().uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        config.fontScale = getResources().getConfiguration().fontScale;
+        Context look = createConfigurationContext(config);
+        getWindow().setStatusBarColor(look.getColor(R.color.atlas_bar));
+        getWindow().setNavigationBarColor(look.getColor(R.color.atlas_grouped));
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(dark ? decor.getSystemUiVisibility() & ~light : decor.getSystemUiVisibility() | light);
+        if (web != null) web.setBackgroundColor(look.getColor(R.color.atlas_grouped));
     }
 
     /** Página sem conexão, no mesmo visual do Atlas (claro ou escuro). */
@@ -177,6 +226,27 @@ public class WebActivity extends Activity {
             if (!sameServer(uri) || uri.getPath() == null || !uri.getPath().startsWith("/api/")) return false;
             runOnUiThread(() -> WebActivity.this.download(url));
             return true;
+        }
+
+        /** O que foi escolhido neste aparelho, em JSON: {"theme":"dark"}. Só aparência, nada da prova ou do professor. */
+        @JavascriptInterface
+        public String appearance() {
+            pageAdopted = true;
+            return Appearance.read(WebActivity.this);
+        }
+
+        /** Tema mudado na prova ou no painel: fica guardado também no app. */
+        @JavascriptInterface
+        public void setAppearance(String change) {
+            Appearance.save(WebActivity.this, change);
+            runOnUiThread(WebActivity.this::paintBars);
+        }
+
+        /** O tema do sistema, quando esta tela abriu com outro; vazio se o prefers-color-scheme já é o do sistema. */
+        @JavascriptInterface
+        public String systemTheme() {
+            boolean system = Appearance.systemNight(WebActivity.this);
+            return system == darkMode() ? "" : system ? "dark" : "light";
         }
 
         @JavascriptInterface
@@ -329,7 +399,7 @@ public class WebActivity extends Activity {
             return;
         }
         new AlertDialog.Builder(this)
-            .setMessage(student ? "Sair da prova? As respostas já salvas continuam guardadas." : "Voltar para a tela inicial do Atlas?")
+            .setMessage(student ? "Sair da prova? As respostas já salvas continuam guardadas." : "Sair do painel e voltar para o aplicativo?")
             .setNegativeButton(student ? "Ficar" : "Cancelar", null)
             .setPositiveButton(student ? "Sair" : "Voltar", (dialog, which) -> finish())
             .show();

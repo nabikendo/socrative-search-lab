@@ -77,7 +77,10 @@ async function showApp() {
   sessionStorage.removeItem('atlas.loggedOut');
   syncTestBanner();
   const { roster: students } = await api('/api/roster');
-  openTab(location.hash.slice(1) in tabs ? location.hash.slice(1) : students.length ? 'inicio' : 'turma');
+  // o app Android abre direto numa seção: #configuracoes/backup
+  const [tab, section] = location.hash.slice(1).split('/');
+  if (tab === 'configuracoes' && section) selectSection(section);
+  openTab(Object.hasOwn(tabs, tab) ? tab : students.length ? 'inicio' : 'turma');
   maybeWelcome({ goto: openTab, selectSection });
 }
 

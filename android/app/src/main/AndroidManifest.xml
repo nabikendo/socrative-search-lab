@@ -33,6 +33,12 @@
         </activity>
 
         <activity
+            android:name=".SettingsActivity"
+            android:label="Ajustes do Atlas"
+            android:parentActivityName=".MainActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".WebActivity"
             android:theme="@style/Theme.Atlas.Web"
             android:exported="false"

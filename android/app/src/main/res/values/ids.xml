@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Com id, o Android devolve a posição da tela e o endereço digitado quando a tela é refeita (tema novo, girar o aparelho). -->
+<resources>
+    <item type="id" name="tela" />
+    <item type="id" name="endereco" />
+</resources>

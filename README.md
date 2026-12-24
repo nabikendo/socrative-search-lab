@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.7.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.7.0](#novidades-da-versão-170): visual no padrão Apple, fórmulas, tabelas e gráficos nas questões, cartões com QR Code, correção de prova de papel pela câmera e o Atlas rodando só no celular. Em teste (beta): a [1.8.0](#novidades-da-versão-180-beta), com prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada e simulado do ENEM.
+**Versão atual: 1.8.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.8.0](#novidades-da-versão-180): prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada, simulado do ENEM e, no celular, aviso de versão nova e ajustes sem ligar o Atlas.
 
 ---
 
@@ -35,7 +35,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.8.0 (beta)](#novidades-da-versão-180-beta)
+12. [Novidades da versão 1.8.0](#novidades-da-versão-180)
 13. [Novidades da versão 1.7.0](#novidades-da-versão-170)
 14. [Novidades da versão 1.6.0](#novidades-da-versão-160)
 15. [Novidades da versão 1.5.1](#novidades-da-versão-151)
@@ -101,7 +101,9 @@ Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`
 
 A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). O aplicativo só abre páginas do computador do professor. Requer Android 8 ou mais novo.
 
-**Versão nova:** com Internet, o aplicativo consulta esta página de Releases uma vez por dia e mostra **Atlas … disponível: atualizar** no alto da tela inicial. Toque em **Baixar**, abra o arquivo e confirme a instalação por cima da atual, sem apagar o aplicativo: as provas, turmas e respostas do celular continuam. Para consultar na hora, use **Aplicativo › Buscar atualização**. Se o Atlas estiver ligado no próprio celular, ele pede para desligar antes, para não derrubar os alunos.
+**Ajustes:** a engrenagem no alto da tela inicial (ou **Ajustes**, no fim dela) abre sem ligar o Atlas. Ali ficam o tema (automático, claro ou escuro), o tamanho da letra, o alto contraste, o modo compacto, **Buscar atualização** e as novidades das versões. A aparência vale só neste aparelho e também na prova e no painel abertos pelo aplicativo. Os ajustes guardados com as provas e as turmas (provas, inteligência artificial, segurança, rede, backup, limpeza e modo de teste) aparecem na lista, e o toque oferece ligar o Atlas no celular ou abrir o do computador, com o PIN. Os perfis só existem no Atlas do computador.
+
+**Versão nova:** com Internet, o aplicativo consulta esta página de Releases uma vez por dia e mostra **Atlas … disponível: atualizar** no alto da tela inicial. Toque em **Baixar**, abra o arquivo e confirme a instalação por cima da atual, sem apagar o aplicativo: as provas, turmas e respostas do celular continuam. Para consultar na hora, use **Ajustes › Buscar atualização**. Se o Atlas estiver ligado no próprio celular, ele pede para desligar antes, para não derrubar os alunos.
 
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
@@ -263,7 +265,7 @@ As configurações abrem numa **grade de cartões agrupados**, como os Ajustes d
 | Rede e segurança | Segurança · Rede e sobre |
 | Dados | Backup e privacidade · Limpeza · Modo de teste |
 
-- **Aparência:** tema, tamanho da fonte, alto contraste, modo compacto e modo apresentação (chaves liga/desliga).
+- **Aparência:** tema, tamanho da fonte, alto contraste, modo compacto e modo apresentação (chaves liga/desliga). No aplicativo Android, só o modo apresentação é do perfil; o resto vale naquele aparelho.
 - **Provas:** tempo padrão, embaralhar, gabarito após o envio e som ao receber entrega.
 - **Backup e privacidade:** **Baixar backup agora** gera um único arquivo `.atlas` com turmas, provas, respostas e anexos; **Restaurar…** devolve tudo a esse estado (antes da troca o Atlas guarda uma cópia do estado atual). Também ficam aqui as cópias automáticas (frequência e quantidade), o histórico de ações e a anonimização de registros antigos.
 - **Perfis** (aplicativo para computador): cada professor tem seu perfil, com turmas, alunos, avaliações, resultados, preferências e IA separados. Dá para criar, renomear, trocar o PIN, abrir e excluir perfis. Ao excluir, o Atlas oferece salvar uma cópia `.atlas` em `Documentos\Atlas\PerfisExcluidos`.
@@ -434,9 +436,9 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
 
-## Novidades da versão 1.8.0 (beta)
+## Novidades da versão 1.8.0
 
-Versão de teste: só chega sozinha a quem usa o canal **Pré-lançamentos beta**. No celular, instale o APK da página desta versão.
+> **Ainda sem teste em uso real:** o envio direto das notas para uma planilha Google, que o Google pode recusar (copiar e colar a coluna não depende disso), e o aplicativo num celular de verdade (os testes foram num celular virtual). Quem já usa o aplicativo 1.7.0 no celular precisa baixar o APK desta versão à mão; o aviso de versão nova começa a partir dela.
 
 - **Prova de recuperação:** em **Resultados**, o Atlas ordena as questões que a turma menos acertou, e você cria um rascunho com as que escolher.
 - **Notas na planilha:** leva as notas para a coluna da sua planilha Google, na aba da turma, e mostra o que vai mudar antes de gravar. Se preferir não ligar nada, copie a coluna pronta e cole. **Teste primeiro numa cópia da planilha.**
@@ -444,6 +446,7 @@ Versão de teste: só chega sozinha a quem usa o canal **Pré-lançamentos beta*
 - **Prova adaptada:** letra maior, alto contraste e tempo extra por aluno, sem que a turma perceba, também na folha impressa. Ao encerrar, quem tem tempo extra pode continuar.
 - **Simulado do ENEM:** tempo contado a partir da abertura, entrega automática no fim e acertos por área, da turma e de cada aluno. São acertos, não a nota do ENEM (TRI).
 - **Aviso de versão nova no celular:** o app Android avisa quando sai uma versão final do Atlas. Versões de teste não geram aviso.
+- **Ajustes sem ligar o Atlas:** no app Android, a engrenagem da tela inicial abre a aparência, a atualização e a lista do que precisa do Atlas ligado. O tema e a letra escolhidos ali valem também na prova e no painel.
 
 ## Novidades da versão 1.7.0
 
