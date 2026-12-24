@@ -4,6 +4,8 @@ import { ENEM_AREAS, areaOf } from './enem-import.js';
 
 // Nomes curtos, na ordem em que as áreas aparecem no exame.
 export const AREA_SHORT = { LC: 'Linguagens', CH: 'Ciências Humanas', CN: 'Ciências da Natureza', MT: 'Matemática' };
+// Para colunas estreitas (a tabela por aluno precisa caber no celular).
+export const AREA_ABBR = { LC: 'Ling.', CH: 'Hum.', CN: 'Nat.', MT: 'Mat.' };
 export const NOT_ENEM_SCORE = 'São acertos, não a nota do ENEM. A nota oficial usa a TRI, que o Atlas não calcula.';
 
 // Tempos do ENEM 2026, conforme o Inep: 5h30 no 1º dia (com a redação) e 5h no 2º dia (90 questões).

@@ -328,6 +328,8 @@ try {
     await page.locator('dialog.ask-dialog').getByRole('button', { name: 'Abrir para os alunos' }).click();
     await page.waitForSelector('.open-banner');
     await settle(page);
+    await page.locator('.open-banner').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await settle(page);
     await shot(page, 'simulado-professor-aberta', false);
     const { exam } = await page.evaluate((id) => fetch(`/api/exams/${id}`).then((r) => r.json()), mock.id);
     console.log(`Simulado: ${exam.durationMinutes} min; áreas ${exam.questions.map((item) => item.area || item.skill).join(' ')}`);
@@ -364,10 +366,13 @@ try {
       const results = await open(device);
       await results.evaluate((id) => sessionStorage.setItem('atlas.resultsExam', id), mock.id);
       await goto(results, 'resultados');
-      await results.locator('.area-insights').scrollIntoViewIfNeeded();
+      await results.setViewportSize({ width: VIEWPORTS[device].viewport.width, height: 1500 }); // o cartão inteiro numa imagem
+      await results.locator('.area-insights').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
       await settle(results);
-      await results.locator('.area-insights').screenshot({ path: path.join(out, `simulado-${device}-areas.jpg`), type: 'jpeg', quality: 70 });
-      await shot(results, `simulado-${device}-resultados`, device === 'computador');
+      await shot(results, `simulado-${device}-areas`, false);
+      const clipped = await results.$eval('.area-table', (el) => el.scrollWidth - el.parentElement.clientWidth);
+      console.log(`Simulado, tabela por área (${device}): ${clipped > 0 ? `${clipped}px fora da tela` : 'cabe inteira'}`);
+      await results.setViewportSize(VIEWPORTS[device].viewport);
       if (device === 'celular') { await goto(results, 'prova'); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
       await results.context().close();
     }

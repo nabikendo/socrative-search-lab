@@ -189,3 +189,9 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 .paper-answer.attention .paper-number { color: var(--warn, #a35200); }
 .paper-number { min-width: 2ch; font-weight: 600; font-variant-numeric: tabular-nums; }
 .paper-close { justify-content: flex-end; }
+
+/* Acertos por área de cada aluno: as quatro áreas cabem na tela do celular. */
+#app .area-table { font-size: 14px; }
+#app .area-table :is(th, td) { min-width: 0; padding: 8px 6px; text-align: center; white-space: normal; font-variant-numeric: tabular-nums; }
+#app .area-table th:first-child { padding-left: 12px; text-align: left; overflow-wrap: anywhere; }
+#app .area-table small { display: block; font-weight: 400; color: var(--text-2); }
