@@ -56,6 +56,12 @@ android {
     }
 }
 
+// Só para os testes: o aplicativo continua sem bibliotecas externas.
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

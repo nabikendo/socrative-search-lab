@@ -103,7 +103,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           bash scripts/android-prepare.sh x86_64
-          gradle -p android assembleDebug --no-daemon
+          gradle -p android testDebugUnitTest assembleDebug --no-daemon
       - name: Ativar a aceleração do emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -115,7 +115,16 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash scripts/android-emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk
+          script: |
+            bash scripts/android-emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk
+            bash scripts/android-update-test.sh android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aviso-de-versao-nova
+          path: capturas-android/
+          if-no-files-found: ignore
+          retention-days: 14
 
   release-apk:
     needs: build-apk
