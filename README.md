@@ -216,7 +216,7 @@ As turmas aparecem numa **grade de cartões**; toque numa turma para ver a lista
 
 Na aba **Turma**, abra o **⋯** do aluno e toque em **Adaptações**. Dá para combinar:
 
-- **Tempo extra**, de 0 a 180 minutos. Conta depois do fim da prova para a turma. Em prova agendada, é o horário de encerramento. Em prova aberta na hora, é quando você toca em **Encerrar prova**: o Atlas avisa que há tempo extra em andamento e você escolhe **Encerrar e manter o tempo extra** ou **Encerrar para todos**.
+- **Tempo extra**, de 0 a 180 minutos. Conta depois do fim da prova para a turma. Em prova agendada, é o horário de encerramento. Em prova aberta na hora, é quando você toca em **Encerrar prova**: o Atlas avisa que há tempo extra em andamento e você escolhe **Manter o tempo extra** (para só a turma) ou **Encerrar para todos**.
 - **Letra maior** na tela da prova. No papel, **Mais ações › Imprimir com letra maior** imprime a prova em letra 18, uma cópia por aluno da turma que usa essa opção, e a folha de respostas desse aluno já sai com os textos maiores. A câmera lê do mesmo jeito. Prova feita só de PDF anexado não é ampliada na impressão; na tela, o PDF abre com zoom.
 - **Contraste alto** na tela da prova.
 

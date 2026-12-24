@@ -237,6 +237,9 @@ try {
     const first = await enter(phone, adapted);
     await first.getByLabel('Aumentar a letra').click();
     await shot(first, 'adaptada-celular-aluno', false);
+    await first.getByLabel('Questão 4', { exact: true }).click();
+    await settle(first);
+    await shot(first, 'adaptada-celular-aluno-grafico', true);
     console.log(`Letra com adaptação, depois de um toque em A+: ${await fontOf(first)}`);
     await first.locator('#submit').click();
     await first.locator('#submit-confirm').click();
@@ -268,7 +271,7 @@ try {
     await page.waitForSelector('dialog.ask-dialog[open]');
     await settle(page);
     await shot(page, 'adaptada-professor-encerrar', false);
-    await page.getByRole('button', { name: 'Encerrar e manter o tempo extra' }).click();
+    await page.getByRole('button', { name: 'Manter o tempo extra' }).click();
     await extra.waitForSelector('#hud-time:not([hidden])', { timeout: 15000 });
     await second.waitForSelector('#banner:not([hidden])', { timeout: 15000 });
     await settle(page);

@@ -299,7 +299,7 @@ async function closeForStudents(m) {
     if (!await askYesNo(`${plural(running, 'prova ainda está', 'provas ainda estão')} no prazo. Encerrar mesmo assim?`, { title: 'Encerrar prova', okLabel: 'Encerrar', danger: true })) return;
   } else if (running) {
     keepExtraTime = await askChoice(`${plural(running, 'prova ainda tem', 'provas ainda têm')} tempo extra (até ${minutes} min).`, [
-      { label: 'Encerrar e manter o tempo extra', value: true }, { label: 'Encerrar para todos', value: false, danger: true }], { title: 'Encerrar prova' });
+      { label: 'Manter o tempo extra', value: true }, { label: 'Encerrar para todos', value: false, danger: true }], { title: 'Encerrar prova' });
     if (keepExtraTime === null) return;
   }
   await api(`/api/exams/${m.id}/close`, { method: 'POST', body: { keepExtraTime } });
@@ -383,7 +383,7 @@ function questionText(question, index, locked) {
     if (!show) return;
     const options = (question.options || []).filter((option) => String(option).trim());
     preview.replaceChildren(h('span', { class: 'caption' }, 'Como o aluno vê'), fillRichText(h('div', { class: 'math-preview-text' }), question.text),
-      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : null);
+      options.length ? h('ol', { class: 'math-preview-options' }, options.map((option) => fillRichText(h('li'), option))) : '');
   };
   const input = h('textarea', { value: question.text, disabled: locked, placeholder: 'Enunciado (fórmulas entre $, por exemplo $x^2$ ou $\\ce{H2O}$)',
     'aria-label': `Enunciado da questão ${index + 1}`, oninput: (event) => { question.text = event.target.value; touch(); clearTimeout(previewTimer); previewTimer = setTimeout(refreshPreview, 250); } });

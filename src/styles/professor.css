@@ -49,7 +49,8 @@
   #print-sheet img { max-width: 100%; max-height: 160pt; }
   .print-copy + .print-copy { break-before: page; }
   /* letra ampliada: 18 pt, linhas mais altas e figuras maiores */
-  body.printing #print-sheet.print-large { font-size: 18pt; line-height: 1.6; }
+  body.printing #print-sheet.print-large { font-size: 18pt; line-height: 1.6; --fs: 1.4; }
+  #print-sheet.print-large .chart-lines { max-width: none; }
   #print-sheet.print-large h1 { font-size: 22pt; }
   #print-sheet.print-large .print-q { margin-bottom: 22pt; }
   #print-sheet.print-large .print-opts li + li { margin-top: 6pt; }
