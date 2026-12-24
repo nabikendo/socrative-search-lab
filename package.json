@@ -69,8 +69,8 @@
       "provider": "github",
       "owner": "nabikendo",
       "repo": "socrative-search-lab",
-      "channel": "beta",
-      "releaseType": "prerelease"
+      "channel": "latest",
+      "releaseType": "release"
     },
     "generateUpdatesFilesForAllChannels": true,
     "asar": true,
