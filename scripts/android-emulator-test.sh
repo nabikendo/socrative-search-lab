@@ -6,15 +6,29 @@ APK="${1:?caminho do APK}"
 PKG=br.com.atlas.provas
 adb install -r "$APK"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+# o Node do app roda sozinho? (mesma pasta e mesmas bibliotecas que o serviço usa)
+LIBDIR="$(dirname "$(adb shell pm path "$PKG" | head -1 | sed 's/^package://' | tr -d '\r')")/lib/x86_64"
+echo "Bibliotecas em $LIBDIR"
+cat > /tmp/atlas-node-check.sh <<CHECK
+export LD_LIBRARY_PATH=$LIBDIR HOME=/data/data/$PKG/files TMPDIR=/data/data/$PKG/cache
+$LIBDIR/libatlasnode.so -e 'const s = require("node:sqlite"); const d = new s.DatabaseSync(":memory:"); console.log("Node", process.version, "sqlite", d.prepare("select 1 as x").get().x, new Intl.DurationFormat("pt-BR").format({ minutes: 2 }))'
+echo "saída do node: \$?"
+CHECK
+adb shell "run-as $PKG sh" < /tmp/atlas-node-check.sh || echo "O Node do app não rodou direto."
 adb shell am start -W -n "$PKG/.MainActivity" --ez atlas_ligar true
 adb forward tcp:8080 tcp:8080
-log() { adb shell run-as "$PKG" cat files/atlas-servidor.log 2>/dev/null | tail -40 || true; }
+log() {
+  echo "--- arquivos do app"; adb shell run-as "$PKG" ls -la files files/dados 2>&1 | head -30 || true
+  echo "--- log do servidor"; adb shell run-as "$PKG" cat files/atlas-servidor.log 2>&1 | tail -40 || true
+  echo "--- processos"; adb shell ps -A | grep -iE "atlas" || true
+  echo "--- logcat"; adb logcat -d -s AtlasServer:V DEBUG:V libc:V AndroidRuntime:E | tail -60 || true
+}
 ok=""
 for i in $(seq 1 90); do
   if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then ok=1; break; fi
   sleep 2
 done
-if [ -z "$ok" ]; then echo "O Atlas não ligou no emulador."; log; adb logcat -d | grep -iE "atlas|linker|AndroidRuntime" | tail -60; exit 1; fi
+if [ -z "$ok" ]; then echo "O Atlas não ligou no emulador."; log; exit 1; fi
 echo "Atlas ligado no emulador:"; curl -fsS http://127.0.0.1:8080/api/health; echo
 
 J='content-type: application/json'

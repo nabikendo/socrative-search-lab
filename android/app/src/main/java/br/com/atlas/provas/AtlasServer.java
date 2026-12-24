@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.util.Log;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -173,6 +174,7 @@ public class AtlasServer extends Service {
                         process = null;
                         state = State.FAILED;
                         problem = "O Atlas parou (código " + code + "). " + lastLines(log);
+                        Log.w("AtlasServer", problem);
                         handler.post(() -> { releaseLocks(); showNotification("O Atlas parou. Abra o app para ligar de novo."); stopForeground(false); });
                     }
                     return;
@@ -186,6 +188,7 @@ public class AtlasServer extends Service {
             process = null;
             state = State.FAILED;
             problem = error.getMessage() == null ? "Não foi possível ligar o Atlas." : error.getMessage();
+            Log.w("AtlasServer", problem, error);
             handler.post(() -> { releaseLocks(); stopForeground(true); stopSelf(); });
         }
     }
