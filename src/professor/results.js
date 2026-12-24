@@ -1,9 +1,9 @@
 import { api, downloadFile } from '../lib/api.js';
 import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
+import { NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
 import { skillLabel } from '../../shared/skills.js';
-import { NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
