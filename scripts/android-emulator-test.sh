@@ -30,7 +30,7 @@ timeout 20 $LIBDIR/libatlasnode.so --disable-warning=ExperimentalWarning server.
 echo "saída: \$?"
 CHECK
   adb shell "run-as $PKG sh" < /tmp/atlas-server-check.sh || true
-  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
+  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r' || true); [ -n "$APPPID" ] || { APPPID=sem-processo; echo "O app não está mais em execução. Falhas registradas pelo Android:"; adb logcat -b crash -d | tail -40 || true; adb logcat -d | grep -E "Killing|am_kill|has died|Force stopping" | grep "$PKG" | tail -10 || true; }; adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
 }
 ok=""
 for i in $(seq 1 90); do
