@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { openStore } from '../lib/store.mjs';
+import { openBackupLock, BackupLockError } from '../lib/backup-lock.mjs';
 
 // Cada perfil de professor tem a própria pasta de dados (banco, documentos, PIN, preferências e IA).
 // Por isso turmas, alunos, avaliações e resultados de um perfil nunca aparecem em outro.
@@ -13,7 +14,7 @@ export class ProfileError extends Error {
 const ID = /^[a-f0-9]{24}$/;
 const PIN = /^\d{6}$/;
 
-export function createProfileManager({ userDataDir, documentsDir, activeId = MAIN_PROFILE, onChange = () => {} }) {
+export function createProfileManager({ userDataDir, documentsDir, activeId = MAIN_PROFILE, secretBox, onChange = () => {} }) {
   let active = activeId;
   const file = path.join(userDataDir, 'profiles.json');
   const profilesDir = path.join(userDataDir, 'profiles');
@@ -95,13 +96,16 @@ export function createProfileManager({ userDataDir, documentsDir, activeId = MAI
     },
 
     // Exclui o perfil. Com backup, antes grava um arquivo .atlas em Documentos/Atlas/PerfisExcluidos que pode ser
-    // importado em qualquer perfil (Importar backup). O perfil em uso e o Principal não podem ser excluídos.
+    // importado em qualquer perfil (Importar backup), com senha se o perfil usa senha nas cópias. O perfil em uso e o
+    // Principal não podem ser excluídos.
     remove(id, { backup = true } = {}) {
       if (id === MAIN_PROFILE) throw new ProfileError('profile_main', 'O perfil Principal não pode ser excluído.');
       const entry = need(id);
       if (id === active) throw new ProfileError('profile_active', 'Troque para outro perfil antes de excluir este.', 409);
       const dir = dataDirOf(id);
       let backupFile = null;
+      const lock = openBackupLock(dir, { secretBox });
+      const backupProtected = lock.status().enabled;
       if (backup && fs.existsSync(path.join(dir, 'atlas.sqlite'))) {
         const target = path.join(documentsDir, 'Atlas', 'PerfisExcluidos');
         fs.mkdirSync(target, { recursive: true });
@@ -109,14 +113,18 @@ export function createProfileManager({ userDataDir, documentsDir, activeId = MAI
         const slug = entry.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'perfil';
         backupFile = path.join(target, `${slug}-${stamp}.atlas`);
         const store = openStore(dir);
-        try { fs.writeFileSync(backupFile, JSON.stringify(store.exportBackup()), { mode: 0o600 }); }
-        catch { fs.rmSync(backupFile, { force: true }); throw new ProfileError('backup_failed', 'Não foi possível salvar a cópia de segurança; o perfil não foi excluído.', 500); }
+        try { fs.writeFileSync(backupFile, lock.pack(store.exportBackup()), { mode: 0o600 }); }
+        catch (error) {
+          fs.rmSync(backupFile, { force: true });
+          if (error instanceof BackupLockError) throw new ProfileError(error.code, 'O perfil não foi excluído: a cópia dele sai com senha, e o Atlas precisa dela de novo. Abra o perfil, digite a senha em Configurações › Backup e privacidade e tente outra vez.', 409);
+          throw new ProfileError('backup_failed', 'Não foi possível salvar a cópia de segurança; o perfil não foi excluído.', 500);
+        }
         finally { store.close(); }
       }
       fs.rmSync(dir, { recursive: true, force: true });
       profiles = profiles.filter((item) => item.id !== id);
       save();
-      return { id, backupFile };
+      return { id, backupFile, ...(backupFile && backupProtected ? { backupProtected } : {}) };
     },
   };
 }

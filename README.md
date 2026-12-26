@@ -345,7 +345,7 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 - Cada aluno envia a prova **uma única vez**; só o professor reabre.
 - Textos dos alunos e documentos DOCX são exibidos com proteção contra código malicioso, e os arquivos enviados são validados pelo conteúdo.
 - Nenhuma fonte, script ou imagem vem da Internet.
-- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, cuide de quem tem acesso à sua conta.
+- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, crie a **senha das cópias** em **Configurações › Backup e privacidade**. O banco `atlas.sqlite`, dentro da pasta `data/`, não é cifrado: proteja o computador com senha.
 - O aluno é avisado de que o professor vê quando ele sai da página da prova; só o horário, a contagem e a duração ficam guardados.
 - No modo padrão (`http`) a rede da sala não usa criptografia: use um Wi‑Fi com senha própria e não compartilhe o código da prova fora da turma. Os modos `https` e `auto` fazem cada aparelho aceitar um aviso de certificado; teste nos Chromebooks da escola antes de usar.
 - Tentativas repetidas de adivinhar números de alunos são barradas, sem travar a sala: até 40 alunos podem entrar ao mesmo tempo, mesmo que a rede os mostre com um único endereço.
@@ -355,8 +355,9 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 No pacote ZIP, tudo fica na pasta `data/`. No Atlas instalado, fica na pasta de dados do seu usuário: `%APPDATA%\Atlas\data` no Windows e `~/.config/Atlas/data` no Linux (cada perfil extra tem a sua pasta ao lado). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
 
 - **Backup pelo painel (recomendado):** **Configurações › Backup e privacidade › Baixar backup agora**. Para voltar, **Restaurar…**.
+- **Senha das cópias (recomendada):** na mesma tela, crie uma senha. O backup baixado, a cópia de cada prova e a de perfil excluído passam a sair cifrados. Anote a senha: sem ela, ninguém abre a cópia, nem o Atlas. As cópias antigas, sem senha, continuam abrindo. Uma cópia com senha só abre no Atlas que já tem essa função.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
-- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas.
+- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas. Com senha nas cópias, vai só o backup, porque a planilha sairia aberta.
 - **Atualizar o Atlas:** na versão instalada (Windows, `.deb` ou AppImage no Linux), o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar (no Linux, pede a sua senha para instalar). Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
 - **Desinstalar:** no Windows, **Configurações › Aplicativos › Atlas › Desinstalar**; no Linux, remova o Atlas pela loja de programas (ou apague o arquivo AppImage); no pacote ZIP, apague a pasta. Os dados das turmas e provas **não** são apagados ao desinstalar: para removê-los, apague também a pasta de dados indicada acima (faça um backup antes).
 

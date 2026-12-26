@@ -1,6 +1,7 @@
 // Configurações › Backup e privacidade: backup e restauração, cópias automáticas, histórico de ações e
 // anonimização de registros antigos. (Antes ficava na aba Ajuda.)
-import { api } from '../lib/api.js';
+import { api, downloadFile } from '../lib/api.js';
+import { backupSender } from '../lib/backup-file.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { askText, askYesNo } from '../lib/ask.js';
 
@@ -19,6 +20,8 @@ export async function render(target) {
   });
   interval.addEventListener('change', savePolicy);
   keep.addEventListener('change', savePolicy);
+  const lockBox = h('div', { class: 'stack-s' });
+  await drawLock(lockBox);
   const audit = h('div', { class: 'stack-s' });
   const privacyStatus = h('p', { class: 'caption', 'aria-live': 'polite' }, 'Nada é alterado antes de você conferir a quantidade e confirmar.');
   const before = h('input', { type: 'date', value: defaultRetentionDate() });
@@ -27,12 +30,13 @@ export async function render(target) {
     group('Backup',
       h('p', { class: 'sub' }, 'Um único arquivo com turmas, provas, respostas e anexos. Guarde no pendrive ou na nuvem.'),
       h('div', { class: 'row' },
-        h('a', { class: 'btn', href: '/api/backup', download: '' }, 'Baixar backup agora'),
+        h('button', { class: 'btn', type: 'button', onclick: guard(async () => { toast(`Backup salvo: ${await downloadFile('/api/backup')}`); }) }, 'Baixar backup agora'),
         h('input', { type: 'file', id: 'restore-file', accept: '.atlas,application/json', hidden: true, onchange: guard(restore) }),
         h('label', { class: 'btn secondary', for: 'restore-file' }, 'Restaurar…'),
         h('button', { class: 'btn quiet', type: 'button', onclick: guard(async () => { if (!await askYesNo('Você já baixou e guardou uma cópia do Atlas em um pendrive ou na nuvem?')) return; localStorage.setItem(externalBackupKey, String(Date.now())); toast('Anotado.'); draw(); }) }, 'Já guardei uma cópia')),
       reminder(),
       h('p', { class: 'caption' }, 'Restaurar substitui o que está no Atlas agora; antes, uma cópia do estado atual é guardada.')),
+    group('Senha das cópias', lockBox),
     group('Cópias automáticas',
       h('p', { class: 'sub' }, 'O Atlas guarda cópias sozinho enquanto há mudanças.'),
       h('div', { class: 'grid-2' }, h('label', { class: 'field' }, h('span', {}, 'Frequência'), interval), h('label', { class: 'field' }, h('span', {}, 'Quantidade'), keep))),
@@ -59,6 +63,51 @@ export async function render(target) {
   draw();
 }
 
+// Senha das cópias .atlas: vale para as baixadas, a de cada prova e a de perfil excluído.
+async function drawLock(box) {
+  let lock;
+  try { lock = await api('/api/backups/password'); }
+  catch (error) { clear(box, h('p', { class: 'caption' }, error.message)); return; }
+  const input = (label) => h('input', { type: 'password', autocomplete: 'new-password', 'aria-label': label });
+  const form = (okLabel, onCancel) => {
+    const first = input('Senha das cópias'); const second = input('Repita a senha');
+    const save = guard(async () => {
+      if (first.value.length < lock.minLength) throw new Error(`Use pelo menos ${lock.minLength} caracteres.`);
+      if (first.value !== second.value) throw new Error('As duas senhas não estão iguais.');
+      await api('/api/backups/password', { method: 'POST', body: { password: first.value } });
+      toast('Pronto. As próximas cópias saem com senha.');
+      await drawLock(box);
+    });
+    return h('form', { class: 'stack-s', onsubmit: (event) => { event.preventDefault(); save(event); } },
+      h('div', { class: 'grid-2' }, h('label', { class: 'field' }, h('span', {}, `Senha (${lock.minLength} caracteres ou mais)`), first), h('label', { class: 'field' }, h('span', {}, 'Repita a senha'), second)),
+      h('p', { class: 'notice warn' }, 'Anote a senha em um lugar seguro. Sem ela, ninguém abre a cópia, nem o Atlas.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, okLabel),
+        onCancel && h('button', { class: 'btn quiet', type: 'button', onclick: onCancel }, 'Cancelar')));
+  };
+  if (lock.locked) {
+    clear(box, h('p', { class: 'notice warn' }, 'O Atlas precisa da senha de novo. Até você digitar, nenhuma cópia sai deste computador.'), form('Salvar senha'), removeButton());
+    return;
+  }
+  if (!lock.enabled) {
+    clear(box, h('p', { class: 'sub' }, 'As cópias têm nomes, notas e respostas. Hoje quem pegar o arquivo consegue ler tudo.'), form('Criar senha'),
+      h('p', { class: 'caption' }, 'Vale para o backup baixado, a cópia de cada prova e a de perfil excluído. Com senha, a planilha de notas deixa de ser gravada junto da cópia; baixe-a em Resultados quando precisar. As cópias que você já tem continuam sem senha.'));
+    return;
+  }
+  clear(box, h('p', { class: 'sub' }, 'Ligada: as cópias saem com senha.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn secondary', type: 'button', onclick: () => clear(box, h('p', { class: 'sub' }, 'A senha nova vale para as próximas cópias. As antigas continuam abrindo só com a senha antiga.'), form('Trocar senha', () => drawLock(box))) }, 'Trocar senha…'),
+      removeButton()));
+
+  function removeButton() {
+    return h('button', { class: 'btn quiet', type: 'button', onclick: guard(async () => {
+      if (!await askYesNo('As próximas cópias vão sair sem senha, com nomes e notas legíveis. As que já têm senha continuam com ela.', { title: 'Desligar a senha das cópias?', okLabel: 'Desligar', danger: true })) return;
+      await api('/api/backups/password', { method: 'DELETE' });
+      toast('As próximas cópias saem sem senha.');
+      await drawLock(box);
+    }) }, 'Desligar');
+  }
+}
+
 function defaultRetentionDate() { const date = new Date(); date.setFullYear(date.getFullYear() - 1); return date.toISOString().slice(0, 10); }
 
 function reminder() {
@@ -72,9 +121,11 @@ async function restore(event) {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
-  const verified = await api('/api/restore/verify', { method: 'POST', raw: file });
+  const send = backupSender(file);
+  const verified = await send('/api/restore/verify');
+  if (!verified) return;
   let result;
-  if (await askYesNo(`Backup íntegro: ${verified.exams} provas e ${verified.students} registros de estudantes.\n\nSubstituir tudo troca todos os dados atuais pelos do backup. Para trazer só algumas turmas ou provas, escolha a outra opção.`, { title: 'Restaurar backup', okLabel: 'Substituir tudo', cancelLabel: 'Escolher turmas e provas' })) result = await api('/api/restore', { method: 'POST', raw: file });
+  if (await askYesNo(`Backup íntegro: ${verified.exams} provas e ${verified.students} registros de estudantes.\n\nSubstituir tudo troca todos os dados atuais pelos do backup. Para trazer só algumas turmas ou provas, escolha a outra opção.`, { title: 'Restaurar backup', okLabel: 'Substituir tudo', cancelLabel: 'Escolher turmas e provas' })) result = await send('/api/restore');
   else {
     const menu = [...verified.classes.map((c, i) => `T${i + 1}: Turma ${c.name}`), ...verified.examList.map((e, i) => `P${i + 1}: Prova ${e.title}`)].join('\n');
     const selected = await askText(`Restauração seletiva: digite os códigos separados por vírgula (ex.: T1,P2).\n\n${menu}`);
@@ -87,8 +138,9 @@ async function restore(event) {
     for (const id of classes) params.append('class', id);
     for (const id of exams) params.append('exam', id);
     if (!await askYesNo(`Restaurar ${classes.length} turma(s) e ${exams.length} prova(s)? Os dados selecionados serão mesclados aos atuais.`)) return;
-    result = await api(`/api/restore/selective?${params}`, { method: 'POST', raw: file });
+    result = await send(`/api/restore/selective?${params}`);
   }
+  if (!result) return;
   toast(`Backup restaurado: ${plural(result.exams, 'prova', 'provas')} e ${plural(result.students ?? result.classes, 'registro', 'registros')}`);
   setTimeout(() => location.reload(), 1200);
 }

@@ -17,10 +17,10 @@ const appearance = [
   ['compact', 'Modo compacto', 'checkbox'],
   ['presentation', 'Modo apresentação', 'checkbox']];
 const examDefaults = [
-  ['defaultMinutes', 'Tempo padrão (minutos)', 'number'],
+  ['examMinutes', 'Tempo da prova, em minutos (vazio: sem tempo contado)', 'number'],
   ['shuffle', 'Embaralhar questões', 'checkbox'],
   ['showAnswerKey', 'Mostrar gabarito após envio', 'checkbox'],
-  ['submissionSound', 'Som ao receber uma entrega', 'checkbox']];
+  ['deliverySound', 'Som ao receber uma entrega, com a tela Prova ou Resultados aberta', 'checkbox']];
 
 // Ícones simples (traço), no estilo dos Ajustes do iPhone: um quadradinho colorido por seção.
 const ICONS = {
@@ -65,8 +65,8 @@ function setting([key, label, type, options]) {
   input.id = 'setting-' + key;
   if (type === 'select') for (const [value, name] of options) input.append(h('option', { value }, name));
   else input.type = type;
-  if (type === 'checkbox') input.checked = !!preferences[key]; else input.value = String(preferences[key]);
-  if (type === 'number') { input.min = '1'; input.max = '480'; input.step = '1'; }
+  if (type === 'checkbox') input.checked = !!preferences[key]; else input.value = type === 'number' ? preferences[key] || '' : String(preferences[key]);
+  if (type === 'number') { input.min = '1'; input.inputMode = 'numeric'; input.placeholder = 'Sem tempo contado'; input.max = '480'; input.step = '1'; }
   input.addEventListener('change', () => {
     const value = type === 'checkbox' ? input.checked : type === 'number' ? Number(input.value) : input.value;
     save(key, value);
