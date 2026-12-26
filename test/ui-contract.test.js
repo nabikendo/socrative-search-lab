@@ -112,3 +112,15 @@ test('nada sumiu na limpeza: cada função continua num menu ou numa tela', () =
   };
   for (const [screen, labels] of Object.entries(expected)) for (const label of labels) assert.ok(screens[screen].includes(label), `${screen}: ${label}`);
 });
+
+test('ícone do Atlas nas páginas: imagem pronta e leve, com tamanho definido', () => {
+  // Um desenho SVG com sombras e desfoques, sem tamanho, tomava a tela nas boas-vindas e pesava no WebView do celular.
+  const files = fs.readdirSync(path.join(base, 'public/icones'));
+  assert.equal(files.length, 6);
+  for (const file of files) {
+    assert.match(file, /^[a-z]+\.png$/);
+    assert.ok(fs.statSync(path.join(base, 'public/icones', file)).size < 60_000, `${file} pesado demais`);
+  }
+  assert.match(read('src/styles/hig.css'), /html:root \.atlas-brand-icon \{ width: 40px; height: 40px;/);
+  for (const page of ['professor.html', 'prova.html', 'quiz.html', 'index.html']) assert.doesNotMatch(read(page), /icones\/\w+\.svg/);
+});

@@ -37,7 +37,7 @@ export function getAppearance() {
     highContrast: read(CONTRAST, 'false') === 'true', compact: read(COMPACT, 'false') === 'true',
     presentation: read(PRESENT, 'false') === 'true' };
 }
-export const iconUrl = (id) => `/icones/${isAppIcon(id) ? id : DEFAULT_ICON}.svg`;
+export const iconUrl = (id) => `/icones/${isAppIcon(id) ? id : DEFAULT_ICON}.png`;
 // Material 3 no app Android 12 ou mais novo: as cores vêm do papel de parede do aparelho (Palette.java).
 // Só entram papéis conhecidos e cores #rrggbb; nos outros aparelhos valem as cores de material.css.
 const WALLPAPER_ROLES = ['primary', 'on-primary', 'primary-container', 'on-primary-container', 'secondary-container', 'on-secondary-container',

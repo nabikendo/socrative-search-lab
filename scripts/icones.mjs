@@ -65,7 +65,8 @@ const adaptive = (id) => `<?xml version="1.0" encoding="utf-8"?>
 `;
 const res = (...parts) => at('android', 'app', 'src', 'main', 'res', ...parts);
 for (const { id } of APP_ICONS) {
-  write(at('public', 'icones', `${id}.svg`), finished(id));
+  // Nas páginas vai a imagem pronta: o desenho tem sombras e desfoques, pesados demais para o WebView de um celular simples.
+  write(at('public', 'icones', `${id}.png`), await render(finished(id), 192));
   write(at('build', 'app-icons', `${id}.png`), await render(finished(id, '-56 -56 1136 1136'), 256));
   // Android: 108 dp de desenho, dos quais o aparelho mostra 72 no meio; por isso a folga em volta.
   write(res('mipmap-xxxhdpi', `ic_${id}_fundo.webp`), await render(framed(only(source(id), 'fundo'), '-256 -256 1536 1536'), 432, 'webp'));

@@ -66,13 +66,14 @@ adb forward tcp:8080 tcp:8080
 for _ in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break; sleep 2; done
 curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null
 sleep 3
+shot 3-painel-primeira-abertura
 # ao ligar, o app abre o painel sozinho: volta para a tela inicial sem desligar
 adb shell am start --activity-clear-top -n "$PKG/.MainActivity" --es atlas_versoes "$API" >/dev/null
 wait_for "Atlas 99.0.0 disponível: atualizar"
 tap "disponível: atualizar"
 wait_for "O Atlas está ligado neste celular"
 absent "Baixar"
-shot 3-atlas-ligado
+shot 4-atlas-ligado
 curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null && echo "ok: o Atlas continua ligado"
 tap "OK" exato
 

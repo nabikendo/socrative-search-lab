@@ -17,8 +17,8 @@ test('cada ícone tem o desenho, a versão das páginas, a do computador e as tr
   for (const { id } of APP_ICONS) {
     const drawing = fs.readFileSync(at('build/icones', `${id}.svg`), 'utf8');
     for (const layer of ['fundo', 'frente', 'mono']) assert.match(drawing, new RegExp(`<g id="${layer}"`), `${id}: ${layer}`);
-    const page = fs.readFileSync(at('public/icones', `${id}.svg`), 'utf8');
-    assert.doesNotMatch(page, /<script|href="http|<image/i, `${id}: o ícone não busca nada de fora`);
+    assert.doesNotMatch(drawing, /<script|href="http|<image/i, `${id}: o desenho não busca nada de fora`);
+    assert.deepEqual(pngSize(at('public/icones', `${id}.png`)), [192, 192], `${id}: páginas`);
     assert.deepEqual(pngSize(at('build/app-icons', `${id}.png`)), [256, 256], id);
     const icon = fs.readFileSync(res('mipmap-anydpi-v26', `ic_${id}.xml`), 'utf8');
     for (const [tag, layer] of [['background', 'fundo'], ['foreground', 'frente'], ['monochrome', 'mono']]) {

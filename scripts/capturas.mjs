@@ -52,6 +52,19 @@ try {
   const admin = await setup.newPage();
   await admin.goto(`${base}/professor`);
   await admin.waitForSelector('#app:not([hidden])');
+  // Primeira abertura: as boas-vindas cabem na tela do celular e na do computador, com o ícone do tamanho certo.
+  for (const [name, size] of [['celular', { width: 390, height: 844 }], ['computador', { width: 1280, height: 800 }]]) {
+    await admin.setViewportSize(size);
+    await admin.waitForSelector('.welcome-dialog[open]');
+    await settle(admin);
+    await shot(admin, `${name}-boas-vindas`, false);
+    const { icon, over } = await admin.evaluate(() => {
+      const box = globalThis.document.querySelector('.welcome-dialog').getBoundingClientRect();
+      const wide = [...globalThis.document.querySelectorAll('.welcome-dialog *')].filter((el) => el.getBoundingClientRect().right > box.right + 1);
+      return { icon: globalThis.document.querySelector('.welcome-brand img').getBoundingClientRect().width, over: wide.length };
+    });
+    if (icon > 64 || over) throw new Error(`Boas-vindas (${name}): ícone com ${icon}px e ${over} item(ns) para fora da janela.`);
+  }
   await admin.evaluate(async () => {
     const send = (url, method, body) => fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     await send('/api/teacher-settings', 'PUT', { welcomeSeen: true });

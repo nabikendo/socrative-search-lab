@@ -99,15 +99,15 @@ test('estilo e ícone: começam em Liquid Glass e Prova, valem na hora e recusam
   const h = harness();
   h.applySavedTheme();
   assert.equal(h.root.dataset.style, 'glass');
-  assert.equal(h.marks[0].src, '/icones/prova.svg');
+  assert.equal(h.marks[0].src, '/icones/prova.png');
   h.setAppearance({ style: 'material', icon: 'globo' });
   assert.equal(h.root.dataset.style, 'material');
-  assert.equal(h.marks[0].src, '/icones/globo.svg');
-  assert.equal(h.marks[1].href, '/icones/globo.svg');
+  assert.equal(h.marks[0].src, '/icones/globo.png');
+  assert.equal(h.marks[1].href, '/icones/globo.png');
   const strange = harness({ 'atlas.style': 'outro', 'atlas.icon': '../segredo' });
   strange.applySavedTheme();
   assert.equal(strange.root.dataset.style, 'glass');
-  assert.equal(strange.marks[0].src, '/icones/prova.svg');
+  assert.equal(strange.marks[0].src, '/icones/prova.png');
 });
 test('Material 3 no Android usa as cores do papel de parede; só papéis e cores válidos entram', () => {
   const app = phone({ style: 'material', theme: 'dark' });

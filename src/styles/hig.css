@@ -755,6 +755,7 @@ html:root #exam .hud { background: transparent; border: 0; }
 html:root #exam .hud-inner { margin-top: 12px; background: var(--surface); border: 0; border-radius: var(--hig-radius-card); box-shadow: none; }
 html:root #exam .hud-inner > .grow { background: transparent; border: 0; padding: 0; }
 @media (max-width: 600px) { html:root #exam .atlas-brand-icon { display: none; } }
+html:root .atlas-brand-icon { width: 40px; height: 40px; flex: none; }
 html:root #exam .atlas-brand-icon, html:root .atlas-brand-icon { background: none; border-radius: 0; box-shadow: none; }
 html:root #exam .q-card { border-radius: 20px; }
 html:root #exam .q-num { font-size: calc(15px * var(--font-scale, 1)); font-weight: 600; color: var(--text-2); }
