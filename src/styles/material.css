@@ -114,13 +114,13 @@ html:root[data-style="material"][data-high-contrast]:not([data-presentation]) { 
 
 /* Letras: títulos cheios e textos leves, o contraste do Material 3 Expressive. */
 html:root[data-style="material"] body { letter-spacing: 0; line-height: 1.45; }
-html:root[data-style="material"] :is(.title, .title-m, .hero-card h2) { letter-spacing: -0.015em; font-weight: 800; }
-html:root[data-style="material"] .headline { letter-spacing: -0.005em; font-weight: 700; }
-html:root[data-style="material"] #app .page-title { font-weight: 800; letter-spacing: -0.02em; }
+html:root[data-style="material"] :is(.title, .title-m, .hero-card h2) { letter-spacing: -0.01em; font-weight: 600; }
+html:root[data-style="material"] .headline { letter-spacing: 0; font-weight: 600; }
+html:root[data-style="material"] #app .page-title { font-weight: 500; letter-spacing: -0.01em; }
 
 /* Botões: cheio (principal), tonal (secundário) e de texto. São cápsulas sempre: ao toque só a cor muda e a peça afunda
    de leve (hig.css). Uma forma que vira outra debaixo do dedo parecia defeito. */
-html:root[data-style="material"] .btn { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 700; letter-spacing: 0; padding: 0 24px; min-height: 40px; }
+html:root[data-style="material"] .btn { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 500; letter-spacing: 0; padding: 0 24px; min-height: 40px; }
 html:root[data-style="material"] .btn:hover { background: color-mix(in srgb, var(--m3-primary) 92%, var(--m3-on-primary)); filter: none; }
 html:root[data-style="material"] .btn:active { opacity: 1; background: color-mix(in srgb, var(--m3-primary) 86%, var(--m3-on-primary)); }
 html:root[data-style="material"] .btn.secondary, html:root[data-style="material"] #app .btn.secondary { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
@@ -220,7 +220,7 @@ html:root[data-style="material"] :is(.menu-pop, .menu-list) { border-radius: 16p
 html:root[data-style="material"] .search-item[aria-selected="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] .search-item[aria-selected="true"] .search-kind { color: inherit; }
 html:root[data-style="material"] .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--m3-on-surface); color: var(--m3-surface); border-radius: 8px; }
-html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(15px * var(--font-scale, 1)); font-weight: 700; color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(15px * var(--font-scale, 1)); font-weight: 500; color: var(--m3-on-surface-variant); }
 html:root[data-style="material"] #app .menu > summary.more-btn { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html:root[data-style="material"] .settings-home { gap: 26px; }
 html:root[data-style="material"] .settings-home .list > * + * { border-top: 0; }
@@ -238,9 +238,9 @@ html:root[data-style="material"] #app .home .mini-tile.tone-blue { background: v
 html:root[data-style="material"] #app .home .mini-tile.tone-yellow { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
 html:root[data-style="material"] #app .home .mini-tile.tone-violet { background: var(--m3-surface-high); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .home .mini-tile :is(.mini-label, .mini-sub) { color: inherit; }
-html:root[data-style="material"] #app .home .mini-value { font-weight: 800; font-size: calc(32px * min(var(--font-scale, 1), 1.15)); }
+html:root[data-style="material"] #app .home .mini-value { font-weight: 600; font-size: calc(32px * min(var(--font-scale, 1), 1.15)); }
 html:root[data-style="material"] #app .home-recent { gap: 12px; }
-html:root[data-style="material"] #app .home-recent .headline { font-size: calc(20px * var(--font-scale, 1)); font-weight: 800; }
+html:root[data-style="material"] #app .home-recent .headline { font-size: calc(20px * var(--font-scale, 1)); font-weight: 600; }
 html:root[data-style="material"] .home-recent .list-row { min-height: 68px; }
 html:root[data-style="material"] #app .phone-card { border-radius: 32px; }
 html:root[data-style="material"] .phone-icon { width: 56px; height: 56px; border-radius: 0; background: var(--m3-primary-container); color: var(--m3-on-primary-container); clip-path: var(--m3-cookie); }
@@ -248,7 +248,7 @@ html:root[data-style="material"] .phone-card.on .phone-icon { background: var(--
 html:root[data-style="material"] .phone-address { font-weight: 800; }
 
 /* O número da tela (alunos, provas, questões) numa flor, ao lado do título. */
-html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 700; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 500; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
 html:root[data-style="material"] #app .page-count.long { font-size: 17px; }
 
 /* Alto da tela e listas, com as medidas do EducLib. O círculo dos ícones e o destaque da barra têm um tom mais forte que o dos botões. */
@@ -269,7 +269,8 @@ html:root[data-style="material"] #app .exam-card { border-radius: 28px; }
 html:root[data-style="material"] #app :is(.exam-card, .atlas-bank-question) { box-shadow: 0 0 0 1px var(--m3-outline-variant); }
 html:root[data-style="material"] #app #tab-turma .roster .list-row .num, html:root[data-style="material"] #app #tab-resultados .presence-row .num { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] .list-row.go::after { width: 7px; height: 7px; border-color: var(--m3-outline); }
-html:root[data-style="material"] .settings-row .tile-title { font-weight: 500; font-size: calc(17px * var(--font-scale, 1)); }
+html:root[data-style="material"] .exam-card-status { font-weight: 500; }
+html:root[data-style="material"] .settings-row .tile-title { font-weight: 400; font-size: calc(17px * var(--font-scale, 1)); }
 
 /* Barra lateral (gaveta de navegação) */
 html:root[data-style="material"] #app .rail { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0 28px 28px 0; }
@@ -293,7 +294,7 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 10px 0 0; font-size: 12px; font-weight: 500; line-height: 16px; border-radius: 0; color: var(--m3-on-surface-variant);
   }
   html:root[data-style="material"] #app .rail svg { width: 24px; height: 24px; }
-  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-primary); font-weight: 700; }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-primary); font-weight: 500; }
   html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-secondary-container); }
   html:root[data-style="material"] #app .droplet { background: none; box-shadow: none; border-radius: 0; }
   html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 6px; width: 56px; height: 32px; margin-left: -28px; border-radius: 999px; background: var(--m3-secondary-container); }
@@ -305,10 +306,10 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   html:root[data-style="material"] #app .fab { right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
   html:root[data-style="material"] #app .fab-btn { border-radius: 18px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important; }
   html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { background: var(--m3-primary); color: var(--m3-on-primary); }
-  html:root[data-style="material"] .fab-plus { transition-timing-function: var(--m3-ease); }
+  html:root[data-style="material"] .fab-plus { width: 15px; height: 15px; transition-timing-function: var(--m3-ease); }
   html:root[data-style="material"] .fab .menu[open]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.4); }
   html:root[data-style="material"] #app .fab .menu-list { display: grid; justify-items: end; gap: 6px; padding: 0 0 12px; background: none; box-shadow: none; overflow: visible; }
-  html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 700; }
+  html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 500; }
   html:root[data-style="material"] #app .page-title { font-size: calc(36px * var(--font-scale, 1)); }
   html:root[data-style="material"] #app .topbar-inner { align-items: center; }
   html:root[data-style="material"] #app::after { content: none; }
