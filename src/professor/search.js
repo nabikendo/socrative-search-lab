@@ -1,14 +1,10 @@
 import { api } from '../lib/api.js';
 import { h, clear } from '../lib/dom.js';
+import { goto } from '../lib/screen.js';
 
 // Busca global (atalho "/"): telas, provas e alunos. Escolher um resultado abre a tela certa.
-const TABS = [['inicio', 'Início'], ['turma', 'Turma e alunos'], ['prova', 'Provas'], ['banco', 'Banco de questões'], ['enem', 'ENEM'], ['descritores', 'Descritores'], ['resultados', 'Resultados'], ['ajuda', 'Ajuda'], ['configuracoes', 'Configurações']];
+const TABS = [['inicio', 'Início'], ['turma', 'Turma e alunos'], ['prova', 'Provas'], ['banco', 'Banco de questões'], ['enem', 'ENEM'], ['descritores', 'Descritores'], ['resultados', 'Resultados'], ['ajuda', 'Ajuda'], ['configuracoes', 'Ajustes']];
 const norm = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const goto = (tab, examId) => {
-  if (examId) { try { sessionStorage.setItem(tab === 'resultados' ? 'atlas.resultsExam' : 'atlas.jumpExam', examId); } catch { /* sem armazenamento */ } }
-  window.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab }));
-};
-
 export function initSearch(...triggers) {
   let data = null;
   const input = h('input', { type: 'search', placeholder: 'Buscar alunos, provas ou telas', 'aria-label': 'Buscar', autocomplete: 'off' });

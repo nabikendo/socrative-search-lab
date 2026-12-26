@@ -667,7 +667,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     return null;
   });
   // Neste computador (o aplicativo do professor), o PIN é opcional: quem abre o Atlas na própria máquina já é o professor.
-  // Aparelhos da rede (tablet, celular) continuam precisando do PIN. Dá para exigir o PIN também aqui em Configurações › Segurança.
+  // Aparelhos da rede (tablet, celular) continuam precisando do PIN. Dá para exigir o PIN também aqui em Ajustes › Segurança.
   const isThisComputer = (req) => isLoopback(req.socket.remoteAddress) && /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.host || '')
     && (!req.headers.origin || /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.origin))
     && req.headers['sec-fetch-site'] !== 'cross-site';
@@ -897,7 +897,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     }
     catch { throw new HttpError(422, 'invalid_spreadsheet', 'Não consegui ler esta planilha. Use um arquivo .xlsx.'); }
   });
-  // IA: provedores locais e em nuvem, escolhidos e testados nas Configurações (lib/ai-routes.mjs).
+  // IA: provedores locais e em nuvem, escolhidos e testados nos Ajustes (lib/ai-routes.mjs).
   const aiSettings = openAiSettings(dataDir, { secretBox });
   registerAiRoutes({ route, readJson, HttpError, limit, aiSettings, fetchImpl: aiFetch });
   // Notas da prova na planilha Google do professor (lib/sheet-grades.mjs).

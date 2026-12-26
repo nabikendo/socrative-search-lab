@@ -14,10 +14,10 @@ export function menu(label, items, { className = 'btn quiet', aria = null, icon 
 // No Liquid Glass o menu continua com o nome [label]; [main] com a classe m3-only só existe no botão dividido.
 export const splitMenu = (main, label, items, { more = 'Outras formas', className = 'btn secondary' } = {}) =>
   h('div', { class: 'split' }, main, menu([h('span', { class: 'split-name' }, label), h('span', { class: 'sr-only split-more' }, more)], items, { className }));
-// Botão + do celular no estilo Material 3: abre as ações da tela, no lugar da fileira de botões do topo.
+// Botão + do celular: abre o que se cria nesta tela, perto do polegar. No computador, as mesmas ações ficam no alto.
 export const fabMenu = (items, aria = 'Ações') =>
   h('div', { class: 'fab' }, menu(h('span', { class: 'fab-plus', 'aria-hidden': 'true' }), items, { className: 'btn fab-btn', icon: true, aria }));
-export const moreMenu = (items) => menu('⋯', items, { className: 'btn secondary more-btn', icon: true, aria: 'Mais ações' });
+export const moreMenu = (items) => menu(h('span', { class: 'dots', 'aria-hidden': 'true' }), items, { className: 'btn secondary more-btn', icon: true, aria: 'Mais ações' });
 export const menuItem = (label, onclick, options = {}) => h('button', { class: `btn quiet${options.danger ? ' danger' : ''}`, type: 'button', title: options.title, onclick }, label);
 
 function place(details, list) {

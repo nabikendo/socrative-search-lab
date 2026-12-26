@@ -40,7 +40,7 @@ function generate() {
   state.error=state.draft?'':'Este descritor não tem gerador automático validado; use a criação orientada.';
   render();
 }
-// Descobre qual IA foi escolhida para a tarefa em Configurações › Inteligência artificial.
+// Descobre qual IA foi escolhida para a tarefa em Ajustes › Inteligência artificial.
 // Sem IA configurada, abre um aviso com atalho direto para a configuração (em vez de falhar em silêncio).
 async function aiTarget(task) {
   const choice = (await api('/api/ai/status'))[task];

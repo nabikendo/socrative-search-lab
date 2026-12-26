@@ -18,7 +18,7 @@ import android.widget.TextView;
 
 /**
  * Ajustes do app para quem entra no Atlas de outro aparelho: aparência, atualização e versão. Tudo o que é das provas
- * e das turmas fica em Configurações, no painel. Alunos também usam esta tela: ela não mostra nenhum dado do professor.
+ * e das turmas fica em Ajustes, no painel. Alunos também usam esta tela: ela não mostra nenhum dado do professor.
  */
 public class SettingsActivity extends HigActivity {
     private static final String RELEASES = "https://github.com/nabikendo/socrative-search-lab/releases";

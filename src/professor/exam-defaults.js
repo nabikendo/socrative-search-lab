@@ -1,6 +1,6 @@
 import { api } from '../lib/api.js';
 
-// Configurações › Padrões das provas: com o que cada prova nova começa, e o som quando chega uma entrega.
+// Ajustes › Padrões das provas: com o que cada prova nova começa, e o som quando chega uma entrega.
 let saved = {};
 export async function loadExamDefaults() { try { saved = await api('/api/teacher-settings'); } catch { /* sem resposta, valem os últimos lidos */ } }
 export const examDefaults = () => ({ durationMinutes: saved.examMinutes || null, shuffle: !!saved.shuffle, feedback: !!saved.showAnswerKey });

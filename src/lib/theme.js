@@ -60,6 +60,8 @@ export function applySavedTheme() {
   else if (settings.theme === 'auto') root.removeAttribute('data-theme');
   else root.dataset.theme = settings.theme;
   root.dataset.style = settings.style;
+  // no Android, o estilo Material usa a letra que a pessoa escolheu no celular, como os outros aplicativos
+  root.toggleAttribute('data-android', /Android/i.test(globalThis.navigator?.userAgent || ''));
   applyWallpaperColors(root, settings.style);
   root.dataset.fontSize = settings.fontSize;
   root.toggleAttribute('data-high-contrast', settings.highContrast);

@@ -1,6 +1,6 @@
 import { h } from '../lib/dom.js';
 
-// Peças comuns das seções de Configurações (mantém o visual e o comportamento iguais entre elas).
+// Peças comuns das seções de Ajustes (mantém o visual e o comportamento iguais entre elas).
 export const card = (title, lead, ...children) => h('section', { class: 'card stack-s settings-card' },
   title && h('h2', { class: 'headline' }, title), lead && h('p', { class: 'caption' }, lead), ...children);
 

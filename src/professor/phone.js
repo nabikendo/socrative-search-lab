@@ -95,7 +95,7 @@ export function powerCard() {
   return card;
 }
 
-/** Versão nova: baixar, acompanhar e instalar, tudo aqui dentro. always: em Configurações, mostra também a versão instalada. */
+/** Versão nova: baixar, acompanhar e instalar, tudo aqui dentro. always: em Ajustes, mostra também a versão instalada. */
 export function updateCard({ always = false } = {}) {
   const pick = ({ update, lan }) => ({ ...update, percent: 0, busy: lan !== 'off' });
   const progress = (box, { update }) => {

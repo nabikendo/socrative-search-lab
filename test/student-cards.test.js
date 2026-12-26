@@ -11,7 +11,7 @@ const read = (file) => fs.readFileSync(path.join(base, file), 'utf8');
 test('o cartão de cada aluno aponta para /prova#c=código&n=número', () => {
   const print = read('src/professor/print.js');
   assert.match(print, /const link = `\$\{url\}#c=\$\{encodeURIComponent\(code\)\}&n=\$\{encodeURIComponent\(student\.number\)\}`/);
-  assert.match(read('src/professor/exam.js'), /Imprimir cartões com QR por aluno/);
+  assert.match(read('src/professor/exam.js'), /Cartões com QR por aluno/);
 });
 
 test('a prova lê o cartão, apaga o # do endereço e ainda pede a confirmação do nome', () => {

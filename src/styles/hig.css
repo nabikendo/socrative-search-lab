@@ -210,7 +210,7 @@ html:root[data-high-contrast]:not([data-presentation]) { --line: currentColor; -
 
 /* ---------- 2. Letras ---------- */
 /* Corpo 15 px no computador e 17 px no celular e em telas de toque (padrão do iPhone). A escala do
- * Atlas (Configurações › Aparência › Tamanho da fonte) multiplica tudo pelo --font-scale. */
+ * Atlas (Ajustes › Aparência › Tamanho da fonte) multiplica tudo pelo --font-scale. */
 @media (max-width: 720px), (pointer: coarse) { html:root { --hig-body: 17px; --hig-touch: 44px; } }
 html:root, html:root body {
   background: var(--bg);
@@ -279,8 +279,8 @@ html:root .btn:hover { background: var(--hig-tint-press-fill, var(--hig-tint-fil
 html:root .btn:active { opacity: 0.8; filter: none; }
 /* Ao toque, a peça só afunda um pouco: a forma nunca muda (redondo continua redondo). */
 @media (prefers-reduced-motion: no-preference) {
-  html:root :is(.btn, .chip-toggle, .segmented button, .round-btn, .rail-search, button.mini-tile, button.tile):active:not(:disabled) { transform: scale(0.97); }
-  html:root :is(.chip-toggle, .segmented button, .round-btn, .rail-search, button.mini-tile, button.tile) { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, color 0.18s ease; }
+  html:root :is(.btn, .chip-toggle, .filter-chip, .filter-open, .segmented button, .round-btn, button.mini-tile, button.tile):active:not(:disabled) { transform: scale(0.97); }
+  html:root :is(.chip-toggle, .filter-chip, .filter-open, .segmented button, .round-btn, button.mini-tile, button.tile) { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, color 0.18s ease; }
 }
 html:root .btn:disabled, html:root .btn[aria-disabled="true"] { opacity: 0.35; }
 html:root .btn.secondary, html:root #app .btn.secondary { background: var(--hig-fill-3); color: var(--accent-ink); border: 0; }
@@ -392,9 +392,9 @@ html:root .menu-list.end { left: auto; right: 0; }
 html:root .menu-list { z-index: 37; width: max-content; max-width: min(300px, calc(100vw - 48px)); }
 html:root .menu-list a.btn { text-decoration: none; }
 html:root .menu > summary { user-select: none; }
-/* Botão dividido e botão +: só existem no estilo Material 3 (material.css). Aqui, o menu de sempre. */
+/* Botão dividido: só existe no estilo Material 3 (material.css). Aqui, o menu de sempre. */
 .split { display: contents; }
-.split-more, .fab, html:root .btn.m3-only { display: none; }
+.split-more, html:root .btn.m3-only { display: none; }
 html:root .menu > summary::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 9px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(45deg); font-size: 0; }
 html:root .menu > summary.btn { display: inline-flex; align-items: center; }
 html:root .menu > summary.icon-only::after { content: none; }
@@ -423,7 +423,6 @@ button.tile:active { opacity: 0.75; }
 html:root button.tile[aria-pressed="true"] { border-color: var(--accent); background: var(--hig-tint-soft); box-shadow: none; }
 html:root .tile-grid.compact .tile { padding: 10px 12px; background: var(--hig-fill-4); }
 .tile-title { font-weight: 600; font-size: calc(var(--hig-body) * var(--font-scale, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.class-card .tile-title { font-size: calc(17px * var(--font-scale, 1)); }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .page-head .lead { margin: 0; color: var(--text-2); }
@@ -432,13 +431,13 @@ html:root .tile-grid.compact .tile { padding: 10px 12px; background: var(--hig-f
 details.kebab { position: relative; display: inline-block; }
 details.kebab > summary { list-style: none; }
 details.kebab > summary::-webkit-details-marker { display: none; }
-.menu-btn { border-radius: 50%; display: grid; place-items: center; cursor: pointer; font-size: 20px; line-height: 1; letter-spacing: 1px; user-select: none; }
+.menu-btn { border-radius: 50%; display: grid; place-items: center; cursor: pointer; line-height: 1; user-select: none; }
+/* Os três pontinhos são desenhados, para ficarem iguais em qualquer letra: deitados aqui, de pé no Material 3. */
+.dots { position: relative; display: block; width: 4px; height: 4px; margin: 0 auto; border-radius: 50%; background: currentColor; box-shadow: -7px 0 0 currentColor, 7px 0 0 currentColor; }
 .menu-btn:hover, details.kebab[open] > .menu-btn { background: var(--hig-fill-4); }
 .menu-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 230px; display: grid; }
 .menu-pop button { all: unset; box-sizing: border-box; cursor: pointer; }
 #app #tab-turma .list-row .num { color: var(--text-3); min-width: 2.2em; font-variant-numeric: tabular-nums; }
-.roster-head { align-items: flex-start; }
-.search-inline { width: 220px; }
 .sge-job .progress { height: 6px; overflow: hidden; }
 .sge-job .progress > div { height: 100%; transition: width 0.4s; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--hig-fill-3); border-top-color: var(--accent); animation: atlas-spin 0.8s linear infinite; }
@@ -481,9 +480,6 @@ html:root :is(.style-choice, .icon-choice) button[aria-checked="true"] { border-
 .style-preview.material .bar { left: 0; right: 0; bottom: 0; height: 26px; border-radius: 0; background: #e9ebf4; box-shadow: none; }
 .style-preview.material .bar i:first-child { width: 20px; height: 11px; border-radius: 999px; background: #b7cbf5; }
 .settings-note { margin: -14px 16px 24px; }
-.settings-crumb { display: grid; gap: 10px; justify-items: start; }
-.settings-crumb .back { padding-left: 0; }
-.settings-crumb .title-m { margin: 0; }
 #app .settings-section { max-width: 820px; }
 #app .settings-group { margin-bottom: 24px; background: transparent; border: 0; box-shadow: none; padding: 0; }
 #app .settings-group > .headline { font-size: calc(13px * var(--font-scale, 1)); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-2); margin: 0 16px; }
@@ -494,14 +490,8 @@ html:root :is(.style-choice, .icon-choice) button[aria-checked="true"] { border-
 #app .settings-group > .list > .segmented { padding: 4px; margin: 10px 12px; }
 #app .settings-group > .list > * + * { border-top: 0.5px solid var(--line); }
 #app .settings-group > .list > .btn { margin: 4px 0 14px; padding: 0 20px; border-top: 0; }
-#app .roster-card .list, #app .sge-job .list { border: 0; box-shadow: none; border-radius: 0; background: transparent; overflow: visible; }
-#app .roster-card .list-row + .list-row { border-top: 0.5px solid var(--line); }
 #app #tab-prova h1.title, #app #tab-descritores h1.title { display: none; }
 @media (max-width: 720px) {
-  .search-inline { width: 100%; }
-  #app .roster-head { flex-direction: column; align-items: stretch; text-align: left; }
-  #app .roster-head > .row { flex-wrap: nowrap; justify-content: stretch; }
-  #app .roster-head > .row .search-inline { flex: 1; }
   .tile-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
 }
 
@@ -544,11 +534,8 @@ html:root #app .rail .rail-tabs button:hover:not([aria-selected="true"]), html:r
 html:root #app .rail .rail-tabs button[aria-selected="true"] { background: transparent; color: var(--text); font-weight: 600; box-shadow: none; }
 html:root #app .rail-item.active { background: var(--glass-drop); box-shadow: var(--glass-drop-shadow); color: var(--text); font-weight: 600; }
 html:root #app .rail-group { margin: 16px 12px 4px; font-size: calc(13px * var(--font-scale, 1)); font-weight: 600; color: var(--text-2); }
-html:root #app #settings-open { margin-top: 6px; }
-html:root #app .rail-search { display: none; }
 html:root #app .shell { margin-left: var(--sidebar-w); min-width: 0; }
 html:root #app > .test-banner { margin-left: var(--sidebar-w); border-radius: 0; }
-html:root #app .subtabs { display: none; }
 
 /* Topo da tela: título grande e busca. Sem barra: o conteúdo desaparece suavemente ao passar por baixo. */
 html:root #app .topbar { position: sticky; top: var(--test-banner-h, 0px); z-index: 30; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none; }
@@ -571,7 +558,6 @@ html:root #app .search-pill kbd { font: 600 11px var(--hig-font); background: va
 html:root #app .round-btn { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 0; color: var(--text); cursor: pointer; margin: 0; }
 html:root #app .round-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 html:root #app .round-btn.active { color: var(--accent); }
-html:root #app #settings-top { display: none; }
 html:root #app .page.wide { max-width: 1120px; margin: 0 auto; padding: 8px clamp(16px, 3vw, 32px) 56px; }
 html:root #app .page > section > .stack { gap: 20px; }
 @media (pointer: coarse) { html:root #app .search-pill { height: 44px; } }
@@ -579,7 +565,7 @@ html:root #app .page > section > .stack { gap: 20px; }
 /* tablet em pé: barra lateral mais estreita */
 @media (max-width: 1060px) { html:root { --sidebar-w: 220px; } }
 
-/* Celular: barra flutuante com quatro abas e, ao lado, o botão redondo da busca. */
+/* Celular: barra flutuante com as cinco abas. */
 @media (max-width: 720px) {
   html:root { --sidebar-w: 0px; --tabbar-h: 62px; }
   html:root #app .rail {
@@ -588,13 +574,11 @@ html:root #app .page > section > .stack { gap: 20px; }
     background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   html:root #app .rail > * { pointer-events: auto; }
-  html:root #app .rail-brand, html:root #app .rail .rail-tabs .tab-secondary, html:root #app #settings-open, html:root #app #search-open { display: none; }
-  html:root #app .rail :is(.tabs-wrap, .rail-search), html:root #app .rail-search {
-    position: relative; background: var(--glass); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-rim), var(--glass-shadow); border: 0; border-radius: 999px;
+  html:root #app .rail-brand, html:root #app .rail .rail-tabs .tab-secondary { display: none; }
+  html:root #app .rail .tabs-wrap {
+    flex: 1 1 0; width: auto; overflow: visible; height: 100%; padding: 4px; border: 0; border-radius: 999px;
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-rim), var(--glass-shadow);
   }
-  html:root #app .rail .tabs-wrap { flex: 1 1 0; width: auto; order: 1; overflow: visible; height: 100%; padding: 4px; }
-  html:root #app .rail .rail-search { order: 2; flex: none; width: var(--tabbar-h); height: 100%; display: grid; place-items: center; padding: 0; color: var(--text); cursor: pointer; font: inherit; }
-  html:root #app .rail .rail-search span { display: none; }
   html:root #app .rail .rail-tabs { flex-direction: row; height: 100%; gap: 0; }
   html:root #app .rail .rail-tabs button {
     flex: 1 1 0; width: auto; min-width: 0; min-height: 0; height: 100%; padding: 4px 2px 3px; gap: 1px;
@@ -611,17 +595,126 @@ html:root #app .page > section > .stack { gap: 20px; }
   /* O título rola junto com a tela; só a barra de abas fica sempre à vista. */
   html:root #app .topbar { position: static; }
   html:root #app .topbar::before { content: none; }
-  html:root #app .topbar-inner { padding: max(16px, env(safe-area-inset-top)) 16px 8px; }
+  html:root #app .topbar-inner { padding: max(20px, env(safe-area-inset-top)) 20px 12px; min-height: 84px; }
   html:root #app .page-head { flex: 1 1 0; }
-  html:root #app .page-title { font-size: calc(32px * var(--font-scale, 1)); }
-  html:root #app #settings-top { display: grid; align-self: flex-start; }
-  html:root #app .subtabs:not([hidden]) { display: block; margin: 0 0 16px; }
-  html:root #app .subtabs .segmented { display: flex; }
-  html:root #app .subtabs .segmented button { flex: 1 1 auto; padding: 0 6px; min-height: 40px; font-size: calc(14px * min(var(--font-scale, 1), 1.1)); border: 0; font-family: inherit; }
-  html:root #app .page.wide { padding: 6px 16px calc(var(--tabbar-h) + 34px + env(safe-area-inset-bottom)); }
+  html:root #app .page-title { font-size: calc(34px * var(--font-scale, 1)); }
+  html:root #app .page.wide { padding: 6px 20px calc(var(--tabbar-h) + 34px + env(safe-area-inset-bottom)); }
   html:root #app .card { padding: 16px; }
   /* o fim da lista some suavemente atrás da barra de abas */
   html:root #app::after { content: ''; position: fixed; inset: auto 0 0; height: calc(var(--tabbar-h) + 34px); z-index: 35; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent) 78%); }
+}
+
+/* ---------- 5b. Alto da tela, listas e cartões: o mesmo desenho em Provas, Resultados, Turma, Banco e Ajustes ---------- */
+@media (min-width: 721px) { html:root .phone-only { display: none !important; } html:root #app .rail .rail-tabs .tab-end { margin-top: 16px; } html:root #app .page-actions:not(:has(> :not(.phone-only))) { display: none; } }
+@media (max-width: 720px) { html:root .desk-only { display: none !important; } }
+html:root #app .page-actions:not([hidden]) { display: flex; align-items: center; gap: 6px; flex: none; }
+html:root #app .page-actions :is(.round-btn, .menu-btn, .more-btn) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--text); background: var(--glass); box-shadow: var(--glass-rim), var(--glass-shadow); }
+/* Prova, seção ou caderno aberto a partir de uma lista: voltar à esquerda e o nome em até duas linhas. */
+html:root #app .topbar.detail .page-title { font-size: calc(24px * var(--font-scale, 1)); line-height: 1.22; letter-spacing: -0.015em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+html:root #app .topbar.detail .page-head { flex-direction: column; gap: 1px; }
+html:root #app .topbar.detail .page-count { display: none !important; }
+@media (max-width: 720px) {
+  /* a busca geral fica no Início, embaixo do título; as listas têm a sua própria busca */
+  html:root #app .topbar:not([data-tab="inicio"]) .search-pill { display: none; }
+  html:root #app .topbar[data-tab="inicio"] .topbar-inner { flex-wrap: wrap; row-gap: 16px; }
+  html:root #app .topbar .search-pill { order: 9; flex: 1 0 100%; height: 48px; padding: 0 18px; gap: 14px; background: var(--hig-fill-3); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: calc(16px * var(--font-scale, 1)); }
+  html:root #app .topbar .search-pill svg { width: 20px; height: 20px; }
+  html:root #app .topbar .search-pill kbd { display: none; }
+}
+.line-icon { display: grid; place-items: center; flex: none; }
+.line-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Busca da lista */
+.list-tools { display: flex; align-items: center; gap: 12px; }
+.search-field { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 18px; border-radius: 999px; background: var(--hig-fill-3); color: var(--text-2); cursor: text; }
+.search-field .line-icon svg { width: 20px; height: 20px; stroke-width: 2.1; }
+html:root .list-tools .search-field input[type="search"][id], html:root .list-tools .search-field input[type="search"][id]:focus { flex: 1 1 0; width: 100%; min-width: 0; min-height: 0; height: 100%; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; color: var(--text); font-size: calc(16px * var(--font-scale, 1)); -webkit-appearance: none; appearance: none; }
+html:root .search-field input::placeholder { color: var(--text-2); opacity: 1; }
+.search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 0; }
+@media (min-width: 721px) { .search-field { flex: 0 1 420px; } .list-tools > .row { margin-left: auto; flex: none; flex-wrap: nowrap; } html:root #app .list-tools .btn { white-space: nowrap; } }
+html:root #app .open-banner #live { width: fit-content; }
+
+/* Cápsulas de filtro: uma fileira que desliza até a borda da tela. */
+.chip-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 0; margin: -4px 0; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+html:root :is(.filter-chip, .filter-open) { position: relative; appearance: none; flex: none; height: calc(36px * var(--font-scale, 1)); min-height: 0 !important; padding: 0 16px; border: 0; border-radius: 999px; background: var(--hig-fill-3); color: var(--text-2); font: inherit; font-size: calc(15px * var(--font-scale, 1)); font-weight: 500; white-space: nowrap; cursor: pointer; }
+html:root :is(.filter-chip, .filter-open)::after { content: ''; position: absolute; inset: -5px 0; } /* alvo de toque maior que o desenho */
+html:root .filter-open { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; }
+.filter-open .line-icon svg { width: 19px; height: 19px; }
+html:root .filter-open.on { background: var(--hig-tint-soft); color: var(--accent-ink); }
+html:root .filter-chip[aria-pressed="true"] { background: var(--hig-tint-fill); color: #ffffff; font-weight: 600; }
+@media (max-width: 720px) {
+  html:root #app .chip-row { margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
+}
+@media (hover: hover) { html:root .filter-chip:not([aria-pressed="true"]):hover, html:root .filter-open:not(.on):hover { background: var(--hig-fill-2); } }
+.filter-dialog { display: grid; gap: 18px; }
+.filter-dialog:not([open]) { display: none; }
+.filter-dialog .group-label { margin: 0; }
+.filter-dialog select { width: 100%; }
+.list-count { margin: -6px 4px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.section-head .headline { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.section-head .headline .caption { font-weight: 400; }
+
+/* Cartão de prova: a folha de respostas à esquerda; nome, situação e a ação mais comum à direita. */
+.exam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+html:root #app .exam-card { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 24px; }
+.exam-card-body { flex: 1 1 0; min-width: 0; display: grid; }
+.exam-card-head { padding-right: 32px; }
+.exam-card-head > .menu { position: absolute; top: 8px; right: 8px; }
+.exam-card h2 { margin: 0; padding-top: 2px; min-width: 0; font-size: calc(17px * var(--font-scale, 1)); line-height: 1.32; font-weight: 700; letter-spacing: -0.005em; }
+.exam-card-title { appearance: none; min-height: 0 !important; border: 0; background: none; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; color: var(--text); text-align: left; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+/* o cartão inteiro abre a prova; o ⋮ e o botão ficam por cima */
+.exam-card-title::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.exam-card .menu { z-index: 1; }
+.exam-card .btn { position: relative; z-index: 1; }
+.exam-card .menu[open] { z-index: 5; }
+html:root #app .exam-card .menu > summary.menu-btn { width: 40px; height: 40px; min-height: 0; color: var(--text-2); }
+.exam-card-meta { margin: 0; color: var(--text-2); font-size: calc(15px * var(--font-scale, 1)); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-card-meta.small { font-size: calc(13px * var(--font-scale, 1)); }
+.exam-card-status { margin: 1px 0 0; font-size: calc(15px * var(--font-scale, 1)); line-height: 1.4; font-weight: 600; color: var(--text-2); }
+.exam-card-status.ok { color: var(--hig-green); }
+.exam-card-status.warn { color: var(--hig-orange); }
+.exam-card-status.info { color: var(--accent-ink); }
+html:root #app .exam-card .btn.block { margin-top: 10px; min-height: 44px; }
+.exam-cover { flex: none; position: relative; width: 92px; height: 128px; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 9px 12px; background: var(--cover); color: #ffffff; line-height: 1.1; user-select: none; }
+.exam-cover svg { position: absolute; left: 0; top: 0; width: 92px; height: 84px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.62; }
+.exam-cover svg .on { fill: currentColor; }
+.exam-cover strong { font-family: var(--hig-font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.exam-cover small { font-size: 11px; font-weight: 500; }
+.exam-cover.tone-0 { --cover: #2f5d50; } .exam-cover.tone-1 { --cover: #8a4b2f; } .exam-cover.tone-2 { --cover: #7d5e12; }
+.exam-cover.tone-3 { --cover: #3f566e; } .exam-cover.tone-4 { --cover: #65455e; } .exam-cover.tone-5 { --cover: #56642b; }
+.exam-cover.tone-6 { --cover: #7a2e3a; } .exam-cover.tone-7 { --cover: #26606b; } .exam-cover.tone-8 { --cover: #4a4a78; }
+
+/* Alunos: o número da chamada num círculo, como os ícones dos Ajustes. */
+html:root #app :is(.roster, .settings-home) .list { border-radius: 20px; }
+html:root .settings-home .list > * + * { border-top: 0.5px solid var(--line); }
+html:root #app .roster .list-row { min-height: 60px; gap: 14px; padding: 8px 8px 8px 14px; }
+html:root #app #tab-turma .roster .list-row .num, html:root #app #tab-resultados .presence-row .num { flex: none; display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 4px; border-radius: 999px; background: var(--hig-tint-soft); color: var(--accent-ink); font-weight: 600; }
+html:root #app .roster .list-row .menu-btn { width: 44px; height: 44px; }
+html:root #app .presence-row { gap: 10px 14px; }
+html:root #app .presence-row .grow { flex: 1 1 0; min-width: 62%; }
+@media (min-width: 721px) { html:root #app .presence-row .grow { min-width: 220px; } }
+html:root #app .atlas-live-banner .btn { padding-inline: 16px; }
+.row-value { flex: 0 1 auto; min-width: 0; max-width: 46%; color: var(--text-2); text-align: right; white-space: normal; }
+/* com a letra grande, quem passa para outra linha é o valor: o nome do ajuste aparece sempre inteiro */
+html:root .settings-row:has(.row-value) > .grow { flex: 1 0 auto; }
+
+/* Abrir para os alunos, encerrar, pausar: dividem a largura no celular. */
+html:root #app .exam-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 720px) { html:root #app .exam-actions > .btn { flex: 1 1 0; } }
+
+/* Botão + do celular: o que se cria nesta tela, perto do polegar. */
+.fab { display: none; }
+@media (max-width: 720px) {
+  html:root #app .fab { display: block; position: fixed; right: 20px; bottom: calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)); z-index: 36; }
+  html:root #app .fab .menu[open] { z-index: 38; }
+  html:root #app :has(#bank-selection:not([hidden])) > .fab { display: none; }
+  html:root #app .fab-btn { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 50%; background: var(--hig-tint-fill); color: #ffffff; box-shadow: var(--glass-shadow); }
+  .fab-plus { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat; transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1); }
+  .fab .menu[open] .fab-plus { transform: rotate(135deg); }
+  html:root #app .page:has(.fab) { padding-bottom: calc(var(--tabbar-h) + 104px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- 6. Início e números ---------- */
@@ -688,13 +781,6 @@ html:root .phone-update .progress { height: 6px; }
 .page-count { display: none; }
 
 /* ---------- 6b. Telas de trabalho: Prova, Resultados e Banco ---------- */
-/* Cabeçalho comum: escolher a prova (ou buscar) à esquerda, ações à direita, uma só principal. */
-html:root #app .exam-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-html:root #app .exam-head > h1.title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); display: block; }
-html:root #app .exam-head > select { flex: 1 1 220px; width: auto; max-width: 420px; min-width: 0; min-height: 44px; font-size: calc(17px * var(--font-scale, 1)); font-weight: 600; background-color: var(--surface); border-radius: 14px; text-overflow: ellipsis; }
-html:root #app .exam-head > input[type="search"] { flex: 1 1 220px; max-width: 460px; min-height: 44px; border-radius: 999px; background: var(--surface); padding: 0 16px; }
-html:root #app .exam-head > .exam-actions { margin-left: auto; gap: 8px; }
-html:root #app .exam-head :is(.btn, summary) { white-space: nowrap; }
 /* Seções recolhidas dentro de um cartão: título à esquerda, resumo à direita. */
 .disclosure > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: var(--hig-touch); cursor: pointer; }
 .disclosure > summary::-webkit-details-marker { display: none; }
@@ -724,15 +810,11 @@ html:root #app .q-head .row { flex-wrap: nowrap; min-width: 0; }
 html:root #app .q-head select { min-width: 0; }
 html:root .menu > summary.menu-btn { display: grid; }
 html:root #app .menu > summary.more-btn { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; letter-spacing: 1px; text-align: center; }
-html:root #app #tab-turma .page-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-/* o "⋯" da tela tem o mesmo desenho dos outros; o de cada aluno continua discreto */
-html:root #app #tab-turma .page-head .menu-btn { width: 44px; height: 44px; background: var(--hig-fill-3); color: var(--accent-ink); }
-html:root #app #tab-turma .page-head .lead { margin: 0; font-size: calc(15px * var(--font-scale, 1)); }
 html:root .enem-tile { min-height: 0; padding: 16px 18px; gap: 4px; }
 /* Barra que flutua no fim da lista enquanto há algo a salvar ou selecionado. */
 html:root #app .float-bar:not([hidden]) {
   position: sticky; bottom: calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom)); z-index: 36; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 20px;
-  border-radius: 999px; border: 0; background: var(--glass-pop); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow);
+  border-radius: 30px; border: 0; background: var(--glass-pop); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow);
 }
 /* Resultados */
 html:root #app .stats, html:root #app #tab-resultados .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -748,9 +830,6 @@ html:root .insights > summary::after { content: ''; flex: none; width: 8px; heig
 html:root .insights[open] > summary::after { transform: rotate(135deg); }
 .presence-alert-box:empty { display: none; }
 /* Banco */
-.bank-filter { display: grid; gap: 10px; }
-.bank-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
-.bank-count { margin: 0 4px; }
 html:root #app #tab-banco .atlas-bank-question { gap: 10px; }
 /* com o menu ⋯ aberto, o cartão não pode cortar a lista (a opção Excluir sumia) */
 html:root #app #tab-banco .atlas-bank-question:has(details.menu[open]) { overflow: visible; }
@@ -764,11 +843,6 @@ html:root #app #tab-banco .atlas-bank-foot .btn.quiet { margin-left: -10px; }
 .action-dialog > :is(form, .stack-s) { margin-top: 16px; }
 html:root .action-dialog .list { background: var(--hig-cell-2); }
 @media (max-width: 720px) {
-  html:root #app .exam-head > select, html:root #app .exam-head > input[type="search"] { flex: 1 1 100%; max-width: none; }
-  html:root #app .exam-head > .exam-actions { margin-left: 0; flex: 1 1 100%; flex-wrap: wrap; }
-  html:root #app .exam-head > .exam-actions > .btn { flex: 1 1 auto; }
-  html:root #app :is(#tab-prova, #tab-resultados) .exam-head > select { flex: 1 1 0; }
-  html:root #app #tab-resultados .exam-head > .exam-actions { flex: 0 0 auto; }
   html:root #app #tab-ajuda .btn { white-space: normal; height: auto; }
   html:root #app .card.disclosure { padding: 4px 16px; }
   html:root #app .segmented.wide { max-width: none; }
@@ -874,6 +948,8 @@ html:root .welcome-dots span.on { background: var(--accent); }
   html:root:root { --glass: var(--glass-solid); --glass-pop: var(--glass-solid); --glass-rim: inset 0 0 0 1px var(--hig-label-3); }
 }
 html:root[data-high-contrast]:root { --glass: var(--glass-solid); --glass-pop: var(--glass-solid); --glass-rim: inset 0 0 0 1px var(--hig-label-3); }
+html:root[data-high-contrast]:root #app :is(.exam-card, .atlas-bank-question) { box-shadow: 0 0 0 1px var(--text); }
+html:root[data-high-contrast]:root .filter-chip:not([aria-pressed="true"]) { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   html:root .btn, html:root .tile, html:root .setting-check input[type="checkbox"], html:root .setting-check input[type="checkbox"]::after, html:root .spinner, html:root #app .droplet, html:root .list-row { transition: none; animation: none; }
 }
@@ -968,11 +1044,9 @@ html:root .list-row.clickable { border-radius: 0; }
 
 /* Celular estreito (320 a 360 px) */
 @media (max-width: 360px) {
-  html:root #app #tab-resultados .exam-head > select { flex: 1 1 100%; }
   html:root #exam .q-tools button:last-child { flex-grow: 2.4; font-size: calc(12px * var(--font-scale, 1)); gap: 3px; }
 }
 /* Ajuda: perguntas como lista que abre e fecha, com a seta à direita */
-html:root #app #tab-ajuda .back { justify-self: start; margin-left: -8px; }
 html:root .faq { padding: 0; border-top: 0.5px solid var(--line); }
 html:root .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; font-weight: 500; list-style: none; }
 html:root .faq summary::-webkit-details-marker { display: none; }

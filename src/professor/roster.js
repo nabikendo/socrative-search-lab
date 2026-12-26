@@ -4,6 +4,9 @@ import { findClass, groupByClass, parseRosterTextDetailed } from '../../shared/r
 import { rosterFromPage } from '../../shared/sge-roster.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { MAX_EXTRA_MINUTES } from '../../shared/exam-clock.js';
+import { chips, searchBar } from '../lib/list-ui.js';
+import { fabMenu, menuItem } from '../lib/menu.js';
+import { setHeader } from '../lib/screen.js';
 
 let root;
 let requestTimer;
@@ -48,6 +51,7 @@ async function showHistory(student) {
   }
   catch (error) { state.history = { student, entries:[], error:error.message }; }
   render();
+  root.querySelector('.history-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function renameStudent(student) {
@@ -117,7 +121,7 @@ async function commitClassFile(button) {
     if (first) { state.classId = first.classId; syncClassName(); }
     await loadClassRoster();
     render();
-    toast(changed.length ? `${plural(changed.length, 'turma importada', 'turmas importadas')}.${backup ? ' Antes, o Atlas guardou uma cópia de segurança (Configurações › Limpeza).' : ''}` : 'As turmas já estavam iguais ao arquivo.');
+    toast(changed.length ? `${plural(changed.length, 'turma importada', 'turmas importadas')}.${backup ? ' Antes, o Atlas guardou uma cópia de segurança (Ajustes › Limpeza).' : ''}` : 'As turmas já estavam iguais ao arquivo.');
   } catch (error) { toast(error.message); button.disabled = false; }
 }
 
@@ -251,7 +255,7 @@ function studentList(rows, limit, actions = false) {
       ['Editar nome ou número', () => renameStudent({ ...s, classId: s.classId || state.classId })],
       s.id && ['Histórico de provas', () => showHistory(s)],
       s.id && ['Adaptações', () => editAccommodation(s)],
-      s.id && ['Transferir de turma', () => { state.moving = s; state.targetClassId = ''; render(); }],
+      s.id && ['Transferir de turma', () => { state.moving = s; state.targetClassId = ''; render(); root.querySelector('.moving-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }],
     ]))),
     limit && rows.length > limit && h('div', { class: 'list-row meta' }, `e mais ${rows.length - limit}…`));
 }
@@ -346,7 +350,7 @@ function jobCard() {
       .filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
     return h('section', { class: 'card stack-s sge-job' },
       h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `${plural(job.results.length, 'turma lida', 'turmas lidas')} do SGE`), close),
-      h('p', { class: 'sub' }, `${parts.join(' · ')}.${job.backup ? ' Antes, o Atlas guardou uma cópia de segurança (Configurações › Limpeza).' : ''} A janela do SGE foi fechada e o login apagado.`),
+      h('p', { class: 'sub' }, `${parts.join(' · ')}.${job.backup ? ' Antes, o Atlas guardou uma cópia de segurança (Ajustes › Limpeza).' : ''} A janela do SGE foi fechada e o login apagado.`),
       resultsGrid(job.results),
       count('error') > 0 && h('details', { class: 'stack-s' }, h('summary', { class: 'caption' }, 'Ler uma turma manualmente'), sgeManual()));
   }
@@ -388,7 +392,7 @@ function keepMenuInside(details) {
 // Menu "⋯": um botão discreto que abre as ações (estilo dos apps da Apple).
 function menu(label, items) {
   return h('details', { class: 'kebab', ontoggle: (e) => keepMenuInside(e.currentTarget) },
-    h('summary', { class: 'menu-btn', 'aria-label': label, title: label }, '⋯'),
+    h('summary', { class: 'menu-btn', 'aria-label': label, title: label }, h('span', { class: 'dots', 'aria-hidden': 'true' })),
     h('div', { class: 'menu-pop', role: 'menu' }, items.filter(Boolean).map(([text, fn, danger]) => h('button', { type: 'button', role: 'menuitem', class: danger ? 'danger' : '', onclick: (e) => { e.currentTarget.closest('details').open = false; Promise.resolve(fn()).catch((error) => toast(error.message)); } }, text))));
 }
 document.addEventListener('click', (e) => { for (const open of document.querySelectorAll('details.kebab[open]')) if (!open.contains(e.target)) open.open = false; });
@@ -407,6 +411,7 @@ function newClassFromFile() {
   state.importOpen = true;
   setTargetClassName('');
   render();
+  root.querySelector('.atlas-import-card')?.scrollIntoView({ block: 'center' });
 }
 
 function importCard(textarea, picker) {
@@ -437,19 +442,19 @@ function render() {
   const searching = state.search.trim().length > 0;
   showCount('turma', total, plural(total, 'aluno', 'alunos'));
 
-  clear(root, h('div', { class: 'stack' },
-    h('div', { class: 'page-head' },
-      h('p', { class: 'lead' }, state.classes.length ? `${plural(state.classes.length, 'turma', 'turmas')} · ${plural(total, 'aluno', 'alunos')}` : 'Comece trazendo suas turmas.'),
-      h('div', { class: 'row' },
-        state.sge.available
-          ? h('button', { class: 'btn', type: 'button', disabled: jobRunning(), onclick: startImportAll }, 'Importar do SGE')
-          : state.classes.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: newClassFromFile }, 'Importar turma'),
-        menu('Mais opções da turma', [
-          state.sge.available && ['Importar de um arquivo (nova turma)', newClassFromFile],
-          ['Criar turma vazia', createEmptyClass],
-          [state.includeArchived ? 'Esconder turmas arquivadas' : 'Mostrar turmas arquivadas', async () => { state.includeArchived = !state.includeArchived; state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c) => c.id === state.classId)) state.classId = state.classes[0]?.id || ''; syncClassName(); await loadClassRoster(); render(); }],
-        ]))),
+  const fail = (error) => toast(error.message);
+  const importLabel = state.sge.available ? 'Importar do SGE' : 'Importar turma';
+  const importMain = state.sge.available ? startImportAll : newClassFromFile;
+  setHeader('turma', { actions: [menu('Mais opções das turmas', [
+    state.sge.available && ['Importar de um arquivo (nova turma)', newClassFromFile],
+    ['Criar turma vazia', createEmptyClass],
+    [state.includeArchived ? 'Esconder turmas arquivadas' : 'Mostrar turmas arquivadas', toggleShowArchived],
+  ])] });
+  // quem está digitando continua com o cursor onde estava, mesmo com a tela refeita
+  const typing = document.activeElement?.id === 'student-search' && root.contains(document.activeElement) ? document.activeElement : null;
+  const caret = typing && [typing.value, typing.selectionStart];
 
+  clear(root, h('div', { class: 'stack list-screen' },
     jobCard(),
 
     state.requests.length > 0 && h('section', { class: 'card stack-s' }, h('h2', { class: 'headline' }, `Pedidos para entrar (${state.requests.length})`),
@@ -461,11 +466,10 @@ function render() {
       h('h2', { class: 'title-m' }, 'Suas turmas aparecem aqui'),
       h('p', { class: 'sub' }, state.sge.available ? 'Clique em “Importar do SGE”, entre com seu usuário e o Atlas traz todas as turmas de uma vez. Ou importe o Diário de Classe em PDF.' : 'Importe o Diário de Classe em PDF, uma planilha ou cole a lista.')),
 
-    state.classes.length > 0 && h('div', { class: 'tile-grid', 'aria-label': 'Turmas' },
-      state.classes.map((item) => h('button', {
-        type: 'button', class: 'tile class-card', 'aria-pressed': String(item.id === state.classId && !searching),
-        onclick: async () => { state.classId = item.id; state.className = item.name; state.search = ''; state.matches = []; state.importOpen = false; await loadClassRoster(); render(); },
-      }, h('strong', { class: 'tile-title' }, item.name), h('span', { class: 'caption' }, `${plural(item.students, 'aluno', 'alunos')}${item.archived ? ' · arquivada' : ''}`)))),
+    state.classes.length > 0 && searchBar({ id: 'student-search', label: 'Nome ou número do aluno', value: state.search,
+      oninput: (event) => { clearTimeout(state.searchTimer); const term = event.target.value; state.searchTimer = setTimeout(() => searchStudents(term).catch(fail), 250); },
+      extra: h('div', { class: 'row desk-only' }, h('button', { class: 'btn', type: 'button', disabled: jobRunning(), onclick: importMain }, importLabel)) }),
+    state.classes.length > 1 && chips({ label: 'Turmas', options: state.classes.map((item) => [item.id, item.archived ? `${item.name} (arquivada)` : item.name]), value: searching ? null : state.classId, onchange: (id) => openClass(id).catch(fail) }),
 
     state.classFile ? classFileCard() : state.preview
       ? h('section', { class: 'card stack-s' },
@@ -480,30 +484,52 @@ function render() {
           h('button', { class: 'btn secondary', onclick: () => { state.preview = null; state.duplicates = []; render(); } }, 'Cancelar')))
       : (state.importOpen || (!state.classes.length && !jobRunning())) && importCard(textarea, picker),
 
-    state.moving && h('section', { class: 'card row' }, h('span', { class: 'grow' }, `Transferir ${state.moving.name} — nº ${state.moving.number}`),
+    state.moving && h('section', { class: 'card row moving-card' }, h('span', { class: 'grow' }, `Transferir ${state.moving.name} — nº ${state.moving.number}`),
       h('select', { value: state.targetClassId, onchange: (e) => { state.targetClassId = e.target.value; } }, h('option', { value: '' }, 'Turma de destino'), state.classes.filter((c) => !c.archived && c.id !== (state.moving.classId || state.classId)).map((c) => h('option', { value: c.id }, c.name))),
       h('button', { class: 'btn secondary', disabled: !state.targetClassId, onclick: () => moveStudent() }, 'Confirmar'),
       h('button', { class: 'btn quiet', onclick: () => { state.moving = null; render(); } }, 'Cancelar')),
 
-    state.history && h('section', { class: 'card stack-s' }, h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `Histórico de ${state.history.student.name}`), h('button', { class: 'btn quiet', onclick: () => { state.history = null; render(); } }, 'Fechar')),
+    state.history && h('section', { class: 'card stack-s history-card' }, h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `Histórico de ${state.history.student.name}`), h('button', { class: 'btn quiet', onclick: () => { state.history = null; render(); } }, 'Fechar')),
       skillTimeline(state.history.entries),
       recoveryPlan(state.history.recovery),
       state.history.error ? h('p', { class: 'caption' }, state.history.error) : state.history.entries.length ? h('div', { class: 'list' }, state.history.entries.map((entry) => h('div', { class: 'list-row' }, h('span', { class: 'grow' }, `${entry.title} · ${entry.className || 'Turma não informada'}`), h('span', { class: 'badge' }, entry.status === 'submitted' ? 'Entregue' : 'Em andamento'), h('span', { class: 'caption' }, new Date(entry.startedAt).toLocaleDateString('pt-BR'))))) : h('p', { class: 'caption' }, 'Ainda não há provas registradas para este estudante.')),
 
-    state.classes.length > 0 && !state.preview && (state.classId || searching) && h('section', { class: 'card stack-s roster-card' },
-      h('div', { class: 'row between roster-head' },
-        h('div', {}, h('h2', { class: 'headline' }, searching ? 'Busca em todas as turmas' : currentClass?.name || 'Turma'),
-          h('p', { class: 'caption' }, searching ? plural(state.matches.length, 'resultado', 'resultados') : `${plural(state.roster.length, 'aluno', 'alunos')}${currentClass?.archived ? ' · arquivada' : ''}`)),
-        h('div', { class: 'row' },
-          h('input', { type: 'search', class: 'search-inline', value: state.search, placeholder: 'Buscar aluno', 'aria-label': 'Buscar aluno em todas as turmas', oninput: (e) => { clearTimeout(state.searchTimer); const term = e.target.value; state.searchTimer = setTimeout(() => searchStudents(term).catch((error) => toast(error.message)), 250); } }),
-          !searching && currentClass && menu(`Ações da turma ${currentClass.name}`, [
-            ['Atualizar lista por arquivo', () => { state.importOpen = true; render(); }],
-            [currentClass.archived ? 'Restaurar turma' : 'Arquivar turma', toggleArchive],
-            ['Excluir turma', deleteSelectedClass, true],
-          ]))),
+    state.classes.length > 0 && !state.preview && (state.classId || searching) && h('section', { class: 'roster stack-s' },
+      h('div', { class: 'section-head' },
+        h('h2', { class: 'headline' }, searching ? 'Em todas as turmas' : currentClass?.name || 'Turma',
+          h('span', { class: 'caption' }, searching ? plural(state.matches.length, 'resultado', 'resultados') : `${plural(state.roster.length, 'aluno', 'alunos')}${currentClass?.archived ? ' · arquivada' : ''}`)),
+        !searching && currentClass && menu(`Ações da turma ${currentClass.name}`, [
+          ['Atualizar lista por arquivo', () => { state.importOpen = true; render(); root.querySelector('.atlas-import-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }],
+          [currentClass.archived ? 'Restaurar turma' : 'Arquivar turma', toggleArchive],
+          ['Excluir turma', deleteSelectedClass, true],
+        ])),
       searching
-        ? (state.matches.length ? studentList(state.matches, 30, true) : h('p', { class: 'caption' }, 'Nenhum aluno encontrado.'))
-        : state.roster.length ? studentList(state.roster.map((s) => ({ ...s, classId: state.classId, className: '' })), undefined, true) : h('p', { class: 'caption' }, 'Esta turma ainda não tem alunos.'))));
+        ? (state.matches.length ? studentList(state.matches, 30, true) : h('p', { class: 'card empty-state sub' }, 'Nenhum aluno encontrado.'))
+        : state.roster.length ? studentList(state.roster.map((s) => ({ ...s, classId: state.classId, className: '' })), undefined, true) : h('p', { class: 'card empty-state sub' }, 'Esta turma ainda não tem alunos.')),
+    fabMenu([
+      menuItem('Criar turma vazia', () => createEmptyClass().catch(fail)),
+      state.sge.available && menuItem('Importar de um arquivo', newClassFromFile),
+      !jobRunning() && menuItem(importLabel, importMain),
+    ], 'Nova turma')));
+  if (caret) {
+    const field = root.querySelector('#student-search');
+    if (field) { field.value = caret[0]; field.focus({ preventScroll: true }); field.setSelectionRange(caret[1], caret[1]); }
+  }
+}
+async function openClass(id) {
+  clearTimeout(state.searchTimer);
+  Object.assign(state, { classId: id, search: '', matches: [], importOpen: false });
+  syncClassName();
+  await loadClassRoster();
+  render();
+}
+async function toggleShowArchived() {
+  state.includeArchived = !state.includeArchived;
+  state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
+  if (!state.classes.some((c) => c.id === state.classId)) state.classId = state.classes[0]?.id || '';
+  syncClassName();
+  await loadClassRoster();
+  render();
 }
 
 const step = (n, title, text) => h('li', { class: 'step' }, h('span', { class: 'step-n' }, n), h('div', {}, h('div', { class: 'headline', style: 'font-size:17px' }, title), h('div', { class: 'sub' }, text)));
@@ -542,7 +568,7 @@ function recoveryPlan(questions) {
           classId: student.classId || state.classId || null,
           questions: questions.filter((question) => selected.has(question.bankId)),
         } });
-        toast('Rascunho de recuperação salvo em Prova.');
+        toast('Rascunho de recuperação salvo em Provas.');
       } catch (error) { toast(error.message); }
     } }, 'Salvar rascunho de recuperação'));
 }

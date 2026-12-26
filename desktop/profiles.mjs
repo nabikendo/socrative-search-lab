@@ -116,7 +116,7 @@ export function createProfileManager({ userDataDir, documentsDir, activeId = MAI
         try { fs.writeFileSync(backupFile, lock.pack(store.exportBackup()), { mode: 0o600 }); }
         catch (error) {
           fs.rmSync(backupFile, { force: true });
-          if (error instanceof BackupLockError) throw new ProfileError(error.code, 'O perfil não foi excluído: a cópia dele sai com senha, e o Atlas precisa dela de novo. Abra o perfil, digite a senha em Configurações › Backup e privacidade e tente outra vez.', 409);
+          if (error instanceof BackupLockError) throw new ProfileError(error.code, 'O perfil não foi excluído: a cópia dele sai com senha, e o Atlas precisa dela de novo. Abra o perfil, digite a senha em Ajustes › Backup e privacidade e tente outra vez.', 409);
           throw new ProfileError('backup_failed', 'Não foi possível salvar a cópia de segurança; o perfil não foi excluído.', 500);
         }
         finally { store.close(); }

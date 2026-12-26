@@ -87,24 +87,17 @@ async function showApp() {
   maybeWelcome({ goto: openTab, selectSection });
 }
 
-const TITLES = { inicio: 'Início', turma: 'Turma', prova: 'Prova', banco: 'Banco de questões', enem: 'ENEM', descritores: 'Descritores', resultados: 'Resultados', ajuda: 'Ajuda', configuracoes: 'Configurações' };
-// Seções dentro de outras: no celular, a barra de abas mostra a principal e as demais ficam no alto da tela.
+const TITLES = { inicio: 'Início', turma: 'Turma', prova: 'Provas', banco: 'Banco', enem: 'ENEM', descritores: 'Descritores', resultados: 'Resultados', ajuda: 'Ajuda', configuracoes: 'Ajustes' };
+// Telas dentro de outras: no celular, a barra marca a principal e a seta do alto volta para ela.
 const GROUP = { banco: 'prova', enem: 'prova', descritores: 'prova', ajuda: 'configuracoes' };
 const phone = matchMedia('(max-width: 720px)');
+const parentOf = (name) => (phone.matches || name === 'ajuda' ? GROUP[name] : undefined);
 let current = null;
 
 // Marca a seção aberta e leva a gota de vidro até ela.
 function markTabs(name) {
-  const main = phone.matches ? GROUP[name] ?? name : name;
-  for (const button of $$('.rail [data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === main));
-  for (const button of $$('.subtabs [data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === name));
-  $('.subtabs').hidden = (GROUP[name] ?? name) !== 'prova';
+  for (const button of $$('.rail [data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === (parentOf(name) ?? name)));
   $('.rail-tabs').setAttribute('aria-orientation', phone.matches ? 'horizontal' : 'vertical');
-  for (const button of [$('#settings-open'), $('#settings-top')]) {
-    const here = (GROUP[name] ?? name) === 'configuracoes';
-    button.classList.toggle('active', here);
-    if (here) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
-  }
   moveDroplet();
 }
 function moveDroplet() {
@@ -115,11 +108,34 @@ function moveDroplet() {
   Object.assign(droplet.style, { width: `${on.offsetWidth}px`, height: `${on.offsetHeight}px`, transform: `translate(${on.offsetLeft}px, ${on.offsetTop}px)` });
 }
 new ResizeObserver(moveDroplet).observe($('.rail-tabs'));
-phone.addEventListener('change', () => { if (current) markTabs(current); });
+phone.addEventListener('change', () => { if (current) { markTabs(current); drawHeader(current, shown.options); } });
 window.addEventListener('atlas:appearance-changed', moveDroplet);
 
 // Ordem das telas na barra: a que chega vem do lado em que fica.
 const ORDER = ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes'];
+
+// O alto da tela. Cada tela manda o seu (lib/screen.js); o que ela não disser vale o padrão.
+let shown = {};
+function drawHeader(name, options = {}) {
+  const { title, note, back, actions = [], detail = false, x = 0 } = options;
+  const parent = parentOf(name);
+  shown = { options, back: back ?? (parent && (() => openTab(parent))) };
+  // Início recebe a pessoa pelo período do dia e mostra a data; as outras telas têm só o nome.
+  const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const line = note ?? (name === 'inicio' ? today.charAt(0).toUpperCase() + today.slice(1) : '');
+  swapText($('#page-title'), title ?? (name === 'inicio' ? home.greeting() : TITLES[name] ?? 'Atlas'), { x });
+  $('#page-date').textContent = line;
+  $('#page-date').hidden = !line;
+  $('#page-back').hidden = !shown.back;
+  $('#page-back').setAttribute('aria-label', `Voltar para ${TITLES[back ? name : parent] ?? 'a tela anterior'}`);
+  const own = actions.filter(Boolean);
+  clear($('#page-actions'), own);
+  $('#page-actions').hidden = !own.length;
+  $('.topbar').classList.toggle('detail', detail);
+  $('.topbar').dataset.tab = name;
+}
+window.addEventListener('atlas:header', ({ detail: { tab, ...options } }) => { if (tab === current) drawHeader(tab, options); });
+$('#page-back').addEventListener('click', () => shown.back?.());
 
 function openTab(name) {
   active?.deactivate?.();
@@ -128,11 +144,7 @@ function openTab(name) {
   markTabs(name);
   for (const key of Object.keys(tabs)) $(`#tab-${key}`).hidden = key !== name;
   active = tabs[name];
-  // Início recebe a pessoa pelo período do dia e mostra a data; as outras telas têm só o nome.
-  swapText($('#page-title'), name === 'inicio' ? home.greeting() : TITLES[name] ?? 'Atlas', { x: side * 16 });
-  const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('#page-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
-  $('#page-date').hidden = name !== 'inicio';
+  drawHeader(name, { x: side * 16 });
   $('#page-count').hidden = true;
   document.title = `${TITLES[name] ?? 'Professor'} — Atlas`;
   document.querySelector('.shell')?.scrollTo?.(0, 0);
@@ -144,8 +156,7 @@ function openTab(name) {
   if (side) arrive($(`#tab-${name}`), phone.matches ? { x: side * 28 } : { y: side * 16 });
 }
 
-for (const button of [$('#settings-open'), $('#settings-top')]) button.addEventListener('click', () => openTab('configuracoes'));
-initSearch($('#search-open'), $('#search-orb'));
+initSearch($('#search-open'));
 // querySelectorAll returns the iterable collection of tab buttons.
 for (const button of document.querySelectorAll('[data-tab]')) button.addEventListener('click', () => openTab(button.dataset.tab));
 
@@ -166,9 +177,9 @@ window.atlasBack = () => {
   if (dialog) { if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close(); return true; }
   const menu = document.querySelector('.menu[open], .kebab[open]');
   if (menu) { menu.open = false; return true; }
-  const back = document.querySelector('#tab-configuracoes:not([hidden]) .back');
-  if (back) { back.click(); return true; }
-  if ($('#app').hidden || current === 'inicio') return false;
+  if ($('#app').hidden) return false;
+  if (shown.back) { shown.back(); return true; }
+  if (current === 'inicio') return false;
   openTab('inicio');
   return true;
 };

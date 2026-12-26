@@ -1,4 +1,4 @@
-/* Atlas — estilo Material 3 (Android). Vale quando Configurações › Aparência › Estilo está em "Material 3".
+/* Atlas — estilo Material 3 (Android). Vale quando Ajustes › Aparência › Estilo está em "Material 3".
  * Vem depois de hig.css e só troca cores, formas e barras: a estrutura das telas é a mesma nos dois estilos.
  * Papéis de cor do Material 3 (primary, surface, on-surface…). No aplicativo Android 12 ou mais novo, os mesmos
  * nomes recebem as cores do papel de parede (theme.js › applyWallpaperColors). Sem vidro, sem desfoque. */
@@ -137,7 +137,6 @@ html:root[data-style="material"] .btn.sm { min-height: 36px; padding: 0 16px; }
 /* Campos com contorno, escolha segmentada com contorno e chaves do Material. */
 html:root[data-style="material"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background: transparent; border: 1px solid var(--m3-outline); }
 html:root[data-style="material"] :is(input, select, textarea):focus { background: transparent; border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
-html:root[data-style="material"] #app .exam-head > :is(select, input[type="search"]), html:root[data-style="material"] #app .search-inline { border-color: transparent; background-color: var(--m3-surface-high); border-radius: 999px; min-height: 52px; padding-inline: 20px; font-weight: 500; }
 /* Grupo de botões: cápsulas soltas; a escolhida recebe a cor cheia, que passa de uma para a outra sem mudar de forma. */
 html:root[data-style="material"] .segmented { background: none; border: 0; border-radius: 0; padding: 0; gap: 6px; overflow: visible; }
 html:root[data-style="material"] .segmented button { border: 0 !important; border-radius: 999px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); font-weight: 600; box-shadow: none; }
@@ -214,8 +213,6 @@ html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > :not
 html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > .btn { border-radius: 999px; margin: 0; padding: 0 22px; }
 html:root[data-style="material"] :is(.card, dialog) :is(.card, .tile, .mini-tile), html:root[data-style="material"] :is(.card, dialog) .list > * { background: var(--m3-surface-container); box-shadow: none; }
 html:root[data-style="material"] :is(.card, dialog) .list { background: transparent; }
-html:root[data-style="material"] #app .roster-card .list { border-radius: 24px; overflow: visible; }
-html:root[data-style="material"] #app .roster-card .list-row + .list-row { border-top: 0; }
 html:root[data-style="material"] dialog { border-radius: 28px; background: var(--m3-surface-high); }
 html:root[data-style="material"] #app .menu-list > .btn { color: var(--m3-on-surface); border-radius: 12px; padding-inline: 14px; }
 html:root[data-style="material"] #app .menu-list > .btn.danger { color: var(--m3-error); }
@@ -224,10 +221,11 @@ html:root[data-style="material"] .search-item[aria-selected="true"] { background
 html:root[data-style="material"] .search-item[aria-selected="true"] .search-kind { color: inherit; }
 html:root[data-style="material"] .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--m3-on-surface); color: var(--m3-surface); border-radius: 8px; }
 html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(15px * var(--font-scale, 1)); font-weight: 700; color: var(--m3-on-surface-variant); }
-html:root[data-style="material"] #app :is(#tab-turma .page-head .menu-btn, .menu > summary.more-btn) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+html:root[data-style="material"] #app .menu > summary.more-btn { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html:root[data-style="material"] .settings-home { gap: 26px; }
-html:root[data-style="material"] .settings-row { min-height: 68px; }
-html:root[data-style="material"] .settings-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: none; }
+html:root[data-style="material"] .settings-home .list > * + * { border-top: 0; }
+html:root[data-style="material"] .settings-row { min-height: 60px; padding: 10px 16px; gap: 14px; }
+html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
 
 /* Início: o próximo passo em cor cheia, com o ícone do Atlas sobre a flor, e os números em blocos coloridos. */
 html:root[data-style="material"] #app .hero-card { border-radius: 32px; color: var(--m3-on-primary-container); isolation: isolate; }
@@ -250,8 +248,28 @@ html:root[data-style="material"] .phone-card.on .phone-icon { background: var(--
 html:root[data-style="material"] .phone-address { font-weight: 800; }
 
 /* O número da tela (alunos, provas, questões) numa flor, ao lado do título. */
-html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 76px; height: 76px; margin: -14px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 20px; font-weight: 800; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
-html:root[data-style="material"] #app .page-count.long { font-size: 15px; }
+html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 700; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .page-count.long { font-size: 17px; }
+
+/* Alto da tela e listas, com as medidas do EducLib. O círculo dos ícones e o destaque da barra têm um tom mais forte que o dos botões. */
+html:root[data-style="material"][data-android] { --hig-font: sans-serif; --hig-font-display: sans-serif; --hig-font-rounded: sans-serif; }
+html:root[data-style="material"] #app .page-actions :is(.round-btn, .menu-btn, .more-btn):is(button, summary), html:root[data-style="material"] #app #page-back { background: transparent; box-shadow: none; color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] #app .page-actions :is(.round-btn, .menu-btn, .more-btn):hover, html:root[data-style="material"] #app #page-back:hover { background: color-mix(in srgb, var(--m3-on-surface) 8%, transparent); }
+html:root[data-style="material"] #app #page-back { margin: 0 -4px 0 -10px; }
+html:root[data-style="material"] .dots { box-shadow: 0 -7px 0 currentColor, 0 7px 0 currentColor; }
+@media (max-width: 720px) { html:root[data-style="material"] #app .topbar .search-pill { height: 56px; padding: 0 16px; gap: 18px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); } }
+html:root[data-style="material"] .search-field { height: 56px; padding: 0 16px; gap: 18px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] .list-tools .search-field input[type="search"][id] { background: none; border: 0; outline: 0; }
+html:root[data-style="material"] :is(.filter-chip, .filter-open) { background: var(--m3-surface-high); color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] .filter-open { color: var(--m3-on-surface); }
+html:root[data-style="material"] .filter-open.on { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] .filter-chip[aria-pressed="true"] { background: var(--m3-primary); color: var(--m3-on-primary); }
+html:root[data-style="material"] dialog :is(.filter-chip, .filter-open):not([aria-pressed="true"]) { background: var(--m3-surface); }
+html:root[data-style="material"] #app .exam-card { border-radius: 28px; }
+html:root[data-style="material"] #app :is(.exam-card, .atlas-bank-question) { box-shadow: 0 0 0 1px var(--m3-outline-variant); }
+html:root[data-style="material"] #app #tab-turma .roster .list-row .num, html:root[data-style="material"] #app #tab-resultados .presence-row .num { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] .list-row.go::after { width: 7px; height: 7px; border-color: var(--m3-outline); }
+html:root[data-style="material"] .settings-row .tile-title { font-weight: 500; font-size: calc(17px * var(--font-scale, 1)); }
 
 /* Barra lateral (gaveta de navegação) */
 html:root[data-style="material"] #app .rail { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0 28px 28px 0; }
@@ -263,36 +281,31 @@ html:root[data-style="material"] #app .droplet { transition: transform 0.36s cub
 html:root[data-style="material"] #app .topbar::before { background: var(--m3-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-container); }
 
-/* Celular: barra de navegação cheia, com o destaque em volta do ícone e a busca como último destino. */
+/* Celular: barra de navegação cheia, com o destaque em volta do ícone. */
 @media (max-width: 720px) {
-  html:root[data-style="material"] { --tabbar-h: 80px; }
+  html:root[data-style="material"] { --tabbar-h: 64px; }
   html:root[data-style="material"] #exam .q-nav { inset: auto 0 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; background: var(--m3-surface-container); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   html:root[data-style="material"] #exam #help-button { bottom: calc(8px + env(safe-area-inset-bottom)); }
   html:root[data-style="material"] #app .rail { inset: auto 0 0; width: auto; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0; border-radius: 0; background: var(--m3-surface-low); pointer-events: auto; }
-  html:root[data-style="material"] #app .rail :is(.tabs-wrap, .rail-search) { background: none; box-shadow: none; border-radius: 0; }
-  html:root[data-style="material"] #app .rail .tabs-wrap { flex: 4 1 0; padding: 0; }
-  html:root[data-style="material"] #app .rail .rail-search { flex: 1 1 0; width: auto; }
-  html:root[data-style="material"] #app .rail .rail-tabs button:not(.tab-secondary), html:root[data-style="material"] #app .rail .rail-search {
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 16px 0 0; font-size: 12px; font-weight: 500; line-height: 16px; border-radius: 0; color: var(--m3-on-surface-variant);
+  html:root[data-style="material"] #app .rail .tabs-wrap { background: none; box-shadow: none; border-radius: 0; }
+  html:root[data-style="material"] #app .rail .tabs-wrap { padding: 0; }
+  html:root[data-style="material"] #app .rail .rail-tabs button:not(.tab-secondary) {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 10px 0 0; font-size: 12px; font-weight: 500; line-height: 16px; border-radius: 0; color: var(--m3-on-surface-variant);
   }
-  html:root[data-style="material"] #app .rail .rail-search span { display: block; }
   html:root[data-style="material"] #app .rail svg { width: 24px; height: 24px; }
   html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-primary); font-weight: 700; }
-  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-primary-container); }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-secondary-container); }
   html:root[data-style="material"] #app .droplet { background: none; box-shadow: none; border-radius: 0; }
-  html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 12px; width: 60px; height: 32px; margin-left: -30px; border-radius: 999px; background: var(--m3-primary-container); }
+  html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 6px; width: 56px; height: 32px; margin-left: -28px; border-radius: 999px; background: var(--m3-secondary-container); }
   html:root[data-style="material"] #app .round-btn { background: transparent; }
   html:root[data-style="material"] .split > .btn { padding-inline: 16px 14px; }
   html:root[data-style="material"] #app .split > .menu > summary.btn { min-width: 44px; }
   html:root[data-style="material"] #app .float-bar > .btn:last-child { flex: 1 1 auto; justify-content: center; }
-  /* Botão + do Banco: as ações da tela num lugar só, perto do polegar. */
-  html:root[data-style="material"] #app .exam-actions.has-fab { display: none; }
-  html:root[data-style="material"] #app .fab { display: block; position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); z-index: 35; }
-  html:root[data-style="material"] #app :has(#bank-selection:not([hidden])) > .fab { display: none; }
-  html:root[data-style="material"] #app .fab-btn { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 18px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: var(--hig-shadow-pop) !important; }
+  /* Botão +: quadrado de cantos redondos, e o menu em cápsulas soltas sobre a tela escurecida. */
+  html:root[data-style="material"] #app .fab { right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
+  html:root[data-style="material"] #app .fab-btn { border-radius: 18px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important; }
   html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { background: var(--m3-primary); color: var(--m3-on-primary); }
-  html:root[data-style="material"] .fab-plus { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat; transition: transform 0.28s var(--m3-ease); }
-  html:root[data-style="material"] .fab .menu[open] .fab-plus { transform: rotate(135deg); }
+  html:root[data-style="material"] .fab-plus { transition-timing-function: var(--m3-ease); }
   html:root[data-style="material"] .fab .menu[open]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.4); }
   html:root[data-style="material"] #app .fab .menu-list { display: grid; justify-items: end; gap: 6px; padding: 0 0 12px; background: none; box-shadow: none; overflow: visible; }
   html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 700; }

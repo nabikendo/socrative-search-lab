@@ -43,6 +43,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
 const format = process.env.CAPTURAS_FORMATO === 'png' ? 'png' : 'jpeg';
 const shot = (page, name, full = true) => page.screenshot({ path: path.join(out, `${name}.${format === 'png' ? 'png' : 'jpg'}`), fullPage: full, animations: 'disabled', type: format, ...(format === 'jpeg' ? { quality: 62 } : {}) });
 const settle = (page) => page.waitForTimeout(700);
+// Provas e Resultados abrem numa lista: o toque no nome do cartão abre a prova.
+const openCard = async (page, tab, title) => { await page.locator(`#tab-${tab} .exam-card`).filter({ hasText: title }).first().locator('.exam-card-title').click(); await page.waitForSelector('#page-back:not([hidden])'); await settle(page); };
 
 try {
   await waitForServer();
@@ -109,13 +111,14 @@ try {
         await settle(page);
         await shot(page, `${device}-${scheme}-professor-${tab}`, device === 'computador');
         if (device === 'celular' && scheme === 'light') await shot(page, `${device}-${scheme}-professor-${tab}-inteira`);
+        if (tab === 'prova' || tab === 'resultados') { await openCard(page, tab, draft.title); await shot(page, `${device}-${scheme}-professor-${tab}-aberta`, device === 'computador'); }
       }
       // o mesmo painel no estilo Material 3
       const setStyle = (style) => page.evaluate((value) => fetch('/api/teacher-settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ style: value }) }), style);
       await setStyle('material');
       await page.reload();
       await page.waitForSelector('#app:not([hidden])');
-      for (const tab of ['inicio', 'prova', 'resultados']) {
+      for (const tab of ['inicio', 'turma', 'prova', 'resultados', 'configuracoes']) {
         await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab);
         await settle(page);
         await shot(page, `${device}-${scheme}-material-${tab}`, false);
@@ -232,7 +235,8 @@ try {
       await page.waitForSelector('#app:not([hidden])');
       await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
       await settle(page);
-      await page.locator('#tab-resultados').getByLabel('Mais ações').click();
+      await openCard(page, 'resultados', draft.title);
+      await page.locator('#page-actions').getByLabel('Mais ações').click();
       await page.getByRole('button', { name: 'Corrigir folhas pela câmera' }).click();
       await page.waitForSelector('dialog.paper-dialog[open]');
       await page.setInputFiles('dialog.paper-dialog input[type=file]', { name: 'folha.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
@@ -262,6 +266,8 @@ try {
       await page.waitForSelector('#app:not([hidden])');
       await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
       await settle(page);
+      await openCard(page, 'resultados', draft.title);
+      await page.locator('#tab-resultados').getByRole('tab', { name: 'Alunos' }).click(); // com a prova aberta, a tela começa na Presença
       await page.locator('#tab-resultados summary').filter({ hasText: 'Exportar' }).click();
       await page.getByRole('button', { name: 'Notas na planilha' }).click();
       await page.waitForSelector('dialog.sheet-dialog[open]');
@@ -291,7 +297,7 @@ try {
     const goto = async (tab) => { await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab); await settle(page); };
     await goto('turma');
     await page.getByLabel(`Ações de ${adapted.name}`, { exact: true }).click();
-    await page.locator('details.kebab[open]').getByText('Adaptações').click();
+    await page.locator('details[open]').getByText('Adaptações').click();
     await page.waitForSelector('dialog.accommodation-dialog[open]');
     await page.locator('.accommodation-dialog input[type=number]').fill('20');
     await page.locator('.accommodation-dialog input[type=checkbox]').first().check();
@@ -330,8 +336,9 @@ try {
 
     // Impressão: a mesma prova normal e ampliada, e a folha de respostas ampliada.
     await goto('prova');
+    await openCard(page, 'prova', draft.title);
     for (const [name, label] of [['normal', 'Imprimir prova'], ['ampliada', 'Imprimir com letra maior'], ['folha', 'Imprimir folhas de resposta']]) {
-      await page.locator('#tab-prova').getByLabel('Mais ações').click();
+      await page.locator('#page-actions').getByLabel('Mais ações').click();
       await page.getByRole('button', { name: 'Prova no papel…' }).click();
       await page.waitForSelector('dialog.action-dialog[open]');
       if (name === 'normal') { await settle(page); await shot(page, 'computador-prova-no-papel', false); }
@@ -394,8 +401,7 @@ try {
       return (await send('/api/exams', { title: '[TESTE] Simulado do ENEM', classId, simulado: true, questions })).exam;
     }, draft.classId);
     await goto(page, 'prova');
-    await page.getByLabel('Escolher prova').selectOption(mock.id);
-    await settle(page);
+    await openCard(page, 'prova', mock.title);
     await shot(page, 'simulado-professor-editor', false);
     await page.locator('#tab-prova summary').filter({ hasText: 'Opções' }).click();
     await settle(page);
@@ -458,7 +464,7 @@ try {
       const clipped = await results.$eval('.area-table', (el) => el.scrollWidth - el.parentElement.clientWidth);
       console.log(`Simulado, tabela por área (${device}): ${clipped > 0 ? `${clipped}px fora da tela` : 'cabe inteira'}`);
       await results.setViewportSize(VIEWPORTS[device].viewport);
-      if (device === 'celular') { await goto(results, 'prova'); await results.locator('#tab-prova summary').filter({ hasText: 'Opções' }).click(); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
+      if (device === 'celular') { await goto(results, 'prova'); await openCard(results, 'prova', mock.title); await results.locator('#tab-prova summary').filter({ hasText: 'Opções' }).click(); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
       await results.context().close();
     }
     // Devolutiva do aluno, com os acertos por área.
@@ -494,23 +500,32 @@ try {
     await page.locator('dialog.atlas-bank-editor form', { hasText: topicos[0] }).getByRole('button', { name: 'Adicionar ao Banco' }).click();
     await page.waitForSelector('dialog.atlas-bank-editor', { state: 'detached' });
     await settle(page);
-    await page.locator('#tab-banco').getByRole('button', { name: 'Filtrar' }).click();
-    for (const [i, topico] of topicos.entries()) {
-      await page.getByLabel('Assunto').selectOption(topico);
+    // Os filtros ficam numa janela; com muitos assuntos, são uma lista, e com poucos, cápsulas.
+    const byTopic = async (topico) => {
+      await page.locator('#tab-banco .filter-open').click();
+      const list = page.locator('.filter-dialog select[aria-label=Assunto]');
+      if (await list.count()) await list.selectOption(topico);
+      else await page.locator('.filter-dialog').getByRole('button', { name: topico, exact: true }).click();
+      await page.locator('.filter-dialog').getByRole('button', { name: 'Pronto' }).click();
       await settle(page);
+    };
+    for (const [i, topico] of topicos.entries()) {
+      await byTopic(topico);
       await shot(page, `banco-prontas-tema-${i + 1}`);
     }
     // Marca duas de cada tema e leva todas juntas para uma prova nova.
     for (const topico of topicos) {
-      await page.getByLabel('Assunto').selectOption(topico);
+      await byTopic(topico);
       for (const n of [1, 2]) await page.locator('#tab-banco .atlas-bank-pick input').nth(n).check();
     }
     await settle(page);
     await shot(page, 'banco-prontas-selecionadas', false);
     await page.locator('#bank-selection').getByRole('button', { name: 'Adicionar à prova' }).click();
+    await page.locator('dialog[open]').getByRole('button', { name: 'Nova prova', exact: true }).click(); // há rascunhos: o Atlas pergunta em qual prova entram
     await settle(page);
     const inEditor = await page.locator('#tab-prova [data-question]').count();
     console.log(`Questões prontas no editor da prova: ${inEditor}`);
+    if (inEditor < 6) throw new Error('As questões prontas não chegaram ao editor da prova.');
     await shot(page, 'banco-prontas-na-prova');
 
     // Prova só com as questões prontas que têm tabela ou gráfico, vista pelo aluno no celular.
