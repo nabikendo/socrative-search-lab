@@ -371,9 +371,13 @@ html:root .search-kind { color: var(--text-2); background: var(--hig-fill-3); }
 html:root :is(.menu-pop, .menu-list) { background: var(--glass-pop); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 0; border-radius: 20px; box-shadow: var(--glass-shadow); padding: 8px; }
 html:root .menu-list.down { top: calc(100% + 8px); bottom: auto; }
 html:root .menu-list.end { left: auto; right: 0; }
-html:root .menu-list { width: max-content; max-width: min(300px, calc(100vw - 48px)); }
+/* acima da barra que flutua embaixo (Salvar, questões selecionadas), que cobria as últimas opções */
+html:root .menu-list { z-index: 37; width: max-content; max-width: min(300px, calc(100vw - 48px)); }
 html:root .menu-list a.btn { text-decoration: none; }
 html:root .menu > summary { user-select: none; }
+/* Botão dividido e botão +: só existem no estilo Material 3 (material.css). Aqui, o menu de sempre. */
+.split { display: contents; }
+.split-more, .fab, html:root .btn.m3-only { display: none; }
 html:root .menu > summary::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 9px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(45deg); font-size: 0; }
 html:root .menu > summary.btn { display: inline-flex; align-items: center; }
 html:root .menu > summary.icon-only::after { content: none; }
@@ -713,6 +717,8 @@ html:root .insights[open] > summary::after { transform: rotate(135deg); }
 .bank-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
 .bank-count { margin: 0 4px; }
 html:root #app #tab-banco .atlas-bank-question { gap: 10px; }
+/* com o menu ⋯ aberto, o cartão não pode cortar a lista (a opção Excluir sumia) */
+html:root #app #tab-banco .atlas-bank-question:has(details.menu[open]) { overflow: visible; }
 html:root #app #tab-banco .atlas-bank-question-header { flex-wrap: nowrap; }
 html:root #app #tab-banco .atlas-bank-question-title { font-weight: 500; }
 html:root #app #tab-banco .atlas-bank-foot { border-top: 0; padding-top: 0; justify-content: space-between; }

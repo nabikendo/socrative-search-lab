@@ -85,8 +85,32 @@ test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima c
   assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
   assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
   // material.css só vale no estilo Material 3: nenhuma regra solta muda o estilo Liquid Glass
-  const material = read('src/styles/material.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '');
+  const material = read('src/styles/material.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '');
   for (const [, selector] of material.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part, /data-style="material"/, part.trim());
+});
+
+test('estilo Material 3: as peças novas entram no lugar das que existiam e o Liquid Glass não muda', () => {
+  const hig = read('src/styles/hig.css');
+  const material = read('src/styles/material.css');
+  // no Liquid Glass: o menu "Exportar" de sempre, sem botão + e sem segundo botão de exportar
+  assert.match(hig, /\.split \{ display: contents; \}/);
+  assert.match(hig, /\.split-more, \.fab, html:root \.btn\.m3-only \{ display: none; \}/);
+  // no Material 3 do celular, o botão + substitui a fileira de ações do Banco: nunca os dois juntos
+  assert.match(material, /\.exam-actions\.has-fab \{ display: none; \}/);
+  const bank = read('src/professor/bank.js');
+  assert.match(bank, /moreMenu\(moreActions\(\)\)/);
+  assert.match(bank, /fabMenu\(\[\.\.\.moreActions\(\), questions\.length > 0 && menuItem\('Montar prova'/);
+  assert.match(read('src/professor/results.js'), /splitMenu\(h\('a', \{ class: 'btn secondary m3-only', href: `\/api\/exams\/\$\{id\}\/export\.xlsx`/);
+  // onda e forma só se mexem se a pessoa não pediu menos movimento
+  assert.match(read('src/styles/base.css'), /prefers-reduced-motion: reduce\) \{ \* \{ transition: none !important; animation: none !important; \} \}/);
+});
+
+test('menus: a lista aberta não é cortada pelo cartão, nem coberta pela barra de salvar, nem sai da tela', () => {
+  const hig = read('src/styles/hig.css');
+  assert.match(hig, /\.atlas-bank-question:has\(details\.menu\[open\]\) \{ overflow: visible; \}/);
+  const layer = (selector) => Number(hig.match(new RegExp(`${selector} \\{[^}]*z-index: (\\d+)`))[1]);
+  assert.ok(layer('html:root \\.menu-list') > layer('\\.float-bar:not\\(\\[hidden\\]\\)'));
+  assert.match(read('src/lib/menu.js'), /list\.style\.translate = shift/);
 });
 
 test('celular: quatro abas e a busca, sem aba "Mais"; Banco, ENEM e Descritores ficam dentro de Prova', () => {

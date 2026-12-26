@@ -12,7 +12,7 @@ import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/e
 import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
 import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich, richText } from '../lib/rich-text.js';
-import { menu, menuItem, moreMenu } from '../lib/menu.js';
+import { menu, menuItem, moreMenu, splitMenu } from '../lib/menu.js';
 import { loadExamDefaults, examDefaults, noteDeliveries } from './exam-defaults.js';
 
 let root;
@@ -202,13 +202,12 @@ function render() {
           h('div', { class: 'stack-s question-list' }, m.questions.map((q, i) => (state.openQuestions.has(q.id) || !q.text.trim() ? questionCard(q, i) : questionRow(q, i)))),
           m.document?.kind === 'pdf' && originalPdf(m)),
         !m.locked && h('div', { class: 'row add-question' },
-          h('button', { class: 'btn secondary', onclick: () => { appendManualQuestion(m, 'choice'); } }, 'Adicionar questão'),
-          menu('Outras', [
+          splitMenu(h('button', { class: 'btn secondary', onclick: () => { appendManualQuestion(m, 'choice'); } }, 'Adicionar questão'), 'Outras', [
             menuItem('Questão aberta', () => { appendManualQuestion(m, 'text'); }),
             menuItem('Redação ENEM', () => { appendEssay(m); }, { title: 'Questão aberta corrigida pelas 5 competências da redação do ENEM' }),
             menuItem('Do banco de questões', () => window.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'banco' }))),
             menuItem('Importar de arquivo ou texto', () => { state.openMore.add('import'); render(); root.querySelector('.exam-import')?.scrollIntoView({ block: 'center' }); }),
-          ])),
+          ], { more: 'Outras formas de adicionar', className: 'btn quiet' })),
         importSection(m))),
     saveBar(m)));
 }
