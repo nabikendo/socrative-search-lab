@@ -12,10 +12,11 @@ for _ in $(seq 1 40); do curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/n
 start=$(date +%s); alive=sim
 for i in $(seq 1 10); do
   before=$(cpu); t=$(date +%s%N)
-  if timeout 25 adb exec-out screencap -p > "diag/$i.png" 2>/dev/null && [ -s "diag/$i.png" ]; then r=ok; else r=SEM-RESPOSTA; fi
+  if timeout 25 adb exec-out screencap -p > "diag/$i.png" 2>/dev/null && [ -s "diag/$i.png" ]; then r=ok; mudo=0; else r=SEM-RESPOSTA; mudo=$((${mudo:-0} + 1)); fi
   echo "DIAG $V +$(( $(date +%s) - start ))s foto $i: $r em $(( ($(date +%s%N) - t) / 1000000 )) ms, CPU do emulador $before→$(cpu) s, memória $(awk '/VmRSS/{print int($2/1024)}' /proc/$QEMU/status 2>/dev/null || echo morto) MB"
   kill -0 "$QEMU" 2>/dev/null || { alive=NAO; break; }
+  [ "$mudo" -ge 2 ] && { alive=TRAVADO; break; }
   sleep 3
 done
-timeout 20 adb logcat -d 2>/dev/null | grep -iE "chromium|cr_|GPU|EGL|OpenGL|skia|ANR" | tail -40 | sed "s/^/LOG $V /"
+timeout 20 adb logcat -d 2>/dev/null | grep -E " chromium: |ANR in" | tail -40 | sed "s/^/LOG $V /"
 echo "RESULTADO $V: emulador vivo=$alive"

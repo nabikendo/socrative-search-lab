@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [controle, pagina-antiga, android-antigo, sem-vidro, sem-fundo, sem-mascara, sem-sombra, sem-janela]
+        variante: [controle, sem-efeitos, css-antigo, js-antigo, sem-imagens, sem-filtro, sem-rodape, sem-animacao, sem-barra, sem-topo, sem-conteudo, material]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -30,13 +30,19 @@ jobs:
           fora() { printf '%s\n' "$1" >> src/styles/material.css; }
           case "$V" in
             controle) ;;
-            pagina-antiga) git checkout 0c8714a -- src public shared server.mjs professor.html prova.html quiz.html quiz-telao.html projetor.html index.html teste.html ;;
-            android-antigo) rm -rf android && git checkout 0c8714a -- android ;;
-            sem-vidro) fora '*, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }' ;;
-            sem-fundo) fora 'body::before { display: none !important; }' ;;
-            sem-mascara) fora '*, *::before, *::after { -webkit-mask: none !important; mask: none !important; }' ;;
-            sem-sombra) fora '*, *::before, *::after { box-shadow: none !important; }' ;;
-            sem-janela) fora 'dialog { display: none !important; }' ;;
+            sem-efeitos)
+              fora '*, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; -webkit-mask: none !important; mask: none !important; box-shadow: none !important; animation: none !important; transition: none !important; }'
+              fora 'body::before, #app::after { display: none !important; }' ;;
+            css-antigo) cp src/styles/material.css /tmp/m.css; git checkout 0c8714a -- src/styles; cp /tmp/m.css src/styles/material.css ;;
+            js-antigo) cp -r src/styles /tmp/estilos; git checkout 0c8714a -- src public shared server.mjs professor.html; rm -rf src/styles; cp -r /tmp/estilos src/styles; grep -q material.css professor.html || sed -i 's#</head>#<link rel="stylesheet" href="/src/styles/material.css" /></head>#' professor.html ;;
+            sem-imagens) fora 'img, svg, .hero-art { display: none !important; }' ;;
+            sem-filtro) fora '*, *::before, *::after { filter: none !important; }' ;;
+            sem-rodape) fora '#app::after { display: none !important; }' ;;
+            sem-animacao) fora '*, *::before, *::after { animation: none !important; transition: none !important; }' ;;
+            sem-barra) fora '#app .rail { display: none !important; }' ;;
+            sem-topo) fora '#app .topbar { display: none !important; }' ;;
+            sem-conteudo) fora '#app main > section { display: none !important; }' ;;
+            material) sed -i "s/const style = read(STYLE, 'glass')/const style = 'material'/" src/lib/theme.js; git diff --stat ;;
           esac
           sudo apt-get update -qq && sudo apt-get install -y -qq patchelf zip >/dev/null
           npm ci --no-audit --no-fund && npm run build
