@@ -1,15 +1,25 @@
 import qrcode from 'qrcode-generator';
 import { h } from '../lib/dom.js';
 import { richText, mathReady } from '../lib/rich-text.js';
+import { VERSION_LETTERS, assignVersions, versionKeys, versionQuestions } from '../../shared/versions.js';
 
 // Plano B para o dia em que a rede não colabora: imprime a prova (ou o gabarito) a partir do painel.
 // `large`: letra ampliada (18 pt). A folha é igual às outras e não diz de quem é; `copies` repete a prova inteira.
 export async function printExam(title, questions, { key = false, large = false, copies = 1 } = {}) {
+  const sheet = h('div', { id: 'print-sheet', class: large ? 'print-large' : '', dataset: { title: key ? `${title} — gabarito` : title } },
+    Array.from({ length: copies }, () => examCopy({ title, questions, key })));
+  await printSheet(sheet);
+}
+const isCorrect = (question, option) => Array.isArray(question.correct) ? question.correct.includes(option) : question.correct === option;
+// Uma prova. `version` põe a letra no alto; `student` já escreve o nome e o número de quem vai receber.
+function examCopy({ title, questions, key = false, version = '', student = null, className = '', large = false }) {
   const letter = (index) => String.fromCharCode(65 + index);
-  const isCorrect = (question, option) => Array.isArray(question.correct) ? question.correct.includes(option) : question.correct === option;
-  const copy = () => h('div', { class: 'print-copy' },
+  return h('div', { class: `print-copy${large ? ' print-large' : ''}` },
+    version && h('p', { class: 'print-version' }, `Versão ${version}`),
     h('h1', {}, key ? `${title} — gabarito` : title),
-    !key && h('p', { class: 'print-id' }, 'Nome: ________________________________   Nº: _____   Turma: __________   Data: ___/___/______'),
+    !key && h('p', { class: 'print-id' }, student
+      ? `Nome: ${student.name}   Nº: ${student.number}${className ? `   Turma: ${className}` : ''}   Data: ___/___/______`
+      : 'Nome: ________________________________   Nº: _____   Turma: __________   Data: ___/___/______'),
     questions.map((question, index) => h('section', { class: 'print-q' },
       h('p', {}, h('strong', {}, `${index + 1}. `), richText(question.text), question.weight ? ` (${String(question.weight).replace('.', ',')} pt)` : ''),
       question.image && h('img', { src: question.image, alt: '' }),
@@ -19,8 +29,24 @@ export async function printExam(title, questions, { key = false, large = false, 
         : question.type === 'numeric'
           ? h('p', {}, key ? `Resposta: ${question.correct}` : 'Resposta: ______________________')
           : !key && [0, 1, 2, 3].map(() => h('div', { class: 'print-line' })))));
-  const sheet = h('div', { id: 'print-sheet', class: large ? 'print-large' : '', dataset: { title: key ? `${title} — gabarito` : title } }, Array.from({ length: copies }, copy));
-  await printSheet(sheet);
+}
+
+// Versões A a D. Com alunos, uma prova por pessoa, já com o nome; sem alunos, uma de cada versão, para tirar cópia.
+export async function printVersions({ exam, count, students = [], className = '', accommodations = {} }) {
+  const copies = students.length
+    ? assignVersions(students, count).map(({ student, version }) => ({ version, student, className, large: !!accommodations[student.number]?.largeText }))
+    : [...VERSION_LETTERS.slice(0, count)].map((version) => ({ version }));
+  await printSheet(h('div', { id: 'print-sheet', dataset: { title: `${exam.title} — versões` } },
+    copies.map((copy) => examCopy({ title: exam.title, questions: versionQuestions(exam, copy.version), ...copy }))));
+}
+export async function printVersionKeys({ exam, count }) {
+  const letters = [...VERSION_LETTERS.slice(0, count)];
+  await printSheet(h('div', { id: 'print-sheet', dataset: { title: `${exam.title} — gabaritos das versões` } },
+    h('h1', {}, `${exam.title} — gabaritos das versões`),
+    h('p', { class: 'print-id' }, 'A versão A é a prova na ordem em que foi salva. O número é o da questão como está impressa em cada versão.'),
+    h('table', { class: 'print-keys' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Questão'), letters.map((letter) => h('th', {}, `Versão ${letter}`)))),
+      h('tbody', {}, versionKeys(exam, count).map(({ number, answers }) => h('tr', {}, h('th', {}, String(number)), answers.map(({ answer }) => h('td', {}, answer))))))));
 }
 
 // Mostra a folha só na impressão; no app Android usa a impressão do sistema (window.print não existe lá).

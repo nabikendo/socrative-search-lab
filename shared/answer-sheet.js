@@ -1,6 +1,6 @@
 // Folha de respostas (SVG, em milímetros) da correção pela câmera. Fica em shared/ para os testes
 // desenharem a mesma folha que o painel imprime e conferirem que a leitura acha tudo no lugar.
-import { MARKER, PAGE, LETTERS, MAX_QUESTIONS, ROWS_PER_COLUMN, idBits, idCell, bubbleCenter, questionLabel, columnHeaderY } from './omr.js';
+import { MARKER, PAGE, LETTERS, MAX_QUESTIONS, ROWS_PER_COLUMN, idBits, idCell, versionBits, versionCell, bubbleCenter, questionLabel, columnHeaderY } from './omr.js';
 
 const esc = (value) => String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clip = (value, size) => { const text = String(value ?? ''); return text.length > size ? `${text.slice(0, size - 1)}…` : text; };
@@ -16,8 +16,9 @@ export function sheetProblem(questions) {
 }
 
 // Uma folha A4 em SVG, em milímetros. Os quadrados e a faixa do número seguem shared/omr.js.
+// `questions`: na ordem em que foram impressas. `version`: letra da versão (A a D), escrita e marcada na faixa.
 // `large`: textos maiores. Quadrados, faixa e bolinhas não saem do lugar, então a câmera lê do mesmo jeito.
-export function answerSheetSvg({ title, className = '', student, questions, large = false }) {
+export function answerSheetSvg({ title, className = '', student, questions, large = false, version = '' }) {
   const parts = [];
   const pick = (normal, big) => (large ? big : normal);
   for (const [x, y] of MARKER.centers) parts.push(`<rect x="${x - MARKER.size / 2}" y="${y - MARKER.size / 2}" width="${MARKER.size}" height="${MARKER.size}" fill="#000"/>`);
@@ -29,6 +30,14 @@ export function answerSheetSvg({ title, className = '', student, questions, larg
     const cell = idCell(i);
     if (bit) parts.push(`<rect x="${cell.x - cell.size / 2}" y="${cell.y - cell.size / 2}" width="${cell.size}" height="${cell.size}" fill="#000"/>`);
   });
+  if (version) {
+    versionBits(version).forEach((bit, i) => {
+      const cell = versionCell(i);
+      if (bit) parts.push(`<rect x="${cell.x - cell.size / 2}" y="${cell.y - cell.size / 2}" width="${cell.size}" height="${cell.size}" fill="#000"/>`);
+    });
+    parts.push(`<text x="172" y="38" font-size="3.4" fill="#444" text-anchor="middle">Versão</text>`);
+    parts.push(`<text x="172" y="50" font-size="13" font-weight="700" text-anchor="middle">${version}</text>`);
+  }
   parts.push(`<text x="26" y="${idCell(0).y + 1.2}" font-size="2.6" fill="#666">Não rabisque</text>`);
   const used = Math.ceil(questions.length / ROWS_PER_COLUMN);
   for (let column = 0; column < used; column++) {

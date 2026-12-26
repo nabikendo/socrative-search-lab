@@ -75,7 +75,7 @@ test('entregar logo após responder espera a gravação em andamento (sem falso 
 });
 
 test('todas as telas usam o visual no padrão Apple (hig.css por último) e o celular tem a aba Mais', () => {
-  for (const page of ['professor.html', 'prova.html', 'projetor.html', 'teste.html', 'index.html']) {
+  for (const page of ['professor.html', 'prova.html', 'projetor.html', 'quiz.html', 'quiz-telao.html', 'teste.html', 'index.html']) {
     const links = [...read(page).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
     assert.equal(links.at(-1), '/src/styles/hig.css', `${page}: hig.css precisa ser a última folha de estilo`);
   }

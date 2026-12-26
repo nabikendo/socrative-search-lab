@@ -91,7 +91,8 @@ $('#review-button').addEventListener('click', async () => {
 });
 async function refreshJoinStatus() {
   try {
-    const { exam } = await api('/api/open-exam');
+    const { exam, quiz } = await api('/api/open-exam');
+    $('#join-quiz').hidden = !quiz;
     $('#join-status').textContent = exam ? (exam.paused ? `${exam.title} está pausada. Aguarde o professor retomar.` : `${exam.title} está aberta. Digite o código mostrado pelo professor.`) : 'Aguarde: o professor ainda não abriu a prova.';
     $('#join-button').disabled = !exam || exam.paused;
   } catch {

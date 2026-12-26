@@ -13,10 +13,13 @@ import { openStore, BackupError } from './lib/store.mjs';
 import { openEnemStore } from './lib/enem-store.mjs';
 import { registerEnemRoutes } from './lib/enem-routes.mjs';
 import { registerQuestionPackRoutes } from './lib/question-packs.mjs';
+import { questionKey } from './shared/exam-builder.js';
+import { createLiveQuiz, registerQuizRoutes } from './lib/live-quiz.mjs';
 import { registerSgeRoutes } from './lib/sge-routes.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
-import { parseRosterRows } from './shared/roster.js';
+import { parseRosterRows, repeatedNumbers } from './shared/roster.js';
+import { importClasses, planClasses, publicItem } from './lib/class-import.mjs';
 import { MAX_EXTRA_MINUTES, studentEndsAt, timeIsUp } from './shared/exam-clock.js';
 import { MAX_DURATION_MINUTES, NOT_ENEM_SCORE, classAreas, studentAreas } from './shared/simulado.js';
 import { skillLabel } from './shared/skills.js';
@@ -79,8 +82,9 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   const presenceState = new Map(); // sessionId -> 'online' | 'left' (para registrar entrada e saída uma vez só)
   const explicitlyLeft = new Set(); // aluno fechou a página (aviso do navegador): sai na hora, sem esperar 30 s
   const helpRequests = new Map(); // sessionId -> { at, count }
+  const quiz = createLiveQuiz(); // quiz ao vivo: só na memória
   const conflicts = new Map(); // sessionId -> tentativas em outro aparelho
-  const resetPresence = () => { lastSeen.clear(); awayNow.clear(); awayLogged.clear(); devices.clear(); watchedExamId = null; presenceState.clear(); explicitlyLeft.clear(); helpRequests.clear(); conflicts.clear(); };
+  const resetPresence = () => { lastSeen.clear(); awayNow.clear(); awayLogged.clear(); devices.clear(); watchedExamId = null; presenceState.clear(); explicitlyLeft.clear(); helpRequests.clear(); conflicts.clear(); quiz.stop(); };
   testMode = createTestMode({ realStore, dataDir, onSwitch: resetPresence });
   const realOnly = () => { if (testMode.isActive()) throw new HttpError(409, 'test_mode_active', 'Saia do modo de teste para exportar ou restaurar dados reais.'); };
   let appVersion = '0.0.0';
@@ -419,7 +423,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     seenDevice(req);
     store.activateSchedules();
     const exam = store.getOpenExam();
-    return { exam: exam ? { title: exam.title, paused:exam.status==='paused' } : null };
+    return { exam: exam ? { title: exam.title, paused:exam.status==='paused' } : null, quiz: quiz.active() };
   });
   route('POST', '/api/join-requests', async ({ req }) => {
     limit(req, 'join-request', 60);
@@ -776,6 +780,14 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     try { return { ok: true, class: store.saveClass(input.name, rows, input.id || null) }; }
     catch (error) { throw new HttpError(409, 'class_name_conflict', error.message || 'Não foi possível salvar a turma.'); }
   });
+  // Um arquivo com várias turmas: a prévia diz o que muda em cada uma; a importação grava todas.
+  const classFile = async (req, work) => {
+    const input = await readJson(req);
+    try { return work(input.classes); }
+    catch (error) { throw new HttpError(422, 'class_file_invalid', error.message || 'Não consegui importar este arquivo.'); }
+  };
+  route('POST', '/api/classes/import/preview', { admin: true }, ({ req }) => classFile(req, (classes) => ({ classes: planClasses(store, classes).map(publicItem) })));
+  route('POST', '/api/classes/import', { admin: true }, ({ req }) => classFile(req, (classes) => importClasses(store, classes, () => createSafetyBackup(store, 'turmas'))));
   route('GET', '/api/classes/:id/roster', { admin: true }, ({ params }) => {
     if (!store.getClass(params.id)) throw new HttpError(404, 'class_not_found');
     return { roster: store.classRoster(params.id) };
@@ -865,12 +877,9 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const buffer = await readBody(req, 5_000_000);
     try {
       const sheet = await readSheet(buffer);
-      const counts = new Map();
-      for (const row of sheet) {
-        const number = String(row?.[0] ?? '').trim();
-        if (/^\d{1,3}$/.test(number)) counts.set(String(Number(number)), (counts.get(String(Number(number))) || 0) + 1);
-      }
-      return { roster: parseRosterRows(sheet), duplicates: [...counts].filter(([, count]) => count > 1).map(([number, count]) => ({ number, count })) };
+      const numbered = sheet.filter((row) => /^\d{1,3}$/.test(String(row?.[0] ?? '').trim()))
+        .map((row) => ({ number: String(Number(row[0])), className: row[2] }));
+      return { roster: parseRosterRows(sheet, { byClass: true }), duplicates: repeatedNumbers(numbered) };
     }
     catch { throw new HttpError(422, 'invalid_spreadsheet', 'Não consegui ler esta planilha. Use um arquivo .xlsx.'); }
   });
@@ -891,8 +900,14 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   registerClassroomRoutes({ route, readJson, readBody, HttpError, limit, store, presence, security, secure, csvCell, lanUrls, studentSession });
   registerEnemRoutes({ route, readJson, HttpError, enem, store });
   registerQuestionPackRoutes({ route, readJson, HttpError, store });
+  registerQuizRoutes({ route, readJson, HttpError, limit, quiz, needExam, rosterFor: (exam) => (exam.classId ? store.classRoster(exam.classId) : store.getRoster()) });
   registerSgeRoutes({ route, HttpError, sge, isLoopback, clientIp, store, safetyBackup: () => createSafetyBackup(store, 'sge') });
   route('GET', '/api/question-bank', { admin: true }, () => ({ questions: store.listBankQuestions() }));
+  // Questões do Banco que já caíram em alguma prova, para "Montar prova" não repetir.
+  route('GET', '/api/question-bank/used', { admin: true }, () => {
+    const used = new Set(store.listExams().flatMap((exam) => (exam.questions ?? []).map(questionKey)));
+    return { ids: store.listBankQuestions().filter((question) => used.has(questionKey(question))).map((question) => question.bankId) };
+  });
   route('POST', '/api/question-bank', { admin: true }, async ({ req }) => {
     try { return { question: store.saveBankQuestion(await readJson(req)) }; }
     catch (error) { throw new HttpError(400, error.code || 'invalid_question', error.message); }
@@ -1076,7 +1091,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     }
     store.markPaper(session.id);
     store.submit(session.id);
-    store.addAudit('paper_scanned', exam.id, `Aluno ${student.number}: ${saved} de ${choices.size} marcadas`);
+    const version = /^[A-D]$/.test(String(input.version ?? '')) ? `, versão ${input.version}` : '';
+    store.addAudit('paper_scanned', exam.id, `Aluno ${student.number}${version}: ${saved} de ${choices.size} marcadas`);
     return { ok: true, sessionId: session.id, name: student.name, number: student.number, saved, total: choices.size };
   });
   route('GET', '/api/exams/:id/results', { admin: true }, ({ params }) => {
@@ -1318,6 +1334,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     else if (rel === '/prova') rel = '/prova.html';
     else if (rel === '/teste') rel = '/teste.html';
     else if (rel === '/projetor') rel = '/projetor.html';
+    else if (rel === '/quiz') rel = '/quiz.html';
+    else if (rel === '/quiz-telao') rel = '/quiz-telao.html';
     const file = path.normalize(path.join(dist, rel));
     if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) throw new HttpError(404, 'not_found');
     const ext = path.extname(file);

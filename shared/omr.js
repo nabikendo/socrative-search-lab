@@ -37,6 +37,23 @@ export function decodeId(bits) {
   if (data.reduce((sum, bit) => sum ^ bit, 0) !== bits.at(-1)) return null;
   return data.reduce((value, bit) => value * 2 + bit, 0);
 }
+// Versão da prova (A a D), na mesma faixa, depois do número: 3 bits e paridade. Sem nenhuma marca, a folha não tem versão
+// (é o caso das folhas impressas até a 1.9.0).
+export const VERSION = { x0: 160, step: 8, bits: 3 };
+export function versionBits(version) {
+  const value = version ? 'ABCD'.indexOf(version) + 1 : 0;
+  if (version && !value) throw new RangeError('Versão inválida: use A, B, C ou D.');
+  const data = Array.from({ length: VERSION.bits }, (_, i) => (value >> (VERSION.bits - 1 - i)) & 1);
+  return [...data, data.reduce((sum, bit) => sum ^ bit, 0)];
+}
+export function versionCell(i) { return { x: VERSION.x0 + i * VERSION.step, y: ID.y, size: ID.size }; }
+// 'A' a 'D', '' para folha sem versão, ou null quando a marca não pôde ser lida.
+export function decodeVersion(bits) {
+  const data = bits.slice(0, VERSION.bits);
+  if (bits.length !== VERSION.bits + 1 || data.reduce((sum, bit) => sum ^ bit, 0) !== bits.at(-1)) return null;
+  const value = data.reduce((sum, bit) => sum * 2 + bit, 0);
+  return value === 0 ? '' : 'ABCD'[value - 1] ?? null;
+}
 
 // ---------- geometria: homografia de 4 pontos ----------
 export function homography(from, to) {
@@ -189,7 +206,8 @@ export function readSheet(gray, width, height, { questions, options = 5 } = {}) 
       });
       return { index, levels, ...decide(levels) };
     });
-    return { ok: true, number, answers, markers };
+    const version = decodeVersion(versionBits('').map((_, i) => { const cell = versionCell(i); return sampleDisk(dark, width, height, h, cell.x, cell.y, cell.size * 0.35) > 0.5 ? 1 : 0; }));
+    return { ok: true, number, version, answers, markers };
   }
   return { ok: false, error: 'id', message: 'Achei a folha, mas não consegui ler o número do aluno. Fotografe de novo, sem cortar a parte de cima.' };
 }

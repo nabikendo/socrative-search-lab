@@ -54,13 +54,18 @@
   #print-sheet img { max-width: 100%; max-height: 160pt; }
   .print-copy + .print-copy { break-before: page; }
   /* letra ampliada: 18 pt, linhas mais altas e figuras maiores */
-  body.printing #print-sheet.print-large { font-size: 18pt; line-height: 1.6; --fs: 1.1; }
-  #print-sheet.print-large .chart-lines { max-width: none; }
-  #print-sheet.print-large h1 { font-size: 22pt; }
-  #print-sheet.print-large .print-q { margin-bottom: 22pt; }
-  #print-sheet.print-large .print-opts li + li { margin-top: 6pt; }
-  #print-sheet.print-large .print-line { height: 32pt; }
-  #print-sheet.print-large img { max-height: 280pt; }
+  body.printing #print-sheet.print-large, body.printing #print-sheet .print-copy.print-large { font-size: 18pt; line-height: 1.6; --fs: 1.1; }
+  .print-version { float: right; margin: 0; padding: 2pt 8pt; border: 1.5pt solid #000; border-radius: 4pt; font-weight: 700; }
+  .print-keys { border-collapse: collapse; }
+  .print-keys th, .print-keys td { border: 0.6pt solid #888; padding: 3pt 10pt; text-align: center; }
+  .print-keys thead { display: table-header-group; }
+  .print-keys tr { break-inside: avoid; }
+  #print-sheet.print-large .chart-lines, .print-copy.print-large .chart-lines { max-width: none; }
+  #print-sheet.print-large h1, #print-sheet .print-copy.print-large h1 { font-size: 22pt; }
+  #print-sheet.print-large .print-q, .print-copy.print-large .print-q { margin-bottom: 22pt; }
+  #print-sheet.print-large .print-opts li + li, .print-copy.print-large .print-opts li + li { margin-top: 6pt; }
+  #print-sheet.print-large .print-line, .print-copy.print-large .print-line { height: 32pt; }
+  #print-sheet.print-large img, #print-sheet .print-copy.print-large img { max-height: 280pt; }
 }
 
 /* ---------- Configurações: navegação por seções ---------- */
@@ -198,3 +203,13 @@ html #app #tab-descritores .atlas-descriptor-sidebar { top: calc(76px + var(--te
 .sheet-list { max-height: min(46vh, 420px); overflow: auto; }
 .sheet-list .list-row { cursor: pointer; min-height: 44px; }
 .sheet-steps { padding-left: 1.4em; display: grid; gap: 8px; }
+/* Montar prova pelo Banco e análise das questões */
+.builder-chips { margin: 0; padding: 0; border: 0; }
+.builder-chips legend { padding: 0 0 8px; font-weight: 600; }
+.builder-chips .topic-chips { max-height: 168px; overflow: auto; }
+.builder-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.builder-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style-position: inside; }
+.builder-list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line, rgba(127, 127, 127, .3)); }
+.builder-list .grow { min-width: 0; overflow-wrap: anywhere; }
+.item-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.item-list li { overflow-wrap: anywhere; }

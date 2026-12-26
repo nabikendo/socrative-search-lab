@@ -3,8 +3,10 @@ import qrcode from 'qrcode-generator';
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { questionId, parseQuestionsText, parsePdfQuestionText } from '../../shared/exam.js';
-import { printExam, printStudentCards } from './print.js';
+import { printExam, printStudentCards, printVersionKeys, printVersions } from './print.js';
 import { printAnswerSheets, openPaperScanner } from './paper.js';
+import { QUIZ_SECONDS, quizQuestions } from '../../shared/quiz.js';
+import { sheetProblem } from '../../shared/answer-sheet.js';
 import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '../../shared/skills.js';
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
@@ -261,14 +263,16 @@ function render() {
       m.id && h('details', { class: 'menu' },
         h('summary', { class: 'btn quiet' }, 'Mais ações'),
         h('div', { class: 'menu-list', onclick: (e) => { if (e.target.closest('button, a')) e.currentTarget.parentElement.open = false; } },
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma pergunta por vez no telão, e a turma responde pelo celular', onclick: guard(async () => openQuiz(await savedExam(m))) }, 'Quiz ao vivo no telão'),
           m.id && h('a', { class: 'btn quiet', href: `/prova?ensaio=${encodeURIComponent(m.id)}` }, 'Ensaiar prova salva'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions)) }, 'Imprimir prova'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => printExam(m.title, payload().questions, { key: true })) }, 'Imprimir gabarito'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Mesma prova em letra 18, uma cópia por aluno da turma que usa letra maior', onclick: guard(() => printLarge(m)) }, 'Imprimir com letra maior'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, simulado: !!m.simulado, durationMinutes: m.durationMinutes || null, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct==='string'?q.options.indexOf(q.correct):null, correctIndexes:Array.isArray(q.correct)?q.correct.map((value)=>q.options.indexOf(value)).filter((i)=>i>=0):[],numericAnswer:q.type==='numeric'?q.correct:'' })) }; state.dirty = true; }) }, 'Duplicar'),
+          m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'A mesma prova em até 4 ordens diferentes, com folha de respostas e gabarito de cada uma', onclick: guard(async () => openVersions(await savedExam(m))) }, 'Versões A, B, C e D (papel)'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', title: 'Uma folha por aluno, com o número dele. Depois você corrige fotografando as folhas.', onclick: guard(async () => printSheets(await savedExam(m))) }, 'Imprimir folhas de resposta'),
           m.id && !m.pdfOnly && h('button', { class: 'btn quiet', onclick: guard(async () => openPaperScanner(await savedExam(m))) }, 'Corrigir folhas pela câmera'),
-          m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Criar versão'),
+          m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'version')) }, 'Duplicar como nova versão'),
           m.id && h('button', { class: 'btn quiet', onclick: guard(() => createVersion(m, 'second-call')) }, 'Criar segunda chamada'),
           m.id && !isOpen && !isPaused && h('button', { class: 'btn danger', onclick: guard(() => deleteExam(m)) }, 'Excluir'))))));
 }
@@ -345,13 +349,83 @@ async function printSheets(exam) {
   const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
   if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
   const className = state.classes.find((item) => item.id === exam.classId)?.name || '';
-  await printAnswerSheets({ title: exam.title, questions: exam.questions, students, className, accommodations: await accommodationsOf(exam.classId) });
+  await printAnswerSheets({ exam, students, className, accommodations: await accommodationsOf(exam.classId) });
+}
+// Versões A a D: a prova, a folha de respostas e o gabarito de cada uma, sempre no mesmo rodízio da lista.
+function openVersions(exam) {
+  if (exam.questions.length < 2) { toast('Para ter versões diferentes, a prova precisa de pelo menos 2 questões.'); return; }
+  let count = Number(localStorage.getItem('atlas.versions')) || 4;
+  if (![2, 3, 4].includes(count)) count = 4;
+  const classInfo = async () => {
+    const students = exam.classId ? (await api(`/api/classes/${encodeURIComponent(exam.classId)}/roster`)).roster : (await api('/api/roster')).roster;
+    return { students, className: state.classes.find((item) => item.id === exam.classId)?.name || '', accommodations: await accommodationsOf(exam.classId) };
+  };
+  const withClass = (action) => guard(async () => {
+    const info = await classInfo();
+    if (!info.students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
+    await action(info);
+  });
+  const sheetIssue = sheetProblem(exam.questions);
+  const choices = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Quantas versões' }, [2, 3, 4].map((value) => h('button', { type: 'button', 'aria-pressed': String(value === count), onclick: (event) => {
+    count = value; localStorage.setItem('atlas.versions', String(value));
+    for (const button of choices.children) button.setAttribute('aria-pressed', String(button === event.currentTarget));
+  } }, { 2: 'A e B', 3: 'A, B e C', 4: 'A, B, C e D' }[value])));
+  const step = (title, text, ...buttons) => h('section', { class: 'stack-s' }, h('h3', {}, title), h('p', { class: 'caption' }, text), h('div', { class: 'row' }, buttons));
+  const dialog = h('dialog', { class: 'paper-dialog', 'aria-labelledby': 'versions-title' }, h('div', { class: 'stack' },
+    h('div', { class: 'stack-s' },
+      h('h2', { id: 'versions-title', class: 'headline' }, 'Versões da prova em papel'),
+      h('p', { class: 'sub' }, 'As mesmas questões, com a ordem das questões e das alternativas trocada. Os alunos recebem as versões em rodízio, pela ordem da lista.')),
+    choices,
+    step('1. Provas', 'Uma prova por aluno, já com o nome e a versão dele. Ou uma de cada, para tirar cópia.',
+      h('button', { class: 'btn', type: 'button', onclick: withClass((info) => printVersions({ exam, count, ...info })) }, 'Imprimir uma por aluno'),
+      h('button', { class: 'btn quiet', type: 'button', onclick: guard(() => printVersions({ exam, count })) }, 'Imprimir uma de cada')),
+    step('2. Folhas de resposta', sheetIssue || 'Cada folha já vem com o aluno e a versão. Entregue a prova e a folha com a mesma letra.',
+      !sheetIssue && h('button', { class: 'btn', type: 'button', onclick: withClass((info) => printAnswerSheets({ exam, versions: count, ...info })) }, 'Imprimir folhas de resposta')),
+    step('3. Gabaritos', 'Para corrigir à mão. Pela câmera, o Atlas reconhece a versão de cada folha.',
+      h('button', { class: 'btn secondary', type: 'button', onclick: guard(() => printVersionKeys({ exam, count })) }, 'Imprimir gabaritos')),
+    h('p', { class: 'notice warn' }, 'Depois de imprimir, não mude as questões desta prova. A correção usa a prova como está salva.'),
+    h('div', { class: 'row paper-close' }, h('button', { class: 'btn quiet', type: 'button', onclick: () => dialog.close() }, 'Fechar'))));
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 async function printCards(m, url) {
   const students = m.classId ? (await api(`/api/classes/${encodeURIComponent(m.classId)}/roster`)).roster : (await api('/api/roster')).roster;
   if (!students.length) { toast('A turma desta prova não tem alunos. Importe a lista na aba Turma.'); return; }
   const className = state.classes.find((item) => item.id === m.classId)?.name || '';
   await printStudentCards({ title: m.title, code: m.accessCode, url, students, className });
+}
+
+// Quiz ao vivo: escolhe o tempo e abre o telão. Usa as questões de múltipla escolha desta prova.
+function openQuiz(exam) {
+  const { questions, skipped } = quizQuestions(exam.questions);
+  if (!questions.length) { toast('O quiz usa questões de múltipla escolha com gabarito. Esta prova não tem nenhuma.'); return; }
+  const seconds = h('select', { value: localStorage.getItem('atlas.quizSeconds') || '30' }, QUIZ_SECONDS.map((value) => h('option', { value: String(value) }, value ? `${value} segundos` : 'Sem tempo: eu fecho cada pergunta')));
+  const speed = h('input', { type: 'checkbox', checked: localStorage.getItem('atlas.quizSpeed') === '1' });
+  const error = h('p', { class: 'error', role: 'alert' });
+  const start = async (replace) => {
+    localStorage.setItem('atlas.quizSeconds', seconds.value); localStorage.setItem('atlas.quizSpeed', speed.checked ? '1' : '0');
+    try { await api(`/api/exams/${encodeURIComponent(exam.id)}/quiz`, { method: 'POST', body: { seconds: Number(seconds.value), speedBonus: speed.checked, replace } }); }
+    catch (failure) {
+      if (failure.code === 'quiz_running' && await askYesNo('Já existe um quiz em andamento. Encerrar aquele e começar este?', { okLabel: 'Começar este', danger: true })) return start(true);
+      error.textContent = failure.code === 'quiz_running' ? '' : failure.message;
+      return;
+    }
+    dialog.close();
+    window.open('/quiz-telao', '_blank', 'noopener');
+  };
+  const dialog = h('dialog', { class: 'paper-dialog', 'aria-labelledby': 'quiz-title' }, h('form', { class: 'stack', onsubmit: (event) => { event.preventDefault(); start(false); } },
+    h('div', { class: 'stack-s' }, h('h2', { id: 'quiz-title', class: 'headline' }, 'Quiz ao vivo no telão'),
+      h('p', { class: 'sub' }, `${plural(questions.length, 'pergunta', 'perguntas')} desta prova, uma por vez. A turma responde pelo celular e a resposta certa aparece na hora.`),
+      skipped > 0 && h('p', { class: 'caption' }, `${plural(skipped, 'questão fica', 'questões ficam')} de fora: o quiz usa só múltipla escolha com gabarito.`)),
+    h('label', { class: 'field' }, h('span', {}, 'Tempo de cada pergunta'), seconds),
+    h('label', { class: 'check-row' }, speed, h('span', {}, 'Dar pontos extras para quem responde mais rápido')),
+    h('p', { class: 'notice warn' }, 'O telão mostra o gabarito. Não use as mesmas questões depois numa prova valendo nota. O quiz não vai para Resultados.'),
+    error,
+    h('div', { class: 'row paper-close' }, h('button', { class: 'btn quiet', type: 'button', onclick: () => dialog.close() }, 'Cancelar'), h('button', { class: 'btn', type: 'submit' }, 'Abrir o telão'))));
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function localDateTime(value) {

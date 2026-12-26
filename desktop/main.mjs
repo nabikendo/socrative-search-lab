@@ -285,8 +285,8 @@ async function start() {
   buildMenu();
   window.setMenuBarVisibility(true);
   window.webContents.setWindowOpenHandler(({ url }) => {
-    // Acompanhamento no projetor: abre numa janela do próprio Atlas (antes era recusado e o botão não fazia nada).
-    if (isAtlasUrl(url, '/projetor')) {
+    // Acompanhamento no projetor e telão do quiz: abre numa janela do próprio Atlas (antes era recusado e o botão não fazia nada).
+    if (isAtlasUrl(url, '/projetor') || isAtlasUrl(url, '/quiz-telao')) {
       return { action: 'allow', overrideBrowserWindowOptions: {
         width: 1280, height: 760, autoHideMenuBar: true, title: 'Atlas — Projetor',
         backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e1e' : '#f5f5f7',

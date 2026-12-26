@@ -2,6 +2,8 @@ import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { buildExam, candidates, questionKey, swapQuestion } from '../../shared/exam-builder.js';
+import { plainRich } from '../../shared/rich-text.js';
 
 let root;
 let questions = [];
@@ -80,6 +82,64 @@ async function openPacks() {
     }));
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.showModal();
+}
+// Montar prova: assuntos, dificuldade e quantidade. O professor vê a lista e troca o que quiser antes de usar.
+async function openBuilder() {
+  let usedIds = [];
+  try { usedIds = (await api('/api/question-bank/used')).ids; } catch (error) { toast(error.message); return; }
+  const usedKeys = new Set(questions.filter((question) => usedIds.includes(question.bankId)).map(questionKey));
+  const unique = (field) => [...new Set(questions.map((question) => question[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const topics = unique('topic'); const skills = unique('skill');
+  const chosen = { topics: new Set(filters.topic ? [filters.topic] : []), skills: new Set(filters.skill ? [filters.skill] : []) };
+  let list = []; let missing = {}; const refused = new Set();
+  const kind = h('select', { name: 'kind', onchange: () => update() }, option('choice', 'Só múltipla escolha', true), option('objective', 'Todas as objetivas'), option('all', 'Objetivas e discursivas'));
+  const avoid = h('input', { type: 'checkbox', checked: usedIds.length > 0, onchange: () => update() });
+  const levels = [['easy', 'Fáceis', 2], ['medium', 'Médias', 6], ['hard', 'Difíceis', 2], ['any', 'De qualquer dificuldade', 0]];
+  const inputs = Object.fromEntries(levels.map(([key, , value]) => [key, h('input', { type: 'number', min: 0, max: 60, step: 1, inputMode: 'numeric', value })]));
+  const hints = Object.fromEntries(levels.map(([key]) => [key, h('span', { class: 'caption' })]));
+  const criteria = () => ({ topics: [...chosen.topics], skills: [...chosen.skills], kind: kind.value, avoid: avoid.checked ? usedKeys : new Set(), counts: Object.fromEntries(levels.map(([key]) => [key, Number(inputs[key].value) || 0])) });
+  const update = () => { const pool = candidates(questions, criteria()); for (const [key] of levels) hints[key].textContent = plural(pool.filter((question) => key === 'any' || question.difficulty === key).length, 'disponível', 'disponíveis'); };
+  const chips = (label, values, set) => values.length > 0 && h('fieldset', { class: 'builder-chips' }, h('legend', {}, label),
+    h('div', { class: 'topic-chips' }, values.map((value) => h('button', { type: 'button', 'aria-pressed': String(set.has(value)), onclick: (event) => {
+      if (set.has(value)) set.delete(value); else set.add(value);
+      event.currentTarget.setAttribute('aria-pressed', String(set.has(value))); update();
+    } }, value))));
+  const result = h('div', { class: 'stack-s', 'aria-live': 'polite' });
+  const showList = () => {
+    const names = { easy: 'fáceis', medium: 'médias', hard: 'difíceis', any: 'de qualquer dificuldade' };
+    const lack = Object.entries(missing).map(([level, n]) => `${n} ${names[level]}`).join(', ');
+    clear(result,
+      lack && h('p', { class: 'notice warn' }, `Faltaram ${lack}: o Banco não tem questões suficientes com estes critérios.`),
+      list.length > 0 && h('ol', { class: 'builder-list' }, list.map((question, index) => { const text = plainRich(question.text); return h('li', {},
+        h('div', { class: 'grow' }, h('div', {}, text.length > 120 ? `${text.slice(0, 120)}…` : text), h('div', { class: 'caption' }, [question.topic, question.skill, difficultyLabel[question.difficulty], typeLabel[question.type]].filter(Boolean).join(' · '))),
+        h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Trocar a questão ${index + 1}`, onclick: () => {
+          const other = swapQuestion(questions, criteria(), list, index, Math.random, refused);
+          if (!other) { toast('Não há outra questão com estes critérios.'); return; }
+          refused.add(list[index].bankId); list[index] = other; showList();
+        } }, 'Trocar'),
+        h('button', { type: 'button', class: 'btn quiet', 'aria-label': `Tirar a questão ${index + 1}`, onclick: () => { list.splice(index, 1); showList(); } }, 'Tirar')); })),
+      h('div', { class: 'row', style: 'justify-content:flex-end' }, list.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => { dialog.close(); sendToExam(list); } }, `Usar ${plural(list.length, 'questão', 'questões')} na prova`)));
+  };
+  const form = h('form', { class: 'stack', onsubmit: (event) => {
+    event.preventDefault();
+    refused.clear();
+    ({ questions: list, missing } = buildExam(questions, criteria()));
+    if (!list.length && !Object.keys(missing).length) { toast('Diga quantas questões você quer.'); return; }
+    showList();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } },
+    chips('Assuntos (nenhum marcado: todos)', topics, chosen.topics),
+    chips('Habilidades (nenhuma marcada: todas)', skills, chosen.skills),
+    h('div', { class: 'builder-counts' }, levels.map(([key, label]) => h('label', { class: 'field' }, h('span', {}, label), inputs[key], hints[key]))),
+    field('Tipo de questão', kind),
+    usedIds.length > 0 && h('label', { class: 'check-row' }, avoid, h('span', {}, `Não repetir as que já caíram em provas (${usedIds.length})`)),
+    h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { type: 'button', class: 'btn secondary', onclick: () => dialog.close() }, 'Cancelar'), h('button', { type: 'submit', class: 'btn' }, 'Sortear questões')));
+  const dialog = h('dialog', { class: 'atlas-bank-editor', 'aria-labelledby': 'builder-title' },
+    h('h2', { id: 'builder-title', class: 'headline' }, 'Montar prova'), h('p', { class: 'caption', style: 'margin:9px 0 16px' }, 'Escolha os assuntos e quantas questões quer. O Atlas sorteia no seu Banco e reparte entre os assuntos.'), form, result);
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  update();
   dialog.showModal();
 }
 function toggleFavorite(id) {
@@ -229,6 +289,7 @@ function render() {
         h('div',{class:'row'},h('h1',{class:'title'},filters.mode==='exams'?'Simulados e avaliações':'Banco de questões'),h('span',{class:'badge'},filters.mode==='exams'?`${exams.length} provas salvas`:`${questions.length} disponíveis`)),
         h('p',{class:'sub'},filters.mode==='exams'?'Cadernos e provas salvos no computador do professor.':'Questões reais cadastradas no Atlas, disponíveis para reutilização em novas provas.')),
       h('div', { class:'row' },
+        questions.length > 0 && h('button',{class:'btn secondary',onclick:openBuilder},'Montar prova'),
         h('button',{class:'btn secondary',onclick:openPacks},'Questões prontas'),
         h('button',{class:'btn secondary',onclick:()=>{ goToExam(); toast('Na aba Prova, anexe o PDF e use “Extrair questões para revisar”.'); }},'Importar questões de PDF'),
         h('button',{class:'btn secondary',onclick:()=>window.dispatchEvent(new CustomEvent('atlas:goto',{detail:'descritores'}))},'Descritores SAEB'),

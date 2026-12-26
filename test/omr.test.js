@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answerSheetSvg, sheetProblem } from '../shared/answer-sheet.js';
-import { MARKER, PAGE, idBits, idCell, decodeId, bubbleCenter, readSheet, homography, project, decide, MAX_NUMBER } from '../shared/omr.js';
+import { MARKER, PAGE, VERSION, decodeVersion, versionBits, versionCell, idBits, idCell, decodeId, bubbleCenter, readSheet, homography, project, decide, MAX_NUMBER } from '../shared/omr.js';
 
 // Gera uma "foto" sintética da folha de respostas: desenha a folha (5 px/mm) e a projeta em perspectiva,
 // com luz desigual e ruído, como uma foto de celular tirada de mão.
@@ -134,6 +134,26 @@ test('a folha impressa pelo painel é lida com o número e as marcas certas', ()
   assert.equal(result.number, 27);
   // A linha da questão dissertativa tem texto no lugar das bolinhas; o painel não usa essa linha.
   questions.forEach((q, i) => { if (q.type === 'choice') assert.equal(result.answers[i].option, marks[i], `questão ${i + 1}`); });
+});
+
+test('versão na folha: A a D são lidas, folha antiga fica sem versão e marca ruim não vira outra letra', () => {
+  for (const version of ['', 'A', 'B', 'C', 'D']) assert.equal(decodeVersion(versionBits(version)), version);
+  for (const version of ['A', 'B', 'C', 'D']) for (let i = 0; i <= VERSION.bits; i++) {
+    const bits = versionBits(version); bits[i] ^= 1;
+    assert.equal(decodeVersion(bits), null, `${version}: um quadrado errado é recusado`);
+  }
+  assert.throws(() => versionBits('E'));
+  assert.ok(versionCell(VERSION.bits).x + versionCell(0).size / 2 < MARKER.centers[1][0] - MARKER.size / 2, 'não encosta no quadrado do canto');
+  const questions = Array.from({ length: 12 }, (_, i) => ({ id: `q${i}`, type: 'choice', options: ['a', 'b', 'c', 'd', 'e'] }));
+  const marks = questions.map((_, i) => (i * 3) % 5);
+  for (const [version, rotate] of [['', 0], ['A', 0], ['B', 1], ['C', 2], ['D', 3]]) {
+    const svg = answerSheetSvg({ title: 'Prova', className: '1ª A', student: { name: 'Ana', number: '31' }, questions, version });
+    const image = photo({ number: 31, marks, questions: questions.length, rotate, blur: true, seed: 5 + rotate, drawPage: drawSvg(svg) });
+    const result = readSheet(image.gray, image.width, image.height, { questions: questions.length });
+    assert.equal(result.ok, true, result.message);
+    assert.deepEqual([result.number, result.version], [31, version]);
+    assert.deepEqual(result.answers.map((a) => a.option), marks);
+  }
 });
 
 test('a folha recusa o que não cabe nela', () => {

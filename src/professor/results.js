@@ -3,6 +3,8 @@ import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { AREA_ABBR, NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
+import { MIN_STUDENTS, VERDICTS, analyzeItems } from '../../shared/item-analysis.js';
+import { plainRich } from '../../shared/rich-text.js';
 import { skillLabel } from '../../shared/skills.js';
 import { recoveryCard } from './recovery.js';
 import { createPresencePanel } from './presence.js';
@@ -83,6 +85,7 @@ function render() {
   const left = h('div', { class: 'atlas-results-column' },
     areaInsights(d),
     d.results.length ? insights(d) : null,
+    d.results.length ? itemAnalysis(d) : null,
     d.results.length ? skillInsights(d) : null,
     recoveryCard(d, state.exams.find((exam) => exam.id === d.exam.id)),
     d.results.length ? missingKeys(d) : null,
@@ -100,6 +103,27 @@ function render() {
     !d.exam.questions.length && h('div', { class: 'notice' }, 'Avaliação somente em PDF: o Atlas acompanha quem entregou, mas não calcula as notas desta prova.'),
     stats(d),
     h('div', { class: 'atlas-results-grid' }, left, right)));
+}
+
+// Quais questões separaram quem aprendeu de quem chutou, e quais precisam de uma segunda olhada.
+function itemAnalysis(d) {
+  if (d.exam.questions.filter((q) => q.type !== 'text').length < 3) return null;
+  const { ready, students, items } = analyzeItems(d.exam, d.results);
+  const order = ['review', 'weak', 'hard', 'fair', 'good', 'easy'];
+  const seen = order.filter((key) => items.some((item) => item.verdict === key));
+  return h('details', { class: 'card insights', open: state.open.has('analysis'), ontoggle: (event) => { event.target.open ? state.open.add('analysis') : state.open.delete('analysis'); } },
+    h('summary', { class: 'headline' }, 'Análise das questões'),
+    !ready ? h('p', { class: 'caption', style: 'margin-top:12px' }, `Aparece com pelo menos ${MIN_STUDENTS} provas entregues e 3 questões objetivas. Por enquanto, ${plural(students, 'entrega', 'entregas')}.`)
+      : h('div', { class: 'stack-s', style: 'margin-top:12px' },
+        h('p', { class: 'caption' }, `Compara quem acertou cada questão com o desempenho no resto da prova. ${plural(students, 'prova entregue', 'provas entregues')}${students < 20 ? ': com turma pequena, use como pista, e não como certeza.' : '.'}`),
+        seen.map((key) => h('section', { class: 'stack-s' },
+          h('h3', { class: 'row', style: 'margin:8px 0 0' }, h('span', { class: `badge ${VERDICTS[key].tone}` }, VERDICTS[key].label)),
+          h('p', { class: 'caption' }, VERDICTS[key].text),
+          h('ul', { class: 'item-list' }, items.filter((item) => item.verdict === key).map((item) => { const text = plainRich(item.question.text); return h('li', {},
+            h('div', {}, h('strong', {}, `Q${item.index + 1}`), ` · ${text.length > 80 ? `${text.slice(0, 80)}…` : text}`),
+            h('div', { class: 'caption' }, `${item.percent}% de acerto${item.separation === null ? '' : ` · separação ${formatScore(item.separation.toFixed(2)).replace('-', '−')}`}`),
+            item.trap && h('div', { class: 'caption' }, `Mais gente marcou “${plainRich(item.trap)}” do que a resposta certa.`),
+            item.unused.length > 0 && h('div', { class: 'caption' }, `Ninguém marcou: ${item.unused.map((text) => `“${plainRich(text)}”`).join(', ')}.`)); }))))));
 }
 
 function awayNotice(d) {

@@ -14,6 +14,13 @@ export function seededShuffle(list, seed) {
   return out;
 }
 
+// "Todas as anteriores", "nenhuma das alternativas", "A e C estão corretas": a posição faz parte da alternativa.
+const REFERS_TO_OTHERS = /\b(anteriores|acima|abaixo|demais|n\.?\s?d\.?\s?a)\b|\b(todas|nenhuma|ambas)\b.*\b(alternativas?|op[çc](?:ões|ão)|respostas?|corretas?|erradas?)\b|^\s*(?:(?:apenas|somente|s[óo])\s+)?(?:(?:as?\s+)?(?:alternativas?|letras?|op[çc](?:ões|ão))\s+)?["“(]?[A-E]["”)]?\s*(?:,\s*[A-E]\s*)*(?:e|ou)\s+["“(]?[A-E]["”)]?(?=$|[\s.,;])/i;
+const TRUE_FALSE = /^(verdadeir[oa]|fals[oa]|cert[oa]|errad[oa]|sim|n[ãa]o|v|f)\.?$/i;
+export function keepsOptionOrder(options) {
+  return options.some((option) => REFERS_TO_OTHERS.test(option)) || options.every((option) => TRUE_FALSE.test(String(option).trim()));
+}
+
 // Questões e alternativas na ordem própria de cada aluno (a resposta continua sendo o texto da alternativa).
 // Com `groupOf` (simulado do ENEM: a área), cada grupo continua junto e a mistura acontece dentro dele.
 export function orderForStudent(questions, seed, groupOf = null) {
@@ -22,5 +29,5 @@ export function orderForStudent(questions, seed, groupOf = null) {
     const groups = [...new Set(questions.map(groupOf))];
     order = groups.flatMap((group) => order.filter((q) => groupOf(q) === group));
   }
-  return order.map((q) => (q.type === 'choice' ? { ...q, options: seededShuffle(q.options, `${seed}:${q.id}`) } : q));
+  return order.map((q) => (q.type === 'choice' && !keepsOptionOrder(q.options) ? { ...q, options: seededShuffle(q.options, `${seed}:${q.id}`) } : q));
 }

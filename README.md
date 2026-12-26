@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.9.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.9.0](#novidades-da-versão-190): senha nas cópias de segurança, padrões das provas funcionando e bibliotecas atualizadas.
+**Versão atual: 1.10.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.10.0](#novidades-da-versão-1100): versões A a D da prova em papel, quiz ao vivo, prova montada pelo Banco e análise das questões.
 
 ---
 
@@ -35,14 +35,15 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-13. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-14. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-15. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-16. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-17. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-18. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-19. [Licença](#licença)
+12. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+13. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+14. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+15. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+16. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+17. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+18. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+19. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+20. [Licença](#licença)
 
 ---
 
@@ -145,6 +146,8 @@ Se ainda não há pacote na página Releases:
 
 Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**, planilha **.xlsx**, **.csv** ou texto colado, no formato `número;nome;turma`. No Diário da SEDUC-TO, a turma do cabeçalho é aplicada aos alunos de todas as páginas. O Atlas mostra uma prévia e destaca números repetidos; confira antes de importar. Cada turma fica salva separadamente, e importar uma lista não apaga as outras.
 
+**Todas as turmas num arquivo só:** no **SGE Diário**, use **Relatórios › Salvar lista** (no computador) ou **Compartilhar lista**, no fim de **Lançar aula** (no celular), e importe aqui o arquivo que ele gerou. O Atlas mostra as turmas novas, as que vão mudar e quem entra ou sai de cada uma. Só depois da sua confirmação ele guarda uma cópia de segurança e grava todas. O mesmo arquivo serve para o EducLib. Não abra e salve o arquivo no Excel antes: ele pode trocar `13.01` por uma data.
+
 **Importar do SGE (Atlas instalado no Windows ou no Linux):** na aba **Turma**, clique em **Importar do SGE**. O site do SGE abre numa janela do próprio Atlas: entre com o **seu usuário e senha** (o Atlas não vê nem guarda a senha). Pronto: depois do login, o Atlas percorre **todas as suas turmas**, abre **Estudantes** de cada uma, lê os números de chamada e os nomes e **salva sozinho**. Você não precisa abrir nenhuma turma nem voltar ao Atlas. Uma barra mostra o andamento; no fim aparece uma grade com cada turma: **Nova**, **Atualizada**, **Sem mudanças** ou **Não lida** (com o motivo).
 
 - Turmas que já existem no Atlas com o mesmo nome (ou o mesmo código, como `13.01`) são atualizadas; as outras são criadas com o código curto. O histórico das provas é mantido.
@@ -166,10 +169,10 @@ Na aba **Prova**:
 5. *(Opcional)* Em **Mais opções**, embaixo de cada questão, ficam imagem, conteúdo, dificuldade, explicação da resposta e rubrica. O resumo mostra o que já foi preenchido.
 6. *(Opcional)* Ative **feedback após cada questão** e escreva uma explicação para mostrar ao aluno depois que responder.
 7. *(Opcional)* **Anexe um PDF ou DOCX** com textos, figuras ou tabelas. Um PDF com texto selecionável também pode ser convertido em questões para revisão. Questões de PDFs escaneados como imagem precisam de OCR externo. O aluno pode abrir o documento durante a prova.
-8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
+8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Questões com “todas as anteriores” ou “apenas A e B” mantêm a ordem das alternativas.
 9. Clique em **Salvar**. Imprimir, duplicar, ensaiar, criar versão ou segunda chamada e excluir ficam no menu **Mais ações**.
 
-Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 2ª série (cinética, equilíbrio e eletroquímica), com gabarito e resolução. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
+Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 1ª, da 2ª e da 3ª série, com gabarito e resolução. **Montar prova** sorteia do Banco as questões que você pedir: escolha os conteúdos, a habilidade e quantas fáceis, médias e difíceis. Dá para trocar ou tirar cada uma antes de levar para a prova, e o Atlas pode evitar as que você já usou. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
 **Atalho para colar várias questões de uma vez**, uma por linha, em "Colar várias questões em texto":
 
@@ -203,12 +206,27 @@ Na aba **Resultados**, em tempo real:
 - quantos alunos estão online e quantos já enviaram, e **quem está fora da página da prova** agora (veja a seção 5);
 - a **média** da turma;
 - o **desempenho por questão** (% de acerto e o erro mais comum), para ver o que a turma não aprendeu;
+- **Análise das questões**, com 10 provas entregues ou mais: compara quem acertou cada questão com o desempenho no resto da prova. Mostra quais separaram bem quem aprendeu, quais ficaram fáceis ou difíceis demais e quais podem estar com o gabarito errado;
 - **Prova de recuperação**: o Atlas ordena as questões que a turma menos acertou (no celular, no computador ou no papel corrigido pela câmera), você escolhe quais entram e ele cria o rascunho na aba **Prova**;
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
 - **Notas na planilha:** leva a nota de cada aluno para a sua planilha Google, na aba da turma. Antes de gravar, o Atlas mostra o que vai mudar e não troca uma nota que já existe sem você marcar. Na primeira vez, siga os passos da janela para colar um código na planilha (o Atlas não pede sua senha do Google). Se preferir não ligar nada, a mesma janela devolve a coluna de notas pronta para colar;
 - **Imprimir prova** e **Imprimir gabarito** (aba Prova › **Mais ações**), para aplicar no papel se a rede falhar.
+
+### Versões A, B, C e D no papel
+
+Em **Prova › Mais ações › Versões A, B, C e D (papel)**, o Atlas imprime a mesma prova com a ordem das questões e das alternativas trocada:
+
+1. **Provas:** uma por aluno, com o nome e a versão, em rodízio pela lista. Ou uma de cada, para tirar cópia.
+2. **Folhas de resposta:** cada folha já traz o aluno e a versão. Entregue a prova e a folha com a mesma letra.
+3. **Gabaritos:** uma tabela com o gabarito de cada versão, para corrigir à mão.
+
+Em **Resultados › Corrigir folhas pela câmera**, o Atlas reconhece a versão de cada folha. Não mude as questões depois de imprimir.
+
+### Quiz ao vivo no telão
+
+Em **Prova › Mais ações › Quiz ao vivo no telão**, as questões objetivas da prova viram uma disputa rápida. O telão mostra o código, o QR Code e uma pergunta por vez; cada aluno responde no próprio celular. Quem acerta mais rápido ganha mais pontos. O quiz **não vale nota**: não vai para Resultados e some quando você fecha. A prova usada no quiz não pode estar aberta para os alunos.
 
 Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
 
@@ -383,6 +401,7 @@ lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limp
 shared/           regras de prova, notas, embaralhamento, leitura de listas e matrizes ENEM/SAEB (usadas no servidor e no navegador)
 src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações em grade)
 src/prova.js      tela do aluno, com fila offline
+src/quiz*.js      quiz ao vivo: celular do aluno (quiz.js) e telão (quiz-telao.js); as regras ficam em lib/live-quiz.mjs
 src/styles/       sistema de design (claro e escuro, sem fontes externas)
 desktop/          aplicativo para computador (Electron): janela, perfis, atualizações, firewall e janela do SGE
 android/          aplicativo Android (WebView) que abre a prova ou o painel do computador do professor
@@ -437,6 +456,18 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.10.0
+
+> **Ainda sem teste em uso real:** as folhas das versões A a D impressas e lidas por uma câmera de verdade, e o quiz com a turma inteira na mesma rede. Antes de usar numa prova que vale nota, imprima duas folhas, preencha e corrija pela câmera.
+
+- **Versões A, B, C e D no papel:** em **Prova › Mais ações**, a mesma prova sai com a ordem das questões e das alternativas trocada. Cada folha de respostas traz a versão marcada, e a câmera corrige pelo gabarito certo. **Corrija essas folhas só com a 1.10.0 ou mais nova:** uma versão antiga não reconhece a letra e erra a correção.
+- **Quiz ao vivo no telão:** em **Prova › Mais ações**. Os alunos entram por QR Code e respondem no celular. Não vale nota e não fica guardado.
+- **Montar prova:** em **Banco**, sorteia questões por conteúdo, habilidade, dificuldade e quantidade. Você pode trocar uma a uma antes de levar para a prova.
+- **Análise das questões:** em **Resultados**, a partir de 10 provas entregues, mostra quais questões separaram bem quem aprendeu e quais podem estar com o gabarito errado.
+- **Mais questões prontas de Química:** 1ª série (28), 3ª série (18) e mais 14 na 2ª.
+- **Todas as turmas num arquivo só:** importe a lista que o SGE Diário gera, a partir da versão 2.24.0. O Atlas mostra o que vai mudar e guarda uma cópia de segurança antes de gravar.
+- **Embaralhar:** alternativas como “todas as anteriores” e “apenas A e B” não mudam mais de lugar.
 
 ## Novidades da versão 1.9.0
 
