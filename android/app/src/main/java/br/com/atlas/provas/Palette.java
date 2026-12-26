@@ -20,7 +20,7 @@ final class Palette {
         "tertiary-container", "on-tertiary-container", "surface", "surface-low", "surface-container", "surface-high",
         "on-surface", "on-surface-variant", "outline", "outline-variant"};
     private static final int PRIMARY = 0, ON_PRIMARY = 1, SURFACE = 8, SURFACE_LOW = 9, ON_SURFACE = 12, ON_SURFACE_VARIANT = 13, OUTLINE = 14, OUTLINE_VARIANT = 15;
-    static final int[] LIGHT = {0xFF005CBB, 0xFFFFFFFF, 0xFFD7E3FF, 0xFF001B3F, 0xFFDAE2F9, 0xFF131C2B, 0xFFFAD8FD, 0xFF28132E, 0xFFEBF1FA, 0xFFFCFDFF, 0xFFF2F5FA, 0xFFDEE6F1, 0xFF1A1B1F, 0xFF44474E, 0xFF74777F, 0xFFC4C6D0};
+    static final int[] LIGHT = {0xFF005CBB, 0xFFFFFFFF, 0xFFCFE3FF, 0xFF001B3F, 0xFFD6E4F5, 0xFF131C2B, 0xFFFAD8FD, 0xFF28132E, 0xFFEBF1FA, 0xFFFCFDFF, 0xFFF2F5FA, 0xFFDEE6F1, 0xFF1A1B1F, 0xFF44474E, 0xFF74777F, 0xFFC4C6D0};
     static final int[] DARK = {0xFFABC7FF, 0xFF002F65, 0xFF24395C, 0xFFD7E3FF, 0xFF3E4759, 0xFFDAE2F9, 0xFF573E5C, 0xFFFAD8FD, 0xFF0D1017, 0xFF191C24, 0xFF20242D, 0xFF2C313C, 0xFFE3E2E6, 0xFFC4C6D0, 0xFF8E9099, 0xFF44474E};
 
     private Palette() { }

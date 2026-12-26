@@ -90,6 +90,7 @@ test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima c
 test('estilo Material 3: as peças novas entram no lugar das que existiam e o Liquid Glass não muda', () => {
   const hig = read('src/styles/hig.css');
   const material = read('src/styles/material.css');
+  assert.doesNotMatch(material, /var\(--m3-(on-)?tertiary-container\)/, 'o tom lilás do Material 3 não volta aos fundos');
   // no Liquid Glass: o menu "Exportar" de sempre, sem botão + e sem segundo botão de exportar
   assert.match(hig, /\.split \{ display: contents; \}/);
   assert.match(hig, /\.split-more, html:root \.btn\.m3-only \{ display: none; \}/);

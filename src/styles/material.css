@@ -6,9 +6,9 @@
 html:root[data-style="material"] {
   --m3-primary: #005cbb;             /* 5,7:1 na superfície */
   --m3-on-primary: #ffffff;
-  --m3-primary-container: #d7e3ff;
+  --m3-primary-container: #cfe3ff;
   --m3-on-primary-container: #001b3f;
-  --m3-secondary-container: #dae2f9;
+  --m3-secondary-container: #d6e4f5;
   --m3-on-secondary-container: #131c2b;
   --m3-tertiary-container: #fad8fd;
   --m3-on-tertiary-container: #28132e;
@@ -227,13 +227,13 @@ html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; bor
 
 /* Início: o próximo passo em cor cheia, com o ícone do Atlas sobre a flor, e os números em blocos coloridos. */
 html:root[data-style="material"] #app .hero-card { border-radius: 32px; color: var(--m3-on-primary-container); isolation: isolate; }
-html:root[data-style="material"] #app .hero-card:has(.hero-art)::after { content: ''; position: absolute; z-index: -1; top: -14px; right: -12px; width: 128px; height: 128px; background: var(--m3-tertiary-container); -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .hero-card:has(.hero-art)::after { content: ''; position: absolute; z-index: -1; top: -14px; right: -12px; width: 128px; height: 128px; background: var(--m3-surface-low); -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
 html:root[data-style="material"] #app .hero-card .btn.secondary { background: var(--m3-surface-low); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .hero-card .chip { background: var(--m3-surface-low); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .hero-art { filter: none; }
 html:root[data-style="material"] #app .home .mini-tile { border-radius: 24px; padding: 16px; box-shadow: none; }
 html:root[data-style="material"] #app .home .mini-tile.tone-blue { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
-html:root[data-style="material"] #app .home .mini-tile.tone-yellow { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+html:root[data-style="material"] #app .home .mini-tile.tone-yellow { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html:root[data-style="material"] #app .home .mini-tile.tone-teal { background: var(--m3-surface-high); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .home .mini-tile :is(.mini-label, .mini-sub) { color: inherit; }
 html:root[data-style="material"] #app .home .mini-value { font-weight: 600; font-size: calc(32px * min(var(--font-scale, 1), 1.15)); }
@@ -246,7 +246,7 @@ html:root[data-style="material"] .phone-card.on .phone-icon { background: var(--
 html:root[data-style="material"] .phone-address { font-weight: 800; }
 
 /* O número da tela (alunos, provas, questões) numa flor, ao lado do título. */
-html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 500; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 500; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
 html:root[data-style="material"] #app .page-count.long { font-size: 17px; }
 
 /* Alto da tela e listas, com as medidas do EducLib. O círculo dos ícones e o destaque da barra têm um tom mais forte que o dos botões. */
