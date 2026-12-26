@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.12.0" date="2026-12-26">
+      <description>
+        <p>Os menus do Banco e da Prova abrem inteiros, sem opções cortadas ou cobertas.</p>
+        <p>No estilo Material 3, controles mais simples: Exportar com seta e andamento em onda.</p>
+      </description>
+    </release>
     <release version="1.11.0" date="2026-12-26">
       <description>
         <p>Telas mais simples, estilo Liquid Glass ou Material 3 e seis ícones para o app, em Configurações, Aparência.</p>

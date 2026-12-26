@@ -202,13 +202,10 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Telas mais simples: quatro abas no celular, e Banco, ENEM e Descritores dentro de Prova. Nenhuma função saiu; o que não está à vista fica no botão ⋯, em Exportar ou em Opções
-          - Estilo Liquid Glass ou Material 3, em Configurações › Aparência. No Android 12 ou mais novo, o Material 3 usa as cores do papel de parede
-          - Seis ícones para o app, na mesma tela
-          - Prova do aluno no celular: Anterior, Pedir ajuda e Próxima numa barra embaixo
-          - Contraste maior em botões e avisos
-
-          No celular, o ícone muda quando você sai do app. Se o atalho sumir da tela inicial, coloque de novo pela lista de aplicativos. No computador, muda na janela, e o atalho instalado continua com o ícone Prova.
+          - Banco: a opção Excluir não fica mais cortada no menu ⋯ de cada questão
+          - Prova: a barra Salvar não cobre mais as últimas opções de um menu aberto
+          - Estilo Material 3, em Configurações › Aparência: Exportar com uma seta para os outros formatos, botão + no Banco pelo celular e andamento em onda. O Liquid Glass continua igual
+          - Material 3 no modo escuro: a letra da alternativa marcada pelo aluno voltou a ser fácil de ler
 
           Ainda sem teste em uso real:
           - O visual novo e a troca do ícone foram conferidos em telas e celulares virtuais, não em aparelhos de verdade

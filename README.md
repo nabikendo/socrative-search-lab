@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.11.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.11.0](#novidades-da-versão-1110): telas mais simples, estilo Liquid Glass ou Material 3 e ícone do app à sua escolha.
+**Versão atual: 1.12.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.12.0](#novidades-da-versão-1120): menus que abrem inteiros e controles mais simples no estilo Material 3.
 
 ---
 
@@ -35,16 +35,17 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-13. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-14. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-15. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-16. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-17. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-18. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-19. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-20. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-21. [Licença](#licença)
+12. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+13. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+14. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+15. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+16. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+17. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+18. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+19. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+20. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+21. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+22. [Licença](#licença)
 
 ---
 
@@ -457,6 +458,20 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.12.0
+
+> **Ainda sem teste em celular de verdade:** as telas foram conferidas em celulares virtuais.
+
+**Correções nos dois estilos**
+- **Banco:** a opção **Excluir** não fica mais cortada no menu **⋯** de cada questão.
+- **Prova:** a barra **Salvar** não cobre mais as últimas opções de um menu aberto.
+
+**No estilo Material 3** (em **Configurações › Aparência**; o Liquid Glass continua igual)
+- **Exportar com seta:** o toque baixa a planilha XLSX, e a seta mostra os outros formatos. **Adicionar questão** funciona do mesmo jeito.
+- **Botão + no celular:** no **Banco**, reúne Nova questão, Montar prova, Questões prontas e as outras ações.
+- **Andamento em onda** na prova do aluno e na **Presença**. Com menos movimento ligado no aparelho, nada se mexe.
+- **Modo escuro:** a letra da alternativa marcada pelo aluno voltou a ser fácil de ler.
 
 ## Novidades da versão 1.11.0
 
