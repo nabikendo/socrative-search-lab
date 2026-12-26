@@ -4,6 +4,7 @@ import { richText } from '../lib/rich-text.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { buildExam, candidates, questionKey, swapQuestion } from '../../shared/exam-builder.js';
 import { plainRich } from '../../shared/rich-text.js';
+import { menu, menuItem, moreMenu } from '../lib/menu.js';
 
 let root;
 let questions = [];
@@ -11,6 +12,8 @@ let exams = [];
 const filters = { text: '', skill: '', difficulty: '', type: '', topic: '', collection: 'all', mode: 'questions' };
 const FAVORITES_KEY = 'atlas.bank.favorites';
 const favoriteIds = new Set((() => { try { return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || []; } catch { return []; } })());
+const opened = new Set(); // questões com respostas e comentário à mostra
+let filtersOpen = false;
 const selected = new Set(); // questões marcadas para ir juntas a uma prova
 const typeLabel = { choice: 'Múltipla escolha', multi: 'Múltiplas respostas', text: 'Discursiva', numeric: 'Numérica' };
 const difficultyLabel = { easy: 'Fácil', medium: 'Média', hard: 'Difícil' };
@@ -36,7 +39,7 @@ function sendToExam(list) {
 }
 function selectionBar() {
   const list = questions.filter((question) => selected.has(question.bankId));
-  return h('div', { id: 'bank-selection', class: 'card atlas-bank-selection', role: 'status', hidden: !list.length },
+  return h('div', { id: 'bank-selection', class: 'card float-bar atlas-bank-selection', role: 'status', hidden: !list.length },
     h('strong', {}, plural(list.length, 'questão selecionada', 'questões selecionadas')),
     h('button', { class: 'btn quiet', type: 'button', onclick: () => { selected.clear(); render(); } }, 'Limpar'),
     h('button', { class: 'btn', type: 'button', onclick: () => sendToExam(list) }, 'Adicionar à prova'));
@@ -214,37 +217,39 @@ function editor(existing = null) {
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   dialog.showModal();
 }
+// Questão enxuta: enunciado e uma linha de dados. As respostas e o comentário aparecem ao abrir.
 function questionCard(question) {
   const correct = Array.isArray(question.correct) ? question.correct : [question.correct];
-  const difficulty = difficultyLabel[question.difficulty] || 'Não definida';
+  const favorite = favoriteIds.has(question.bankId);
+  const open = opened.has(question.bankId);
+  const answers = `respostas-${question.bankId}`;
   return h('article', { class: 'card atlas-bank-question' },
     h('div', { class: 'atlas-bank-question-header' },
       h('label', { class: 'atlas-bank-pick' },
-        h('input', { type: 'checkbox', checked: selected.has(question.bankId), onchange: (event) => toggleSelected(question.bankId, event.target.checked) }), 'Selecionar'),
-      h('span', { class: 'badge' }, typeLabel[question.type] || 'Questão'),
-      question.topic && h('span', { class: 'badge' }, question.topic),
-      h('span', { class: 'badge' }, difficulty),
-      question.skill && h('span', { class: 'badge' }, question.skill),
-      h('span', { class: 'caption right' }, '#'+question.bankId)),
+        h('input', { type: 'checkbox', 'aria-label': `Selecionar a questão ${question.bankId}`, checked: selected.has(question.bankId), onchange: (event) => toggleSelected(question.bankId, event.target.checked) })),
+      h('span', { class: 'caption grow' }, [favorite && '★ Favorita', question.topic, difficultyLabel[question.difficulty], question.skill, typeLabel[question.type]].filter(Boolean).join(' · ')),
+      menu('⋯', [
+        menuItem(favorite ? 'Tirar das favoritas' : 'Favoritar', () => toggleFavorite(question.bankId)),
+        menuItem('Editar', () => editor(question)),
+        menuItem('Excluir', async () => {
+          if (!await askYesNo('Excluir esta questão do banco? Questões já usadas em provas não serão alteradas.')) return;
+          try { await api(`/api/question-bank/${question.bankId}`, { method: 'DELETE' }); favoriteIds.delete(question.bankId); await load(); toast('Questão excluída do banco'); }
+          catch (error) { toast(error.message); }
+        }, { danger: true }),
+      ], { className: 'menu-btn', icon: true, aria: `Ações da questão ${question.bankId}` })),
     richText(question.text, { class: 'atlas-bank-question-title' }, 'div'),
     question.image && h('img', { src: question.image, alt: question.imageAlt || 'Imagem associada à questão', style: 'max-width:100%;max-height:240px;object-fit:contain;justify-self:start' }),
-    question.options?.length ? h('div', { class: 'atlas-bank-answers' }, question.options.map((answer, index) => h('div', { class: 'atlas-bank-answer'+(correct.includes(answer) ? ' correct' : '') },
-      h('span', { class: 'atlas-bank-letter' }, String.fromCharCode(65+index)),
-      richText(answer),
-      correct.includes(answer) && h('span', { class: 'right', 'aria-label': 'Gabarito correto' }, '✓'))))
-      : question.type === 'numeric' ? h('div', { class: 'atlas-bank-note' }, 'Resposta numérica: ', question.correct === undefined ? 'sem gabarito' : String(question.correct).replace('.', ','))
-      : h('div', { class: 'atlas-bank-note' }, question.rubric?.length ? 'Questão discursiva com rubrica de correção.' : 'Questão discursiva: correção manual.'),
-    question.explanation && h('div', { class: 'atlas-bank-note' }, h('strong', {}, 'Comentário pedagógico'), richText(question.explanation, { class: 'atlas-bank-explanation' }, 'div')),
+    open && h('div', { id: answers, class: 'stack-s' },
+      question.options?.length ? h('div', { class: 'atlas-bank-answers' }, question.options.map((answer, index) => h('div', { class: 'atlas-bank-answer'+(correct.includes(answer) ? ' correct' : '') },
+        h('span', { class: 'atlas-bank-letter' }, String.fromCharCode(65+index)),
+        richText(answer),
+        correct.includes(answer) && h('span', { class: 'right', 'aria-label': 'Gabarito correto' }, '✓'))))
+        : question.type === 'numeric' ? h('div', { class: 'atlas-bank-note' }, 'Resposta numérica: ', question.correct === undefined ? 'sem gabarito' : String(question.correct).replace('.', ','))
+        : h('div', { class: 'atlas-bank-note' }, question.rubric?.length ? 'Questão discursiva com rubrica de correção.' : 'Questão discursiva: correção manual.'),
+      question.explanation && h('div', { class: 'atlas-bank-note' }, h('strong', {}, 'Comentário pedagógico'), richText(question.explanation, { class: 'atlas-bank-explanation' }, 'div'))),
     h('div', { class: 'atlas-bank-foot' },
-      h('span', { class: 'caption' }, 'Peso ', String(question.weight), question.skill ? ' · '+question.skill : ''),
-      h('button', { class: 'btn quiet', type: 'button', 'aria-pressed': String(favoriteIds.has(question.bankId)), onclick: () => toggleFavorite(question.bankId) }, favoriteIds.has(question.bankId) ? '★ Favorita' : '☆ Favoritar'),
-      h('button', { class: 'btn quiet', type: 'button', onclick: () => editor(question) }, 'Editar'),
-      h('button', { class: 'btn', type: 'button', onclick: () => sendToExam([question]) }, '+ Adicionar à prova'),
-      h('button', { class: 'btn quiet atlas-bank-danger', type: 'button', onclick: async () => {
-        if (!await askYesNo('Excluir esta questão do banco? Questões já usadas em provas não serão alteradas.')) return;
-        try { await api(`/api/question-bank/${question.bankId}`, { method: 'DELETE' }); favoriteIds.delete(question.bankId); await load(); toast('Questão excluída do banco'); }
-        catch (error) { toast(error.message); }
-      } }, 'Excluir')));
+      h('button', { class: 'btn quiet', type: 'button', 'aria-expanded': String(open), 'aria-controls': open ? answers : null, onclick: () => { if (open) opened.delete(question.bankId); else opened.add(question.bankId); render(); } }, open ? 'Ocultar respostas' : 'Ver respostas'),
+      h('button', { class: 'btn secondary', type: 'button', onclick: () => sendToExam([question]) }, 'Adicionar à prova')));
 }
 function examCard(exam) {
   const name = exam.title || 'Avaliação sem título';
@@ -257,7 +262,7 @@ function examCard(exam) {
     h('h2', { class: 'headline' }, name),
     h('div', { class: 'caption' }, 'Prova salva no Atlas. Abra para editar, aplicar, duplicar ou imprimir, conforme o estado da avaliação.'),
     h('div', { class: 'atlas-bank-foot' },
-      h('button', { class: 'btn', onclick: () => goToExam(exam.id) }, 'Abrir na aba Prova'),
+      h('button', { class: 'btn', onclick: () => goToExam(exam.id) }, 'Abrir em Prova'),
       h('button', { class: 'btn secondary', onclick: () => window.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })) }, 'Resultados')));
 }
 function render() {
@@ -274,57 +279,45 @@ function render() {
       (filters.collection !== 'choice' || ['choice','multi'].includes(q.type)) &&
       (filters.collection !== 'text' || q.type === 'text');
   });
-  const searchInput = h('input', { id:'bank-search', type:'search', placeholder:'Buscar por enunciado, tema, habilidade ou alternativa…', value:filters.text, oninput:(event) => {
+  const searchInput = h('input', { id:'bank-search', type:'search', 'aria-label':'Buscar questão', placeholder:'Buscar questão', value:filters.text, oninput:(event) => {
     filters.text = event.target.value;
     const cursor = event.target.selectionStart;
     render();
     const el = root.querySelector('#bank-search');
     el.focus(); try { el.setSelectionRange(cursor,cursor); } catch {}
   } });
-  const collectionButton=(key,label)=>h('button',{class:'btn secondary', 'aria-pressed':String(filters.collection===key),onclick:()=>{filters.collection=key;render();}},
-    h('span',{},label), h('span',{class:'badge'},String(counts[key])));
-  clear(root, h('div', { class:'stack' },
-    h('div', { class:'atlas-bank-header' },
-      h('div', { class:'stack-s' },
-        h('div',{class:'row'},h('h1',{class:'title'},filters.mode==='exams'?'Simulados e avaliações':'Banco de questões'),h('span',{class:'badge'},filters.mode==='exams'?`${exams.length} provas salvas`:`${questions.length} disponíveis`)),
-        h('p',{class:'sub'},filters.mode==='exams'?'Cadernos e provas salvos no computador do professor.':'Questões reais cadastradas no Atlas, disponíveis para reutilização em novas provas.')),
-      h('div', { class:'row' },
-        questions.length > 0 && h('button',{class:'btn secondary',onclick:openBuilder},'Montar prova'),
-        h('button',{class:'btn secondary',onclick:openPacks},'Questões prontas'),
-        h('button',{class:'btn secondary',onclick:()=>{ goToExam(); toast('Na aba Prova, anexe o PDF e use “Extrair questões para revisar”.'); }},'Importar questões de PDF'),
-        h('button',{class:'btn secondary',onclick:()=>window.dispatchEvent(new CustomEvent('atlas:goto',{detail:'descritores'}))},'Descritores SAEB'),
-        h('button',{class:'btn',onclick:()=>editor()},'+ Nova questão'))),
-    h('div',{class:'atlas-bank-toolbar'},
-      h('div',{class:'row between'},
-        h('div',{class:'segmented'},
-          h('button',{type:'button','aria-pressed':String(filters.mode==='questions'),onclick:()=>{filters.mode='questions';render();}},'Questões'),
-          h('button',{type:'button','aria-pressed':String(filters.mode==='exams'),onclick:()=>{filters.mode='exams';render();}},'Cadernos e simulados'))),
-      searchInput,
-      filters.mode==='questions' && h('div',{class:'atlas-bank-filters'},
-        h('select',{value:filters.type,'aria-label':'Tipo de questão',onchange:e=>{filters.type=e.target.value;render();}},
-          option('','Todos os tipos',!filters.type),Object.entries(typeLabel).map(([key,label])=>option(key,label,key===filters.type))),
-        h('select',{value:filters.difficulty,'aria-label':'Dificuldade',onchange:e=>{filters.difficulty=e.target.value;render();}},
-          option('','Dificuldade: todas',!filters.difficulty),Object.entries(difficultyLabel).map(([key,label])=>option(key,label,key===filters.difficulty))),
-        h('select',{value:filters.skill,'aria-label':'Habilidade',onchange:e=>{filters.skill=e.target.value;render();}},
-          option('','Habilidades: todas',!filters.skill),skills.map(skill=>option(skill,skill,skill===filters.skill))),
-        (filters.text || filters.type || filters.difficulty || filters.skill || filters.topic || filters.collection!=='all') &&
-          h('button',{class:'btn quiet',onclick:()=>{Object.assign(filters,{text:'',skill:'',difficulty:'',type:'',topic:'',collection:'all'});render();}},'Limpar filtros'))),
-    filters.mode==='exams'
-      ? h('div',{class:'atlas-bank-cards'},exams.filter(e=>e.title.toLocaleLowerCase('pt-BR').includes(filters.text.toLocaleLowerCase('pt-BR'))).map(examCard),
-        !exams.length && h('div',{class:'card atlas-bank-empty'},'Nenhuma prova salva. Crie uma avaliação na aba Prova.'))
-      : h('div',{class:'atlas-bank-layout'},
-        h('aside',{class:'card atlas-bank-sidebar'},
-          h('h3',{},'Coleções'),
-          collectionButton('all','Minhas questões'),
-          collectionButton('favorites','Favoritas'),
-          collectionButton('choice','Objetivas'),
-          collectionButton('text','Discursivas'),
-          h('h3',{},'Tópicos'),
-          topics.length ? h('div',{class:'topic-chips'},topics.map(topic=>h('button',{type:'button','aria-pressed':String(filters.topic===topic),onclick:()=>{filters.topic=filters.topic===topic?'':topic;render();}},'#'+topic))) : h('p',{class:'caption'},'Adicione tópicos ao cadastrar suas questões.'),
-          h('div',{class:'atlas-bank-stats'},`${filtered.length} de ${questions.length} questões exibidas`),
-          filtered.length > 0 && h('button',{class:'btn quiet',type:'button',onclick:()=>{for(const q of filtered) selected.add(q.bankId);render();}},'Selecionar as exibidas')),
-        h('div',{class:'atlas-bank-cards'},
-          filtered.map(questionCard),
-          !filtered.length && h('div',{class:'card atlas-bank-empty'},questions.length?'Nenhuma questão corresponde aos filtros.':'Seu banco está vazio. Comece pelas Questões prontas, cadastre uma questão ou importe de uma prova em PDF.'),
-          selectionBar()))));
+  const isExams = filters.mode === 'exams';
+  const collections = [['all', 'Todas'], ['favorites', 'Favoritas'], ['choice', 'Objetivas'], ['text', 'Discursivas']].filter(([key]) => key === 'all' || counts[key]);
+  const active = [filters.type, filters.difficulty, filters.skill, filters.topic].filter(Boolean).length;
+  const select = (key, label, all, options) => field(label, h('select', { value: filters[key], onchange: (event) => { filters[key] = event.target.value; render(); } }, option('', all), options));
+  clear(root, h('div', { class: 'stack' },
+    h('div', { class: 'exam-head' },
+      isExams ? h('button', { class: 'btn quiet back', type: 'button', onclick: () => { filters.mode = 'questions'; render(); } }, '‹ Questões') : searchInput,
+      h('div', { class: 'row exam-actions' },
+        !isExams && h('button', { class: 'btn', type: 'button', onclick: () => editor() }, 'Nova questão'),
+        !isExams && questions.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: openBuilder }, 'Montar prova'),
+        !isExams && moreMenu([
+          menuItem('Questões prontas', openPacks),
+          menuItem('Importar questões de PDF', () => { goToExam(); toast('Em Prova, abra “Importar ou anexar”, anexe o PDF e use “Extrair questões para revisar”.'); }),
+          menuItem('Ver provas salvas', () => { filters.mode = 'exams'; render(); }),
+          filtered.length > 0 && menuItem(`Selecionar ${plural(filtered.length, 'questão exibida', 'questões exibidas')}`, () => { for (const q of filtered) selected.add(q.bankId); render(); }),
+        ]))),
+    !isExams && questions.length > 0 && h('div', { class: 'bank-filter' },
+      h('div', { class: 'row between' },
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Coleção' }, collections.map(([key, label]) =>
+          h('button', { type: 'button', 'aria-pressed': String(filters.collection === key), onclick: () => { filters.collection = key; render(); } }, label))),
+        h('button', { class: 'btn quiet', type: 'button', 'aria-expanded': String(filtersOpen), onclick: () => { filtersOpen = !filtersOpen; render(); } }, active ? `Filtrar (${active})` : 'Filtrar')),
+      filtersOpen && h('div', { class: 'card bank-filters' },
+        select('topic', 'Assunto', 'Todos', topics.map((topic) => option(topic, topic))),
+        select('difficulty', 'Dificuldade', 'Todas', Object.entries(difficultyLabel).map(([key, label]) => option(key, label))),
+        select('type', 'Tipo', 'Todos', Object.entries(typeLabel).map(([key, label]) => option(key, label))),
+        select('skill', 'Habilidade', 'Todas', skills.map((skill) => option(skill, skill))),
+        active > 0 && h('button', { class: 'btn quiet', type: 'button', onclick: () => { Object.assign(filters, { skill: '', difficulty: '', type: '', topic: '' }); render(); } }, 'Limpar filtros')),
+      h('p', { class: 'caption bank-count', role: 'status' }, filtered.length === questions.length ? plural(questions.length, 'questão', 'questões') : `${filtered.length} de ${questions.length} questões`)),
+    h('div', { class: 'atlas-bank-cards' },
+      isExams ? [exams.map(examCard), !exams.length && h('div', { class: 'card atlas-bank-empty' }, 'Nenhuma prova salva. Crie uma avaliação em Prova.')]
+        : [filtered.map(questionCard),
+          !filtered.length && h('div', { class: 'card empty-state stack-s' }, questions.length ? h('p', { class: 'sub' }, 'Nenhuma questão corresponde à busca ou aos filtros.')
+            : [h('h2', { class: 'headline' }, 'Seu banco está vazio'), h('p', { class: 'sub' }, 'Comece pelas questões prontas, cadastre uma questão ou importe de uma prova em PDF.'), h('div', {}, h('button', { class: 'btn', type: 'button', onclick: openPacks }, 'Ver questões prontas'))]),
+          selectionBar()])));
 }

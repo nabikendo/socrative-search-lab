@@ -80,7 +80,8 @@ public class WebActivity extends Activity {
         student = getIntent().getBooleanExtra(EXTRA_STUDENT, startUrl.contains("/prova"));
 
         web = new WebView(this);
-        web.setBackgroundColor(getResources().getColor(R.color.atlas_grouped, getTheme()));
+        web.setBackgroundColor(getResources().getColor(R.color.atlas_grouped, getTheme())); // enquanto a página não pinta
+        paintBars();
         setContentView(web);
 
         WebSettings settings = web.getSettings();
@@ -151,7 +152,7 @@ public class WebActivity extends Activity {
 
     /** O mesmo que src/lib/theme.js faz ao abrir, para o Atlas do computador de uma versão que ainda não conhece o app. */
     private String adoptScript() {
-        return "(function(a){var k={theme:'atlas.theme',fontSize:'atlas.fontsize',highContrast:'atlas.highcontrast',compact:'atlas.compact'},r=document.documentElement;"
+        return "(function(a){var k={theme:'atlas.theme',fontSize:'atlas.fontsize',highContrast:'atlas.highcontrast',compact:'atlas.compact',style:'atlas.style',icon:'atlas.icon'},r=document.documentElement;"
             + "for(var n in a)try{localStorage.setItem(k[n],String(a[n]))}catch(e){}"
             + "if(a.theme==='auto')r.removeAttribute('data-theme');else if(a.theme)r.setAttribute('data-theme',a.theme);"
             + "if(a.fontSize)r.setAttribute('data-font-size',a.fontSize);"
@@ -169,12 +170,18 @@ public class WebActivity extends Activity {
         config.uiMode = (getResources().getConfiguration().uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
         config.fontScale = getResources().getConfiguration().fontScale;
         Context look = createConfigurationContext(config);
-        getWindow().setStatusBarColor(look.getColor(R.color.atlas_bar));
-        getWindow().setNavigationBarColor(look.getColor(R.color.atlas_grouped));
+        int[] palette = Palette.material(this) ? Palette.of(this, dark) : null;
+        getWindow().setStatusBarColor(barColor(look, palette, R.color.atlas_wash_top));
+        getWindow().setNavigationBarColor(barColor(look, palette, palette == null ? R.color.atlas_wash_bottom : R.color.atlas_bar));
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         View decor = getWindow().getDecorView();
         decor.setSystemUiVisibility(dark ? decor.getSystemUiVisibility() & ~light : decor.getSystemUiVisibility() | light);
-        if (web != null) web.setBackgroundColor(look.getColor(R.color.atlas_grouped));
+        if (web != null) web.setBackgroundColor(barColor(look, palette, R.color.atlas_grouped));
+    }
+
+    private static int barColor(Context look, int[] palette, int id) {
+        int system = look.getColor(id);
+        return palette == null ? system : Palette.swap(palette, id, system);
     }
 
     /** Página sem conexão, no mesmo visual do Atlas (claro ou escuro). */
@@ -241,6 +248,10 @@ public class WebActivity extends Activity {
             Appearance.save(WebActivity.this, change);
             runOnUiThread(WebActivity.this::paintBars);
         }
+
+        /** Cores do papel de parede para o estilo Material 3, em JSON; vazio antes do Android 12. */
+        @JavascriptInterface
+        public String palette() { return Palette.json(WebActivity.this); }
 
         /** O tema do sistema, quando esta tela abriu com outro; vazio se o prefers-color-scheme já é o do sistema. */
         @JavascriptInterface

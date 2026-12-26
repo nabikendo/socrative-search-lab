@@ -79,8 +79,8 @@ a:hover { text-decoration: underline; }
 /* ---------- estrutura */
 .page { max-width: 720px; margin: 0 auto; padding: 32px 20px 96px; }
 .page.wide { max-width: 960px; }
-.stack { display: grid; gap: 24px; }
-.stack-s { display: grid; gap: 12px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.stack-s { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
 .grow { flex: 1 1 auto; min-width: 0; }
@@ -218,7 +218,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur
 
 /* ---------- fluidez: entrada suave das telas e transições curtas */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.center-screen > *, #exam .page, #app .page { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.center-screen > *, #exam .page, #app .page { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .option, .list-row.clickable, .segmented button, .card { transition: background 0.15s, box-shadow 0.15s; }
 .q-block { scroll-margin-top: 72px; }
 html { scroll-behavior: smooth; }

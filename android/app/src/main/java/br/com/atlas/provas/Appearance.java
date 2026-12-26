@@ -7,15 +7,19 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Aparência escolhida neste aparelho (tema, letra, contraste e modo compacto). Fica no app, não no servidor: vale com o
+ * Aparência escolhida neste aparelho (estilo, ícone, tema, letra, contraste e modo compacto). Fica no app, não no servidor: vale com o
  * Atlas desligado, e o painel e a prova abertos pelo app usam a mesma escolha (ver src/lib/theme.js).
  * O texto guardado só tem o que a pessoa escolheu; o resto segue o padrão da página.
  */
 final class Appearance {
+    static final String STYLE = "style";
+    static final String ICON = "icon";
     static final String THEME = "theme";
     static final String FONT = "fontSize";
     static final String CONTRAST = "highContrast";
     static final String COMPACT = "compact";
+    static final String[] STYLES = {"glass", "material"};
+    static final String[] ICONS = {"prova", "globo", "aurora", "lupa", "coruja", "tsuru"};
     static final String[] THEMES = {"auto", "light", "dark"};
     static final String[] FONTS = {"small", "medium", "large"};
     private static final String PREFS = "atlas";
@@ -30,6 +34,8 @@ final class Appearance {
             JSONObject from;
             try { from = new JSONObject(text == null ? "" : text); } catch (JSONException error) { continue; }
             try {
+                keep(out, from, STYLE, STYLES);
+                keep(out, from, ICON, ICONS);
                 keep(out, from, THEME, THEMES);
                 keep(out, from, FONT, FONTS);
                 for (String key : new String[] {CONTRAST, COMPACT}) if (from.opt(key) instanceof Boolean) out.put(key, from.opt(key));

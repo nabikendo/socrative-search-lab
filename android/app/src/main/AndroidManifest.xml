@@ -23,19 +23,98 @@
         android:usesCleartextTraffic="true">
 
         <activity
+            android:name=".AppActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Porta invisível dos ícones: abre a tela inicial na tarefa dela e some (EntryActivity.java). -->
+        <activity
+            android:name=".EntryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Uma entrada na lista de apps por ícone; só uma fica ligada (AppIcon.java). A primeira é a do ícone padrão
+             e guarda o nome antigo da tela inicial, para os atalhos já criados continuarem abrindo o Atlas. -->
+        <activity-alias
             android:name=".MainActivity"
+            android:targetActivity=".EntryActivity"
+            android:enabled="true"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconeGlobo"
+            android:targetActivity=".EntryActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_globo"
+            android:roundIcon="@mipmap/ic_globo">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconeAurora"
+            android:targetActivity=".EntryActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_aurora"
+            android:roundIcon="@mipmap/ic_aurora">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconeLupa"
+            android:targetActivity=".EntryActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_lupa"
+            android:roundIcon="@mipmap/ic_lupa">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconeCoruja"
+            android:targetActivity=".EntryActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_coruja"
+            android:roundIcon="@mipmap/ic_coruja">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconeTsuru"
+            android:targetActivity=".EntryActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tsuru"
+            android:roundIcon="@mipmap/ic_tsuru">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".SettingsActivity"
             android:label="Ajustes do Atlas"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".AppActivity"
             android:exported="false" />
 
         <activity

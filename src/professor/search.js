@@ -1,17 +1,17 @@
 import { api } from '../lib/api.js';
 import { h, clear } from '../lib/dom.js';
 
-// Busca global (atalho "/"): abas, provas e alunos. Escolher um resultado abre a aba certa.
-const TABS = [['inicio', 'Início'], ['turma', 'Turma e alunos'], ['prova', 'Provas'], ['banco', 'Banco de questões'], ['descritores', 'Descritores'], ['resultados', 'Resultados'], ['ajuda', 'Ajuda'], ['configuracoes', 'Configurações']];
+// Busca global (atalho "/"): telas, provas e alunos. Escolher um resultado abre a tela certa.
+const TABS = [['inicio', 'Início'], ['turma', 'Turma e alunos'], ['prova', 'Provas'], ['banco', 'Banco de questões'], ['enem', 'ENEM'], ['descritores', 'Descritores'], ['resultados', 'Resultados'], ['ajuda', 'Ajuda'], ['configuracoes', 'Configurações']];
 const norm = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const goto = (tab, examId) => {
   if (examId) { try { sessionStorage.setItem(tab === 'resultados' ? 'atlas.resultsExam' : 'atlas.jumpExam', examId); } catch { /* sem armazenamento */ } }
   window.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab }));
 };
 
-export function initSearch(trigger) {
+export function initSearch(...triggers) {
   let data = null;
-  const input = h('input', { type: 'search', placeholder: 'Buscar alunos, provas ou abas', 'aria-label': 'Buscar', autocomplete: 'off' });
+  const input = h('input', { type: 'search', placeholder: 'Buscar alunos, provas ou telas', 'aria-label': 'Buscar', autocomplete: 'off' });
   const list = h('div', { class: 'search-results', role: 'listbox' });
   const dialog = h('dialog', { class: 'search-dialog', 'aria-label': 'Busca' }, h('div', { class: 'search-box' }, input), list);
   document.body.append(dialog);
@@ -26,7 +26,7 @@ export function initSearch(trigger) {
     const q = norm(input.value.trim());
     const match = (text) => !q || norm(text).includes(q);
     items = [
-      ...TABS.filter(([, label]) => match(label)).map(([tab, label]) => ({ kind: 'Aba', label, run: () => goto(tab) })),
+      ...TABS.filter(([, label]) => match(label)).map(([tab, label]) => ({ kind: 'Tela', label, run: () => goto(tab) })),
       ...(data?.exams ?? []).filter((e) => q && match(e.title)).slice(0, 8).map((e) => ({ kind: 'Prova', label: e.title, run: () => goto(e.status === 'draft' ? 'prova' : 'resultados', e.id) })),
       ...(data?.students ?? []).filter((s) => q && (match(s.name) || s.number === q)).slice(0, 8).map((s) => ({ kind: s.className, label: `${s.number} · ${s.name}`, run: () => goto('turma') })),
     ];
@@ -37,7 +37,7 @@ export function initSearch(trigger) {
   function choose(i) { const item = items[i]; if (!item) return; dialog.close(); item.run(); }
   async function open() {
     input.value = ''; index = 0; draw(); dialog.showModal(); input.focus();
-    try { await load(); draw(); } catch { /* sem dados: busca só nas abas */ }
+    try { await load(); draw(); } catch { /* sem dados: busca só nas telas */ }
   }
   input.addEventListener('input', () => { index = 0; draw(); });
   input.addEventListener('keydown', (event) => {
@@ -46,7 +46,7 @@ export function initSearch(trigger) {
     else if (event.key === 'Enter') { event.preventDefault(); choose(index); }
   });
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  trigger.addEventListener('click', open);
+  for (const trigger of triggers) trigger.addEventListener('click', open);
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || dialog.open || document.getElementById('app')?.hidden) return;
     const tag = document.activeElement?.tagName;

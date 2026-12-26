@@ -58,8 +58,8 @@ async function syncTestBanner() {
   document.documentElement.style.removeProperty('--test-banner-h');
   try {
     if (!(await api('/api/test-mode')).active) return;
-    const leave = h('button', { class: 'btn quiet', type: 'button', onclick: async () => { await api('/api/test-mode', { method: 'POST', body: { action: 'exit' } }); location.reload(); } }, 'Sair do modo de teste');
-    $('#app').prepend(h('div', { id: 'test-banner', class: 'test-banner', role: 'status' }, 'MODO DE TESTE — os dados são fictícios e não afetam seus dados reais.', leave));
+    const leave = h('button', { class: 'btn quiet', type: 'button', onclick: async () => { await api('/api/test-mode', { method: 'POST', body: { action: 'exit' } }); location.reload(); } }, 'Sair do teste');
+    $('#app').prepend(h('div', { id: 'test-banner', class: 'test-banner', role: 'status' }, h('span', { title: 'Nada aqui afeta seus dados reais.' }, 'Modo de teste · dados fictícios'), leave));
     // A barra do topo fica logo abaixo do aviso (os dois são fixos ao rolar).
     const banner = $('#test-banner');
     const fit = () => document.documentElement.style.setProperty('--test-banner-h', `${banner.offsetHeight}px`);
@@ -85,18 +85,48 @@ async function showApp() {
 }
 
 const TITLES = { inicio: 'Início', turma: 'Turma', prova: 'Prova', banco: 'Banco de questões', enem: 'ENEM', descritores: 'Descritores', resultados: 'Resultados', ajuda: 'Ajuda', configuracoes: 'Configurações' };
+// Seções dentro de outras: no celular, a barra de abas mostra a principal e as demais ficam no alto da tela.
+const GROUP = { banco: 'prova', enem: 'prova', descritores: 'prova', ajuda: 'configuracoes' };
+const phone = matchMedia('(max-width: 720px)');
+let current = null;
+
+// Marca a seção aberta e leva a gota de vidro até ela.
+function markTabs(name) {
+  const main = phone.matches ? GROUP[name] ?? name : name;
+  for (const button of $$('.rail [data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === main));
+  for (const button of $$('.subtabs [data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === name));
+  $('.subtabs').hidden = (GROUP[name] ?? name) !== 'prova';
+  $('.rail-tabs').setAttribute('aria-orientation', phone.matches ? 'horizontal' : 'vertical');
+  for (const button of [$('#settings-open'), $('#settings-top')]) {
+    const here = (GROUP[name] ?? name) === 'configuracoes';
+    button.classList.toggle('active', here);
+    if (here) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  }
+  moveDroplet();
+}
+function moveDroplet() {
+  const droplet = $('.droplet');
+  const on = $('.rail-tabs [aria-selected="true"]');
+  droplet.classList.toggle('on', !!on?.offsetWidth);
+  if (!on?.offsetWidth) return;
+  Object.assign(droplet.style, { width: `${on.offsetWidth}px`, height: `${on.offsetHeight}px`, transform: `translate(${on.offsetLeft}px, ${on.offsetTop}px)` });
+}
+new ResizeObserver(moveDroplet).observe($('.rail-tabs'));
+phone.addEventListener('change', () => { if (current) markTabs(current); });
+window.addEventListener('atlas:appearance-changed', moveDroplet);
+
 function openTab(name) {
   active?.deactivate?.();
-  for (const button of $$('[data-tab]')) button.setAttribute('aria-selected', String(button.dataset.tab === name));
+  current = name;
+  markTabs(name);
   for (const key of Object.keys(tabs)) $(`#tab-${key}`).hidden = key !== name;
   active = tabs[name];
-  // cabeçalho da página no estilo dos painéis: nome da seção e data de hoje
-  $('#page-title').textContent = TITLES[name] ?? 'Atlas';
+  // Início recebe a pessoa pelo período do dia e mostra a data; as outras telas têm só o nome.
+  $('#page-title').textContent = name === 'inicio' ? home.greeting() : TITLES[name] ?? 'Atlas';
   const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#page-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
-  $('#settings-open').classList.toggle('active', name === 'configuracoes');
-  // No celular, as seções que não cabem na barra de abas ficam em "Mais": a aba Mais acende quando uma delas está aberta.
-  $('#more-open')?.classList.toggle('active', MORE_TABS.includes(name));
+  $('#page-date').hidden = name !== 'inicio';
+  document.title = `${TITLES[name] ?? 'Professor'} — Atlas`;
   document.querySelector('.shell')?.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
   history.replaceState(null, '', `#${name}`);
@@ -104,30 +134,8 @@ function openTab(name) {
   Promise.resolve().then(() => active.activate?.()).catch((error) => showTabError(name, error));
 }
 
-$('#settings-open').addEventListener('click', () => openTab('configuracoes'));
-
-// Folha "Mais" (celular): Banco, ENEM, Descritores, Ajuda e Ajustes, numa lista agrupada como no iPhone.
-const MORE_TABS = ['banco', 'enem', 'descritores', 'ajuda', 'configuracoes'];
-function openMoreSheet() {
-  const sources = { configuracoes: $('#settings-open') };
-  for (const button of $$('[data-tab]')) sources[button.dataset.tab] = button;
-  const close = () => { dialog.close(); dialog.remove(); };
-  const items = MORE_TABS.map((name) => {
-    const item = h('button', { type: 'button', 'aria-current': $(`#tab-${name}`)?.hidden === false ? 'page' : null, onclick: () => { close(); openTab(name); } }, TITLES[name] ?? name);
-    const icon = sources[name]?.querySelector('svg');
-    if (icon) item.prepend(icon.cloneNode(true));
-    return item;
-  });
-  const dialog = h('dialog', { class: 'more-sheet', 'aria-labelledby': 'more-title' },
-    h('div', { class: 'more-head' }, h('h2', { class: 'headline', id: 'more-title' }, 'Mais'), h('button', { class: 'btn quiet', type: 'button', onclick: close }, 'Fechar')),
-    h('div', { class: 'list more-list' }, items));
-  dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
-  document.body.append(dialog);
-  dialog.showModal();
-}
-$('#more-open')?.addEventListener('click', openMoreSheet);
-initSearch($('#search-open'));
+for (const button of [$('#settings-open'), $('#settings-top')]) button.addEventListener('click', () => openTab('configuracoes'));
+initSearch($('#search-open'), $('#search-orb'));
 // querySelectorAll returns the iterable collection of tab buttons.
 for (const button of document.querySelectorAll('[data-tab]')) button.addEventListener('click', () => openTab(button.dataset.tab));
 
@@ -140,7 +148,7 @@ $('#login-form').addEventListener('submit', async (event) => {
     await showApp();
   } catch (error) { $('#login-error').textContent = error.message; }
 });
-$('#logout').addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); sessionStorage.setItem('atlas.loggedOut', '1'); await start(); });
+window.addEventListener('atlas:logout', async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); sessionStorage.setItem('atlas.loggedOut', '1'); await start(); });
 window.addEventListener('atlas:auth-required', () => start());
 window.addEventListener('atlas:welcome', () => showWelcome({ goto: openTab, selectSection }));
 

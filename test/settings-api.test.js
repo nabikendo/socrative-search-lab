@@ -8,6 +8,7 @@ import { openStore } from '../lib/store.mjs';
 import { DEMO_PREFIX, seedDemo } from '../lib/demo.mjs';
 
 let app, base, admin, dir, exportDir, cacheCleared = 0;
+const shownIcons = [];
 const call = async (url, { method = 'GET', body, cookie = admin } = {}) => {
   // connection: close evita reaproveitar um socket que o servidor encerrou (falha intermitente no Windows).
   const res = await fetch(base + url, { method, headers: { connection: 'close', ...(body ? { 'content-type': 'application/json' } : {}), ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -23,7 +24,7 @@ const choice = { type: 'choice', text: 'Capital do Brasil?', options: ['Brasíli
 before(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-settings-'));
   exportDir = path.join(dir, 'copias-externas');
-  app = createApp({ dataDir: dir, pin: '123456', exportDir, clearAppCache: async () => { cacheCleared += 1; } });
+  app = createApp({ dataDir: dir, pin: '123456', exportDir, clearAppCache: async () => { cacheCleared += 1; }, onAppIcon: (icon) => shownIcons.push(icon) });
   await new Promise((r) => app.server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${app.server.address().port}`;
   const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: '123456' }) });
@@ -46,6 +47,18 @@ test('rotas de limpeza, modo de teste e versão exigem o PIN do professor', asyn
     ['GET', '/api/maintenance/backups'], ['GET', '/api/test-mode'], ['POST', '/api/test-mode']]) {
     assert.equal((await call(url, { method, cookie: '', body: method === 'POST' ? {} : undefined })).status, 401, url);
   }
+});
+
+test('estilo e ícone do app ficam no perfil; valor desconhecido é recusado e o computador troca o ícone na hora', async () => {
+  const first = (await call('/api/teacher-settings')).data;
+  assert.equal(first.style, 'glass'); assert.equal(first.icon, 'prova');
+  assert.deepEqual(shownIcons, ['prova']);
+  const saved = await call('/api/teacher-settings', { method: 'PUT', body: { style: 'material', icon: 'tsuru' } });
+  assert.equal(saved.status, 200); assert.equal(saved.data.style, 'material'); assert.equal(saved.data.icon, 'tsuru');
+  for (const body of [{ style: 'outro' }, { icon: '../../segredo' }, { icon: 1 }]) assert.equal((await call('/api/teacher-settings', { method: 'PUT', body })).status, 400, JSON.stringify(body));
+  await call('/api/teacher-settings', { method: 'PUT', body: { theme: 'dark' } });
+  assert.deepEqual(shownIcons, ['prova', 'tsuru'], 'mudar o tema não mexe no ícone');
+  await call('/api/teacher-settings', { method: 'PUT', body: { style: 'glass', icon: 'prova', theme: 'auto' } });
 });
 
 test('versão exibida vem do package.json (não fica fixa no código da tela)', async () => {

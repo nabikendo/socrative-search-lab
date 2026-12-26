@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.11.0" date="2026-12-26">
+      <description>
+        <p>Telas mais simples, estilo Liquid Glass ou Material 3 e seis ícones para o app, em Configurações, Aparência.</p>
+        <p>Na prova do aluno pelo celular, os botões ficam numa barra embaixo.</p>
+      </description>
+    </release>
     <release version="1.10.0" date="2026-12-26">
       <description>
         <p>Versões A a D da prova em papel com correção pela câmera, quiz ao vivo no telão, prova montada pelo Banco e análise das questões.</p>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Tsuru dobrado com a folha da prova. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f78e6"/><stop offset="1" stop-color="#97c2ff"/></linearGradient>
+    <linearGradient id="claro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3ff"/></linearGradient>
+    <linearGradient id="lilas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcdcff"/><stop offset="1" stop-color="#a9acf2"/></linearGradient>
+    <linearGradient id="rosa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#d3b9f6"/></linearGradient>
+    <linearGradient id="sombra-asa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6caff"/><stop offset="1" stop-color="#8f93e6"/></linearGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#1a2f86" flood-opacity=".4"/></filter>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente" filter="url(#sombra)" stroke-linejoin="round" stroke-width="12">
+    <path d="M430 610 L402 214 L640 560Z" fill="url(#sombra-asa)" stroke="#a4a8ee"/>
+    <path d="M540 640 L878 388 L640 716Z" fill="url(#rosa)" stroke="#e3cdf6"/>
+    <path d="M478 716 L200 300 L432 592Z" fill="url(#lilas)" stroke="#c6c8fa"/>
+    <path d="M200 300 L92 404 L268 392Z" fill="#ffffff" stroke="#ffffff"/>
+    <path d="M134 364 L92 404 L160 399Z" fill="#ff7a1f" stroke="#ff7a1f"/>
+    <path d="M392 604 L512 836 L668 700 L560 590Z" fill="url(#lilas)" stroke="#c0c3f8"/>
+    <path d="M512 836 L668 700 L560 590Z" fill="url(#rosa)" stroke="#e0c9f6"/>
+    <path d="M430 616 L700 176 L664 700Z" fill="url(#claro)" stroke="#ffffff"/>
+    <path d="M700 176 L664 700 L560 648Z" fill="#c9cdfc" stroke="#c9cdfc" stroke-width="4" opacity=".75"/>
+  </g>
+  <g id="mono" display="none" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="14"><path d="M430 616L700 176L664 700Z"/><path d="M700 648L878 388L668 730Z"/><path d="M400 640L208 318L116 410L250 400L440 700Z"/><path d="M452 690L512 836L640 738Z"/></g>
+</svg>

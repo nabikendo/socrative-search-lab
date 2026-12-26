@@ -15,7 +15,8 @@ trap 'kill $SERVER 2>/dev/null || true' EXIT
 source "$(dirname "$0")/android-tela.sh"
 
 NOWHERE=http://10.0.2.2:8098/nada # sem consulta de versões: o aviso tem o próprio teste
-home() { adb shell am start -W --activity-clear-top -n "$PKG/.MainActivity" --es atlas_versoes "$NOWHERE" "$@" >/dev/null; sleep 2; }
+ENTRY=.MainActivity # a entrada na lista de apps: uma por ícone
+home() { adb shell am start -W --activity-clear-top -n "$PKG/$ENTRY" --es atlas_versoes "$NOWHERE" "$@" >/dev/null; sleep 2; }
 top() { for _ in 1 2 3 4; do adb shell input swipe 540 700 540 1900 200; done; sleep 1; }
 healthy() { curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; }
 # claro ou escuro, pela cor do fundo na beirada esquerda da tela
@@ -50,6 +51,16 @@ tap_node() { # toca no elemento que tem o atributo dado (os sem texto, como a en
   read -r x1 y1 x2 y2 <<< "$(screen | grep -oE "$1[^>]*bounds=\"[^\"]*\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')"
   [ -n "$y2" ] || { echo "FALHOU: não achei $1 para tocar"; shot falha; return 1; }
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+icon_is() { # a entrada ligada na lista de apps, depois de sair do app
+  local got=""
+  adb shell input keyevent KEYCODE_HOME
+  for _ in $(seq 1 15); do
+    got=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r')
+    [ "$got" = "$PKG/$1" ] && { echo "ok: na lista de apps, $1"; ENTRY="$1"; return 0; }
+    sleep 1
+  done
+  echo "FALHOU: na lista de apps está $got, devia estar $1"; shot falha; return 1
 }
 address() { # troca o endereço e entra na prova
   top
@@ -96,7 +107,7 @@ look_is escuro
 
 echo "--- todos os ajustes, sem ligar o Atlas"
 tap_node 'content-desc="Ajustes"'
-wait_for "Letra e contraste"
+wait_for "Ícone do app"
 shot ajustes-6-tela-escuro
 tap "Letra grande" exato
 sleep 2
@@ -127,8 +138,8 @@ shot ajustes-9-painel-backup
 
 echo "--- mudar no painel vale no app, e não muda a preferência do servidor"
 page 'document.querySelector(".settings-crumb .back").click(); document.querySelector("[data-section=appearance]").click(); "ok"'
-page_is 'document.querySelector("#setting-theme")?.value || "nada"' dark
-page '(s=>{s.value="auto";s.dispatchEvent(new Event("change"));return "tema automático"})(document.querySelector("#setting-theme"))'
+page_is 'document.querySelector("#setting-theme [aria-checked=true]")?.dataset.value || "nada"' dark
+page 'document.querySelector("#setting-theme [data-value=auto]").click(); "tema automático"'
 page_is "$LOOK" "light large contraste" # o sistema está no claro
 page_is 'fetch("/api/teacher-settings").then(r=>r.json()).then(p=>p.theme+" "+p.fontSize+" "+p.highContrast)' "auto medium false"
 look_is claro
@@ -147,6 +158,43 @@ page_is "$LOOK" "dark large contraste"
 sleep 2
 shot ajustes-11-prova-escuro
 
+echo "--- estilo Material 3 e outro ícone: valem no app, na página e na lista de apps"
+home
+tap_node 'content-desc="Ajustes"'
+wait_for "Ícone do app"
+tap "Material 3" exato
+sleep 2
+tap_node 'content-desc="Ícone Globo"'
+sleep 2
+shot ajustes-14-material-e-icone
+icon_is .IconeGlobo
+healthy && echo "ok: o Atlas continuou ligado" || { echo "FALHOU: trocar o ícone desligou o Atlas"; exit 1; }
+# o Android só fecha as telas da entrada desligada segundos depois: volta logo pelo ícone novo, e a tela tem de continuar lá
+open_icon() { adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$PKG/$ENTRY" >/dev/null; }
+open_icon
+wait_for "Ícone do app"
+sleep 15
+wait_for "Ícone do app"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+open_icon
+wait_for "Ícone do app"
+echo "ok: trocar o ícone não fechou o Atlas"
+home
+shot ajustes-15-inicio-material
+address 127.0.0.1:8080
+page_is 'document.documentElement.dataset.style' material
+page_is 'document.documentElement.style.getPropertyValue("--m3-primary").length' 7 # cores do papel de parede
+shot ajustes-16-prova-material
+home
+tap_node 'content-desc="Ajustes"'
+wait_for "Ícone do app"
+tap "Liquid Glass" exato
+sleep 2
+tap_node 'content-desc="Ícone Prova"'
+sleep 2
+icon_is .MainActivity
+
 echo "--- Atlas antigo no computador: a aparência do app também chega"
 home --ez atlas_desligar true
 address 10.0.2.2:8097
@@ -161,9 +209,9 @@ tap "Aparência" exato
 tap "Claro" exato
 look_is claro
 tap "Todos os ajustes" exato
-wait_for "Letra e contraste"
+wait_for "Ícone do app"
 shot ajustes-12-tela-claro
-scroll_down; scroll_down; scroll_down
+scroll_down; scroll_down; scroll_down; scroll_down; scroll_down
 shot ajustes-13-precisa-ligar-claro
 adb shell cmd uimode night no >/dev/null || true
 echo "Ajustes do app conferidos."

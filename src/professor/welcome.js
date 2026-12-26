@@ -1,5 +1,6 @@
 import { api } from '../lib/api.js';
 import { h } from '../lib/dom.js';
+import { getAppearance, iconUrl } from '../lib/theme.js';
 
 // Boas-vindas com dicas. Aparece na primeira vez de cada perfil e pode ser revista em Ajuda.
 const icon = (path) => { const wrap = h('span', { class: 'welcome-icon', 'aria-hidden': 'true' }); wrap.innerHTML = `<svg viewBox="0 0 24 24">${path}</svg>`; return wrap; };
@@ -13,9 +14,9 @@ const SLIDES = [
     icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 17v3"/>' },
   { tab: 'inicio', title: 'Acompanhe ao vivo', text: 'No Início e em Resultados você vê quem entrou, quem ainda não, quem pediu ajuda e o andamento de cada aluno. Se um aluno trocar de aparelho, use “Liberar dispositivo”.',
     icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
-  { tab: 'configuracoes', section: 'ai', title: 'Crie questões com IA', text: 'Em Configurações › Inteligência artificial, cole a chave de um provedor (Gemini, ChatGPT, Claude…) para criar e analisar questões na aba Descritores. É opcional.',
+  { tab: 'configuracoes', section: 'ai', title: 'Crie questões com IA', text: 'Em Configurações › Inteligência artificial, cole a chave de um provedor (Gemini, ChatGPT, Claude…) para criar e analisar questões em Prova › Descritores. É opcional.',
     icon: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>' },
-  { title: 'Dicas rápidas', text: 'Aperte “/” para buscar alunos e provas. Antes de provas importantes, faça um backup em Configurações › Dados. Quer treinar sem risco? Ative o Modo de teste em Configurações.',
+  { title: 'Dicas rápidas', text: 'Aperte “/” para buscar alunos e provas. Antes de provas importantes, faça um backup em Configurações › Backup e privacidade. Quer treinar sem risco? Ative o Modo de teste em Configurações.',
     icon: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' },
 ];
 
@@ -51,7 +52,7 @@ export async function showWelcome({ goto, selectSection } = {}) {
   go.addEventListener('click', async () => { const slide = SLIDES[index]; await done(); if (slide.section) selectSection?.(slide.section); goto?.(slide.tab); });
 
   const dialog = h('dialog', { class: 'welcome-dialog', 'aria-labelledby': 'welcome-title' },
-    h('div', { class: 'welcome-brand' }, h('span', { class: 'atlas-brand-icon', 'aria-hidden': 'true' }, '◇'), h('strong', {}, 'Bem-vindo ao Atlas')),
+    h('div', { class: 'welcome-brand' }, h('img', { class: 'atlas-brand-icon', src: iconUrl(getAppearance().icon), alt: '' }), h('strong', {}, 'Bem-vindo ao Atlas')),
     body, dots, h('div', { class: 'row welcome-actions' }, skip, go, h('span', { class: 'grow' }), back, next));
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); done(); });
   document.body.append(dialog);

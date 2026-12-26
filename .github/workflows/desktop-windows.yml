@@ -202,21 +202,21 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Versões A, B, C e D da prova em papel, em Prova › Mais ações: ordem trocada, gabarito de cada uma e correção pela câmera
-          - Quiz ao vivo no telão, com os alunos respondendo no celular. Não vale nota
-          - Montar prova pelo Banco: por conteúdo, habilidade, dificuldade e quantidade
-          - Análise das questões em Resultados, a partir de 10 provas entregues
-          - Questões prontas de Química da 1ª e da 3ª série, e mais 14 da 2ª
-          - Importar todas as turmas de uma vez, com a lista que o SGE Diário 2.24.0 gera
+          - Telas mais simples: quatro abas no celular, e Banco, ENEM e Descritores dentro de Prova. Nenhuma função saiu; o que não está à vista fica no botão ⋯, em Exportar ou em Opções
+          - Estilo Liquid Glass ou Material 3, em Configurações › Aparência. No Android 12 ou mais novo, o Material 3 usa as cores do papel de parede
+          - Seis ícones para o app, na mesma tela
+          - Prova do aluno no celular: Anterior, Pedir ajuda e Próxima numa barra embaixo
+          - Contraste maior em botões e avisos
 
-          Corrija as folhas das versões A a D só com a 1.10.0 ou mais nova: uma versão antiga não reconhece a letra e erra a correção. Atualize todos os aparelhos.
+          No celular, o ícone muda quando você sai do app. Se o atalho sumir da tela inicial, coloque de novo pela lista de aplicativos. No computador, muda na janela, e o atalho instalado continua com o ícone Prova.
 
           Ainda sem teste em uso real:
+          - O visual novo e a troca do ícone foram conferidos em telas e celulares virtuais, não em aparelhos de verdade
           - As folhas das versões A a D não foram lidas por uma câmera de verdade. Antes de uma prova que vale nota, imprima duas, preencha e corrija
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
           - O envio direto das notas para a planilha Google pode ser recusado pelo Google; copiar e colar funciona sem ele. Teste primeiro numa cópia da planilha
-          - O aplicativo Android foi testado num celular virtual. Num dos testes, ele apareceu fechado depois de desligar o Atlas, sem causa encontrada
+          - O aplicativo Android foi testado num celular virtual. Se o Google Play Services se atualizar com o Atlas aberto, o Android pode fechar o app. O que já foi salvo continua guardado: abra de novo e confira se o Atlas está ligado
 
           Fonte dos dados do ENEM: INEP/MEC. O Atlas não é afiliado ao INEP/MEC.
 

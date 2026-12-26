@@ -333,7 +333,7 @@ public class AtlasServer extends Service {
             manager.createNotificationChannel(channel);
         }
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), flags);
+        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, AppActivity.class), flags);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, AtlasServer.class).setAction(ACTION_STOP), flags);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         Notification notification = builder

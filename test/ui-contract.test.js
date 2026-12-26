@@ -7,12 +7,10 @@ import { fileURLToPath } from 'node:url';
 const base = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => fs.readFileSync(path.join(base, relative), 'utf8');
 
-test('painel do professor contém as seis abas e o visual compartilhado', () => {
+test('painel do professor contém todas as telas e o visual compartilhado', () => {
   const page = read('professor.html');
-  for (const tab of ['turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda']) {
-    assert.match(page, new RegExp('data-tab="'+tab+'"'));
-    assert.match(page, new RegExp('id="tab-'+tab+'"'));
-  }
+  for (const tab of ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados']) assert.match(page, new RegExp('data-tab="'+tab+'"'));
+  for (const tab of ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes']) assert.match(page, new RegExp('id="tab-'+tab+'"'));
   assert.match(page, /reference-redesign\.css/);
   assert.match(page, /id="settings-open"/);
 });
@@ -48,6 +46,7 @@ test('cada aba registrada no main.js tem botão e seção no HTML (aba sem seç�
   assert.deepEqual(registered.sort(), ['ajuda', 'banco', 'configuracoes', 'descritores', 'inicio', 'prova', 'resultados', 'turma']);
   for (const tab of registered) {
     if (tab === 'configuracoes') assert.match(page, /id="settings-open"/, 'engrenagem ausente');
+    else if (tab === 'ajuda') assert.match(read('src/professor/settings.js'), /'atlas:goto', \{ detail: 'ajuda' \}/, 'Ajuda abre pelas Configurações');
     else assert.match(page, new RegExp('data-tab="' + tab + '"'), 'botão ausente: ' + tab);
     assert.match(page, new RegExp('<section id="tab-' + tab + '"'), 'seção ausente: ' + tab);
   }
@@ -74,18 +73,63 @@ test('entregar logo após responder espera a gravação em andamento (sem falso 
   assert.match(code, /await flush\(\);\s*if \(Object\.keys\(state\.pending\)\.length\)/);
 });
 
-test('todas as telas usam o visual no padrão Apple (hig.css por último) e o celular tem a aba Mais', () => {
+test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima como opção', () => {
   for (const page of ['professor.html', 'prova.html', 'projetor.html', 'quiz.html', 'quiz-telao.html', 'teste.html', 'index.html']) {
     const links = [...read(page).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1]);
-    assert.equal(links.at(-1), '/src/styles/hig.css', `${page}: hig.css precisa ser a última folha de estilo`);
+    assert.deepEqual(links.slice(-2), ['/src/styles/hig.css', '/src/styles/material.css'], `${page}: hig.css e material.css fecham as folhas de estilo`);
   }
-  const page = read('professor.html');
-  assert.match(page, /id="more-open"/);
-  for (const tab of ['banco', 'enem', 'descritores', 'ajuda']) assert.match(page, new RegExp('class="tab-secondary" data-tab="' + tab + '"'));
   const css = read('src/styles/hig.css');
   assert.match(css, /prefers-reduced-transparency: reduce/);
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /prefers-color-scheme: dark/);
   assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
   assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
+  // material.css só vale no estilo Material 3: nenhuma regra solta muda o estilo Liquid Glass
+  const material = read('src/styles/material.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '');
+  for (const [, selector] of material.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const part of selector.split(/,(?![^(]*\))/)) assert.match(part, /data-style="material"/, part.trim());
+});
+
+test('celular: quatro abas e a busca, sem aba "Mais"; Banco, ENEM e Descritores ficam dentro de Prova', () => {
+  const page = read('professor.html');
+  const rail = page.split('class="rail-tabs"')[1].split('</nav>')[0];
+  const buttons = [...rail.matchAll(/<button[^>]*>/g)].map((match) => match[0]);
+  assert.deepEqual(buttons.filter((button) => !button.includes('tab-secondary')).map((button) => button.match(/data-tab="(\w+)"/)[1]), ['inicio', 'turma', 'prova', 'resultados']);
+  assert.deepEqual(buttons.filter((button) => button.includes('tab-secondary')).map((button) => button.match(/data-tab="(\w+)"/)[1]), ['banco', 'enem', 'descritores']);
+  const group = page.split('class="subtabs"')[1].split('</nav>')[0];
+  for (const tab of ['prova', 'banco', 'enem', 'descritores']) assert.match(group, new RegExp(`data-tab="${tab}"`), tab);
+  assert.match(page, /id="search-orb"/);
+  assert.doesNotMatch(page, /more-open/);
+});
+
+test('nada sumiu na limpeza: cada função continua num menu ou numa tela', () => {
+  const screens = { exam: read('src/professor/exam.js'), results: read('src/professor/results.js'), bank: read('src/professor/bank.js') };
+  const expected = {
+    exam: ['Abrir para os alunos', 'Pausar turma', 'Retomar prova', 'Encerrar prova', 'Cancelar agendamento', 'Salvar agendamento', 'Ensaiar prova salva', 'Quiz ao vivo no telão', 'Imprimir prova', 'Imprimir gabarito',
+      'Imprimir com letra maior', 'Versões A, B, C e D', 'Imprimir folhas de resposta', 'Corrigir folhas pela câmera', 'Duplicar', 'Duplicar como nova versão', 'Criar segunda chamada', 'Excluir', 'Adicionar questão', 'Questão aberta',
+      'Redação ENEM', 'Colar várias questões em texto', 'Salvar no banco de questões', 'Embaralhar para cada aluno', 'Mostrar feedback após cada questão', 'Simulado do ENEM', 'As questões estão em um PDF', 'Fórmula', 'Gráfico', 'Tabela'],
+    results: ['Planilha (CSV)', 'Planilha (XLSX)', 'Planilha no formato da escola', 'Notas na planilha', 'Relatório para impressão', 'Avisar quando entregarem', 'Corrigir folhas pela câmera', 'Anular questão', 'Programar devolutiva', 'Comparar avaliações', 'Baixar relatório individual em PDF'],
+    bank: ['Nova questão', 'Montar prova', 'Questões prontas', 'Importar questões de PDF', 'Ver provas salvas', 'Favoritar', 'Editar', 'Excluir', 'Adicionar à prova', 'Dificuldade', 'Habilidade'],
+  };
+  for (const [screen, labels] of Object.entries(expected)) for (const label of labels) assert.ok(screens[screen].includes(label), `${screen}: ${label}`);
+});
+
+test('ícone do Atlas nas páginas: imagem pronta e leve, com tamanho definido', () => {
+  // Um desenho SVG com sombras e desfoques, sem tamanho, tomava a tela nas boas-vindas e pesava no WebView do celular.
+  const files = fs.readdirSync(path.join(base, 'public/icones'));
+  assert.equal(files.length, 6);
+  for (const file of files) {
+    assert.match(file, /^[a-z]+\.png$/);
+    assert.ok(fs.statSync(path.join(base, 'public/icones', file)).size < 60_000, `${file} pesado demais`);
+  }
+  assert.match(read('src/styles/hig.css'), /html:root \.atlas-brand-icon \{ width: 40px; height: 40px;/);
+  for (const page of ['professor.html', 'prova.html', 'quiz.html', 'index.html']) assert.doesNotMatch(read(page), /icones\/\w+\.svg/);
+});
+
+test('borda do vidro é uma sombra interna, sem degradê recortado em cápsula', () => {
+  // Essa combinação derrubava a placa de vídeo do emulador do Android ao abrir o painel (Chromium 113).
+  const css = read('src/styles/hig.css');
+  const rims = css.match(/--glass-rim: [^;]+;/g);
+  assert.equal(rims.length, 5);
+  for (const rim of rims) assert.match(rim, /^--glass-rim: inset 0 0 0 1px /);
+  assert.doesNotMatch(css, /mask-composite|background: var\(--glass-rim\)/);
 });
