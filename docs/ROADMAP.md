@@ -17,6 +17,11 @@ Revisto em dezembro de 2026, conferindo cada item no código.
 | Padrões das provas novas | Tempo, embaralhar, gabarito após o envio e som de entrega |
 | Novo código de acesso | Reiniciar prova, em Configurações › Dados |
 | Limpeza com prévia, cópia e confirmação | Configurações › Dados |
+| Versões A, B, C e D da prova impressa | Aba Prova › Mais ações, com gabarito de cada uma e correção pela câmera |
+| Montar a prova a partir do Banco | Aba Banco › Montar prova: conteúdo, habilidade, dificuldade e quantidade |
+| Análise das questões | Aba Resultados, a partir de 10 provas entregues |
+| Quiz ao vivo no projetor | Aba Prova › Mais ações; não vale nota nem fica guardado |
+| Mais questões prontas | Química das três séries do ensino médio |
 
 O backup em ZIP foi descartado: o `.atlas` já leva os anexos e é conferido antes de restaurar.
 
@@ -26,13 +31,12 @@ O backup em ZIP foi descartado: o `.atlas` já leva os anexos e é conferido ant
 - [ ] Modos `https` e `auto` nesses Chromebooks (diagnóstico em `/diag/https`).
 - [ ] Envio das notas para uma planilha Google de verdade.
 - [ ] Leitor de tela na prova do aluno (TalkBack ou ChromeVox).
+- [ ] Quiz ao vivo com a turma toda respondendo ao mesmo tempo.
+- [ ] Folhas das versões A a D impressas e lidas por câmera de verdade.
 
 ## Próximas funções
 
 Ideias, ainda sem data:
 
-- [ ] Versões A, B, C e D da prova impressa, com o gabarito de cada uma e correção pela câmera.
-- [ ] Montar a prova a partir do Banco, por habilidade, dificuldade e quantidade.
-- [ ] Análise das questões: quais separam quem aprendeu de quem chutou.
-- [ ] Quiz ao vivo no projetor.
-- [ ] Mais questões prontas, além de Química da 2ª série e do ENEM 2023.
+- [ ] Questões prontas de outras matérias.
+- [ ] Questões de outros anos do ENEM, além de 2023.

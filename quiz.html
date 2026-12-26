@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Atlas — Quiz ao vivo</title>
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/quiz.css" />
+    <link rel="stylesheet" href="/src/styles/glass.css" />
+    <link rel="stylesheet" href="/src/styles/hig.css" />
+  </head>
+  <body class="quiz-phone">
+    <main id="join" class="center-screen" hidden>
+      <form id="join-form" class="stack" autocomplete="off">
+        <div class="stack-s">
+          <h1 class="title-m">Quiz ao vivo</h1>
+          <p id="join-status" class="lead">Verificando…</p>
+        </div>
+        <label class="field"><span>Código que está no telão</span><input id="code" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000" required /></label>
+        <label id="number-field" class="field"><span>Seu número na lista de frequência</span><input id="number" class="num-input" inputmode="numeric" maxlength="4" placeholder="0" /></label>
+        <label id="name-field" class="field" hidden><span>Seu nome</span><input id="name" maxlength="40" autocomplete="name" /></label>
+        <p id="join-error" class="error" role="alert"></p>
+        <button id="join-button" class="btn big block" type="submit" disabled>Entrar no quiz</button>
+        <a class="btn quiet block" href="/prova">Vim fazer a prova</a>
+      </form>
+    </main>
+    <main id="game" hidden>
+      <header class="quiz-top">
+        <strong id="who"></strong>
+        <span id="progress" class="caption"></span>
+        <span id="clock" class="quiz-clock" role="timer" aria-live="off" hidden></span>
+      </header>
+      <p id="offline" class="notice warn" role="status" hidden>Sem conexão. Tentando de novo…</p>
+      <section id="stage" aria-live="polite"></section>
+    </main>
+    <script type="module" src="/src/quiz.js"></script>
+  </body>
+</html>

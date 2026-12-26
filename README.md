@@ -166,10 +166,10 @@ Na aba **Prova**:
 5. *(Opcional)* Em **Mais opções**, embaixo de cada questão, ficam imagem, conteúdo, dificuldade, explicação da resposta e rubrica. O resumo mostra o que já foi preenchido.
 6. *(Opcional)* Ative **feedback após cada questão** e escreva uma explicação para mostrar ao aluno depois que responder.
 7. *(Opcional)* **Anexe um PDF ou DOCX** com textos, figuras ou tabelas. Um PDF com texto selecionável também pode ser convertido em questões para revisão. Questões de PDFs escaneados como imagem precisam de OCR externo. O aluno pode abrir o documento durante a prova.
-8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Evite alternativas como “todas as anteriores”.
+8. *(Opcional)* Marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Questões com “todas as anteriores” ou “apenas A e B” mantêm a ordem das alternativas.
 9. Clique em **Salvar**. Imprimir, duplicar, ensaiar, criar versão ou segunda chamada e excluir ficam no menu **Mais ações**.
 
-Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 2ª série (cinética, equilíbrio e eletroquímica), com gabarito e resolução. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
+Questões podem ser guardadas e reutilizadas na aba **Banco**. Em **Banco › Questões prontas**, copie para o seu Banco questões de Química da 1ª, da 2ª e da 3ª série, com gabarito e resolução. **Montar prova** sorteia do Banco as questões que você pedir: escolha os conteúdos, a habilidade e quantas fáceis, médias e difíceis. Dá para trocar ou tirar cada uma antes de levar para a prova, e o Atlas pode evitar as que você já usou. Filtre pelo tópico, marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
 **Atalho para colar várias questões de uma vez**, uma por linha, em "Colar várias questões em texto":
 
@@ -203,12 +203,27 @@ Na aba **Resultados**, em tempo real:
 - quantos alunos estão online e quantos já enviaram, e **quem está fora da página da prova** agora (veja a seção 5);
 - a **média** da turma;
 - o **desempenho por questão** (% de acerto e o erro mais comum), para ver o que a turma não aprendeu;
+- **Análise das questões**, com 10 provas entregues ou mais: compara quem acertou cada questão com o desempenho no resto da prova. Mostra quais separaram bem quem aprendeu, quais ficaram fáceis ou difíceis demais e quais podem estar com o gabarito errado;
 - **Prova de recuperação**: o Atlas ordena as questões que a turma menos acertou (no celular, no computador ou no papel corrigido pela câmera), você escolhe quais entram e ele cria o rascunho na aba **Prova**;
 - a lista de alunos: toque em um nome para ver as respostas e **dar nota às questões abertas**;
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Baixar CSV** ou **Baixar XLSX**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
 - **Notas na planilha:** leva a nota de cada aluno para a sua planilha Google, na aba da turma. Antes de gravar, o Atlas mostra o que vai mudar e não troca uma nota que já existe sem você marcar. Na primeira vez, siga os passos da janela para colar um código na planilha (o Atlas não pede sua senha do Google). Se preferir não ligar nada, a mesma janela devolve a coluna de notas pronta para colar;
 - **Imprimir prova** e **Imprimir gabarito** (aba Prova › **Mais ações**), para aplicar no papel se a rede falhar.
+
+### Versões A, B, C e D no papel
+
+Em **Prova › Mais ações › Versões A, B, C e D (papel)**, o Atlas imprime a mesma prova com a ordem das questões e das alternativas trocada:
+
+1. **Provas:** uma por aluno, com o nome e a versão, em rodízio pela lista. Ou uma de cada, para tirar cópia.
+2. **Folhas de resposta:** cada folha já traz o aluno e a versão. Entregue a prova e a folha com a mesma letra.
+3. **Gabaritos:** uma tabela com o gabarito de cada versão, para corrigir à mão.
+
+Em **Resultados › Corrigir folhas pela câmera**, o Atlas reconhece a versão de cada folha. Não mude as questões depois de imprimir.
+
+### Quiz ao vivo no telão
+
+Em **Prova › Mais ações › Quiz ao vivo no telão**, as questões objetivas da prova viram uma disputa rápida. O telão mostra o código, o QR Code e uma pergunta por vez; cada aluno responde no próprio celular. Quem acerta mais rápido ganha mais pontos. O quiz **não vale nota**: não vai para Resultados e some quando você fecha. A prova usada no quiz não pode estar aberta para os alunos.
 
 Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
 
@@ -383,6 +398,7 @@ lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limp
 shared/           regras de prova, notas, embaralhamento, leitura de listas e matrizes ENEM/SAEB (usadas no servidor e no navegador)
 src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações em grade)
 src/prova.js      tela do aluno, com fila offline
+src/quiz*.js      quiz ao vivo: celular do aluno (quiz.js) e telão (quiz-telao.js); as regras ficam em lib/live-quiz.mjs
 src/styles/       sistema de design (claro e escuro, sem fontes externas)
 desktop/          aplicativo para computador (Electron): janela, perfis, atualizações, firewall e janela do SGE
 android/          aplicativo Android (WebView) que abre a prova ou o painel do computador do professor

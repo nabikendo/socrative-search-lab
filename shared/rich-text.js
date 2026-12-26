@@ -53,7 +53,7 @@ export const hasMath = (text) => splitMath(text).some((part) => part.type === 'm
 // Versão só-texto (planilhas, PDF do servidor, buscas): tira os delimitadores e deixa o LaTeX legível.
 export function plainMath(text) {
   return splitMath(text).map((part) => part.type === 'text' ? part.value
-    : part.value.replace(/\\ce\{([^{}]*)\}/g, '$1').replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1')).join('');
+    : part.value.replace(/\\ce\{([^{}]*)\}/g, '$1').replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1').replace(/\\Delta\b\s*/g, 'Δ').replace(/\\,/g, ' ').replace(/\{,\}/g, ',')).join('');
 }
 
 // ---------- Tabelas e gráficos dentro do enunciado ----------

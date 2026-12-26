@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Atlas — Quiz no telão</title>
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/quiz.css" />
+    <link rel="stylesheet" href="/src/styles/glass.css" />
+    <link rel="stylesheet" href="/src/styles/hig.css" />
+  </head>
+  <body class="quiz-stage">
+    <header class="quiz-top">
+      <strong id="title">Quiz ao vivo</strong>
+      <span id="progress" class="caption"></span>
+      <span id="clock" class="quiz-clock" role="timer" aria-live="off" hidden></span>
+    </header>
+    <main id="stage" aria-live="polite"></main>
+    <footer class="quiz-controls">
+      <span id="count" class="lead"></span>
+      <button id="stop" class="btn quiet" type="button" hidden>Encerrar quiz</button>
+      <button id="next" class="btn big" type="button" hidden></button>
+    </footer>
+    <p id="error" class="error" role="alert"></p>
+    <script type="module" src="/src/quiz-telao.js"></script>
+  </body>
+</html>
