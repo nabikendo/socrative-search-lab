@@ -1,18 +1,17 @@
 import { api } from '../lib/api.js';
-import { deviceAppearance, isDeviceAppearance, setAppearance } from '../lib/theme.js';
+import { deviceAppearance, iconUrl, isDeviceAppearance, setAppearance } from '../lib/theme.js';
+import { APP_ICONS } from '../../shared/app-icons.js';
 import { h, clear } from '../lib/dom.js';
 import { notice } from './settings-kit.js';
 
 let root;
 let panel;
 let preferences;
-let current = null; // null = página inicial das configurações (grade)
+let current = null; // null = página inicial das configurações (lista)
 let navigation = 0; // descarta renderizações antigas quando o professor troca de seção rapidamente
 
-const appearanceKeys = new Set(['theme', 'fontSize', 'highContrast', 'compact', 'presentation']);
-const appearance = [
-  ['theme', 'Tema', 'select', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']]],
-  ['fontSize', 'Tamanho da fonte', 'select', [['small', 'Pequena'], ['medium', 'Média'], ['large', 'Grande']]],
+const appearanceKeys = new Set(['style', 'icon', 'theme', 'fontSize', 'highContrast', 'compact', 'presentation']);
+const reading = [
   ['highContrast', 'Alto contraste', 'checkbox'],
   ['compact', 'Modo compacto', 'checkbox'],
   ['presentation', 'Modo apresentação', 'checkbox']];
@@ -34,10 +33,12 @@ const ICONS = {
   data: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
   test: '<path d="M9 3h6M10 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8M12 17.2h.01"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
 };
 // [id, título, descrição curta, grupo, cor]
 const sections = [
-  ['appearance', 'Aparência', 'Tema, fonte e contraste', 'Geral', 'blue'],
+  ['appearance', 'Aparência', 'Estilo, ícone, tema e letra', 'Geral', 'blue'],
   ['exams', 'Provas', 'Tempo, embaralhar e gabarito', 'Geral', 'violet'],
   ['profiles', 'Perfis', 'Um perfil por professor', 'Conta', 'teal'],
   ['ai', 'Inteligência artificial', 'Provedores e modelos', 'Conta', 'pink'],
@@ -73,6 +74,40 @@ function setting([key, label, type, options]) {
   });
   return h('label', { class: type === 'checkbox' ? 'setting-check' : '' }, ...(type === 'checkbox' ? [input, document.createTextNode(label)] : [h('span', {}, label), input]));
 }
+// Escolha única com botões lado a lado (tema, tamanho da letra). As setas mudam a opção, como num grupo de rádio.
+function radios(name, label, className, options) {
+  const choose = (value) => { if (preferences[name] !== value) save(name, value); for (const item of box.children) mark(item); };
+  const mark = (item) => { const on = item.dataset.value === preferences[name]; item.setAttribute('aria-checked', String(on)); item.tabIndex = on ? 0 : -1; };
+  const box = h('div', { class: className, id: 'setting-' + name, role: 'radiogroup', 'aria-label': label }, options.map(([value, ...content]) =>
+    h('button', { type: 'button', role: 'radio', dataset: { value }, onclick: () => choose(value) }, content)));
+  box.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const items = [...box.children];
+    const next = items[(items.findIndex((item) => item.dataset.value === preferences[name]) + step + items.length) % items.length];
+    choose(next.dataset.value); next.focus();
+  });
+  for (const item of box.children) mark(item);
+  return box;
+}
+// Miniatura desenhada em CSS: a barra flutuante de vidro ou a barra cheia do Material.
+const stylePreview = (id) => h('span', { class: `style-preview ${id}`, 'aria-hidden': 'true' }, h('i', { class: 'card-a' }), h('i', { class: 'card-b' }), h('i', { class: 'bar' }, h('i'), h('i'), h('i')));
+function renderAppearance(target) {
+  const phoneApp = isDeviceAppearance('theme');
+  const computer = globalThis.navigator?.userAgent.includes('Electron');
+  clear(target,
+    group('Estilo', [radios('style', 'Estilo', 'style-choice', [
+      ['glass', stylePreview('glass'), h('strong', {}, 'Liquid Glass'), h('span', { class: 'caption' }, 'Barras de vidro, como no iPhone')],
+      ['material', stylePreview('material'), h('strong', {}, 'Material 3'), h('span', { class: 'caption' }, 'Como no Android')]])]),
+    group('Ícone do app', [radios('icon', 'Ícone do app', 'icon-choice', APP_ICONS.map(({ id, name }) => [id, h('img', { src: iconUrl(id), alt: '', width: 64, height: 64 }), h('span', {}, name)]))]),
+    h('p', { class: 'caption settings-note' }, phoneApp ? 'O ícone do celular muda quando você volta à tela inicial do Atlas e sai do aplicativo. Se o atalho sumir, coloque de novo pela lista de aplicativos.'
+      : computer ? 'Muda aqui e na janela do Atlas. O atalho da área de trabalho continua com o ícone Prova.' : 'Muda aqui e na aba do navegador.'),
+    group('Tema', [radios('theme', 'Tema', 'segmented wide', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']])]),
+    group('Tamanho da letra', [radios('fontSize', 'Tamanho da letra', 'segmented wide', [['small', 'Pequena'], ['medium', 'Média'], ['large', 'Grande']])]),
+    group('Leitura', reading.map(setting)),
+    phoneApp && h('p', { class: 'caption settings-note' }, 'Só o modo apresentação vale também em outros aparelhos. O resto fica neste celular e aparece nos Ajustes do aplicativo.'));
+}
 const group = (title, children) => h('section', { class: 'settings-group' }, h('h2', { class: 'headline' }, title), h('div', { class: 'list' }, ...children));
 
 async function loadNetwork(node) {
@@ -93,8 +128,7 @@ async function renderAbout(target) {
 
 // Seções pesadas são carregadas só quando abertas (o painel do professor continua leve).
 const renderers = {
-  appearance: async (target) => clear(target, group('Aparência', appearance.map(setting)),
-    isDeviceAppearance('theme') && h('p', { class: 'caption' }, 'Tema, fonte, contraste e modo compacto valem só neste aparelho. Também ficam nos Ajustes do aplicativo.')),
+  appearance: async (target) => renderAppearance(target),
   exams: async (target) => clear(target, group('Padrões das provas novas', examDefaults.map(setting))),
   about: renderAbout,
   profiles: async (target) => (await import('./settings-profiles.js')).render(target, { status }),
@@ -111,17 +145,22 @@ export function selectSection(id) { const key = ALIASES[id] || id; if (renderers
 
 const iconOf = (id, tone) => { const box = h('span', { class: `settings-icon tone-${tone}`, 'aria-hidden': 'true' }); box.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[id]}</svg>`; return box; };
 
-// Página inicial: grade de cartões, agrupados (Geral, Conta, Rede e segurança, Dados).
+const row = (id, label, desc, tone, run, last) => h('button', { type: 'button', class: 'list-row clickable go settings-row', dataset: last ? {} : { section: id }, onclick: run },
+  iconOf(id, tone), h('span', { class: 'grow' }, h('strong', { class: 'tile-title' }, label), h('span', { class: 'caption' }, desc)));
+// Página inicial: lista agrupada, como nos Ajustes do iPhone.
 function renderHome() {
   current = null;
   const groups = [...new Set(sections.map((s) => s[3]))];
-  clear(root, h('div', { class: 'stack settings-home' },
-    h('p', { id: 'settings-status', role: 'status', class: 'caption' }, 'As alterações são salvas na hora.'),
-    groups.map((name) => h('section', { class: 'stack-s' },
+  clear(root, h('div', { class: 'settings-home' },
+    h('p', { id: 'settings-status', role: 'status', class: 'sr-only' }, ''),
+    groups.map((name) => h('section', {},
       h('h2', { class: 'group-label' }, name),
-      h('div', { class: 'tile-grid' }, sections.filter((s) => s[3] === name).map(([id, label, desc, , tone]) =>
-        h('button', { type: 'button', class: 'tile settings-tile', dataset: { section: id }, onclick: () => showSection(id) },
-          iconOf(id, tone), h('span', { class: 'stack-xs' }, h('strong', { class: 'tile-title' }, label), h('span', { class: 'caption' }, desc)))))))));
+      h('div', { class: 'list' }, sections.filter((s) => s[3] === name).map(([id, label, desc, , tone]) => row(id, label, desc, tone, () => showSection(id)))))),
+    h('section', {},
+      h('h2', { class: 'group-label' }, 'Suporte'),
+      h('div', { class: 'list' },
+        row('help', 'Ajuda', 'Primeiros passos, conexão e dúvidas', 'blue', () => window.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'ajuda' })), true),
+        row('logout', 'Sair do painel', 'Pede para entrar de novo neste aparelho', 'gray', () => window.dispatchEvent(new CustomEvent('atlas:logout')), true)))));
 }
 
 async function showSection(id) {
@@ -153,5 +192,5 @@ export async function activate() {
     await render();
   } catch (error) { clear(root, h('p', { class: 'error', role: 'alert' }, error.message)); }
 }
-// Ao sair da aba, a próxima visita começa pela grade.
+// Ao sair da aba, a próxima visita começa pela lista.
 export function deactivate() { current = null; }

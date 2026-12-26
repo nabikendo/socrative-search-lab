@@ -1,0 +1,195 @@
+/* Atlas — estilo Material 3 (Android). Vale quando Configurações › Aparência › Estilo está em "Material 3".
+ * Vem depois de hig.css e só troca cores, formas e barras: a estrutura das telas é a mesma nos dois estilos.
+ * Papéis de cor do Material 3 (primary, surface, on-surface…). No aplicativo Android 12 ou mais novo, os mesmos
+ * nomes recebem as cores do papel de parede (theme.js › applyWallpaperColors). Sem vidro, sem desfoque. */
+
+html:root[data-style="material"] {
+  --m3-primary: #005cbb;             /* 6,2:1 na superfície */
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #d7e3ff;
+  --m3-on-primary-container: #001b3f;
+  --m3-secondary-container: #dae2f9;
+  --m3-on-secondary-container: #131c2b;
+  --m3-tertiary-container: #fad8fd;
+  --m3-on-tertiary-container: #28132e;
+  --m3-surface: #faf9fd;
+  --m3-surface-low: #ffffff;
+  --m3-surface-container: #eeedf3;
+  --m3-surface-high: #e7e6ee;
+  --m3-on-surface: #1a1b1f;
+  --m3-on-surface-variant: #44474e;
+  --m3-outline: #74777f;
+  --m3-outline-variant: #c4c6d0;
+  --m3-error: #ba1a1a;
+}
+html:root[data-style="material"][data-theme="dark"] {
+  --m3-primary: #abc7ff;
+  --m3-on-primary: #002f65;
+  --m3-primary-container: #00458f;
+  --m3-on-primary-container: #d7e3ff;
+  --m3-secondary-container: #3e4759;
+  --m3-on-secondary-container: #dae2f9;
+  --m3-tertiary-container: #573e5c;
+  --m3-on-tertiary-container: #fad8fd;
+  --m3-surface: #121316;
+  --m3-surface-low: #1c1d21;
+  --m3-surface-container: #222428;
+  --m3-surface-high: #2d2f34;
+  --m3-on-surface: #e3e2e6;
+  --m3-on-surface-variant: #c4c6d0;
+  --m3-outline: #8e9099;
+  --m3-outline-variant: #44474e;
+  --m3-error: #ffb4ab;
+}
+@media (prefers-color-scheme: dark) {
+  html:root[data-style="material"]:not([data-theme]) {
+    --m3-primary: #abc7ff;
+    --m3-on-primary: #002f65;
+    --m3-primary-container: #00458f;
+    --m3-on-primary-container: #d7e3ff;
+    --m3-secondary-container: #3e4759;
+    --m3-on-secondary-container: #dae2f9;
+    --m3-tertiary-container: #573e5c;
+    --m3-on-tertiary-container: #fad8fd;
+    --m3-surface: #121316;
+    --m3-surface-low: #1c1d21;
+    --m3-surface-container: #222428;
+    --m3-surface-high: #2d2f34;
+    --m3-on-surface: #e3e2e6;
+    --m3-on-surface-variant: #c4c6d0;
+    --m3-outline: #8e9099;
+    --m3-outline-variant: #44474e;
+    --m3-error: #ffb4ab;
+  }
+}
+
+/* Os nomes usados pelas telas passam a apontar para os papéis do Material. */
+html:root[data-style="material"]:not([data-presentation]) {
+  --hig-grouped: var(--m3-surface);
+  --hig-cell: var(--m3-surface-low);
+  --hig-cell-2: var(--m3-surface-container);
+  --hig-label: var(--m3-on-surface);
+  --hig-label-2: var(--m3-on-surface-variant);
+  --hig-label-3: var(--m3-on-surface-variant);
+  --hig-placeholder: var(--m3-on-surface-variant);
+  --hig-separator: var(--m3-outline-variant);
+  --hig-fill: color-mix(in srgb, var(--m3-on-surface) 18%, transparent);
+  --hig-fill-2: color-mix(in srgb, var(--m3-on-surface) 14%, transparent);
+  --hig-fill-3: color-mix(in srgb, var(--m3-on-surface) 9%, transparent);
+  --hig-fill-4: color-mix(in srgb, var(--m3-on-surface) 6%, transparent);
+  --hig-tint: var(--m3-primary);
+  --hig-tint-press: var(--m3-primary);
+  --hig-tint-fill: var(--m3-primary);
+  --hig-tint-soft: var(--m3-secondary-container);
+  --on-accent: var(--m3-on-primary);
+  --hig-red: var(--m3-error);
+  --hig-tint-ink: var(--m3-primary); --hig-red-ink: color-mix(in srgb, var(--m3-error) 80%, var(--m3-on-surface));
+  --hig-green-fill: var(--m3-primary);
+  --hig-bar: var(--m3-surface-container);
+  --hig-bar-solid: var(--m3-surface-container);
+  --hig-thumb: var(--m3-secondary-container);
+  --hig-wash: none;
+  --hig-hero: var(--m3-primary-container);
+  --hig-hero-sub: var(--m3-on-primary-container);
+  --hig-violet: var(--m3-primary);
+  --glass: var(--m3-surface-container);
+  --glass-pop: var(--m3-surface-container);
+  --glass-solid: var(--m3-surface-container);
+  --glass-rim: none;
+  --glass-filter: none;
+  --glass-shadow: none;
+  --glass-drop: var(--m3-secondary-container);
+  --glass-drop-shadow: none;
+  --hig-shadow-pop: 0 2px 6px 2px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --hig-radius-card: 16px;
+  --hig-radius-cell: 16px;
+  --hig-radius-control: 8px;
+  --hig-font: Roboto, "Google Sans Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --hig-font-display: "Google Sans", Roboto, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --hig-font-rounded: "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
+}
+@media (max-width: 720px), (pointer: coarse) { html:root[data-style="material"]:not([data-presentation]) { --hig-body: 16px; --hig-touch: 48px; } }
+@media (prefers-contrast: more) { html:root[data-style="material"]:not([data-presentation]) { --hig-separator: var(--m3-outline); } }
+html:root[data-style="material"][data-high-contrast]:not([data-presentation]) { --hig-separator: var(--m3-on-surface); }
+
+/* Letras: pesos 400 e 500, sem aperto entre as letras. */
+html:root[data-style="material"] body { letter-spacing: 0; line-height: 1.45; }
+html:root[data-style="material"] :is(.title, .title-m, .headline, .page-title, .hero-card h2) { letter-spacing: 0; font-weight: 500; }
+html:root[data-style="material"] #app .page-title { font-weight: 400; letter-spacing: 0; }
+
+/* Botões: cheio (principal), tonal (secundário) e de texto, com camada de estado no lugar do escurecimento. */
+html:root[data-style="material"] .btn { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 500; letter-spacing: 0.006em; padding: 0 24px; min-height: 40px; }
+html:root[data-style="material"] .btn:hover { background: color-mix(in srgb, var(--m3-primary) 92%, var(--m3-on-primary)); filter: none; }
+html:root[data-style="material"] .btn:active { opacity: 1; background: color-mix(in srgb, var(--m3-primary) 88%, var(--m3-on-primary)); }
+html:root[data-style="material"] .btn.secondary, html:root[data-style="material"] #app .btn.secondary { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] .btn.secondary:hover, html:root[data-style="material"] #app .btn.secondary:hover { background: color-mix(in srgb, var(--m3-secondary-container) 92%, var(--m3-on-secondary-container)); }
+html:root[data-style="material"] .btn.quiet, html:root[data-style="material"] #app .btn.quiet { background: transparent; color: var(--m3-primary); padding-inline: 12px; }
+html:root[data-style="material"] .btn.quiet:hover, html:root[data-style="material"] #app .btn.quiet:hover { background: color-mix(in srgb, var(--m3-primary) 8%, transparent); }
+html:root[data-style="material"] .btn.danger, html:root[data-style="material"] #app .btn.danger:not(.quiet) { background: transparent; color: var(--m3-error); }
+html:root[data-style="material"] .btn.danger:hover, html:root[data-style="material"] #app .btn.danger:not(.quiet):hover { background: color-mix(in srgb, var(--m3-error) 10%, transparent); }
+html:root[data-style="material"] .btn.sm { min-height: 36px; padding: 0 16px; }
+@media (pointer: coarse) { html:root[data-style="material"] .btn, html:root[data-style="material"] .btn.sm { min-height: 48px; } }
+
+/* Campos com contorno, escolha segmentada com contorno e chaves do Material. */
+html:root[data-style="material"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background: transparent; border: 1px solid var(--m3-outline); }
+html:root[data-style="material"] :is(input, select, textarea):focus { background: transparent; border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
+html:root[data-style="material"] .segmented { background: transparent; border: 1px solid var(--m3-outline); padding: 0; gap: 0; overflow: hidden; }
+html:root[data-style="material"] .segmented button { border-radius: 0; font-weight: 500; }
+html:root[data-style="material"] .segmented button + button { border-left: 1px solid var(--m3-outline) !important; }
+html:root[data-style="material"] .segmented button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
+html:root[data-style="material"] .chip-toggle { background: transparent; border: 1px solid var(--m3-outline); border-radius: 8px; color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] .chip-toggle[aria-pressed="true"] { background: var(--m3-secondary-container); border-color: transparent; color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch) { width: 52px; height: 32px; background: var(--m3-surface-high); box-shadow: inset 0 0 0 2px var(--m3-outline); }
+html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch)::after { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--m3-outline); box-shadow: none; transition: transform 0.2s, background 0.2s; }
+html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked { background: var(--m3-primary); box-shadow: none; }
+html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked::after { background: var(--m3-on-primary); transform: translateX(20px) scale(1.5); }
+
+/* Cartões, janelas, menus e avisos */
+html:root[data-style="material"] :is(.card, .list, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); box-shadow: 0 0 0 1px var(--m3-outline-variant); }
+html:root[data-style="material"] :is(.card, dialog) :is(.card, .list, .tile, .mini-tile) { background: var(--m3-surface-container); box-shadow: none; }
+html:root[data-style="material"] :is(.home-recent .list, .mini-tile) { border-radius: 16px; }
+html:root[data-style="material"] dialog { border-radius: 28px; background: var(--m3-surface-high); }
+html:root[data-style="material"] #app .menu-list > .btn { color: var(--m3-on-surface); border-radius: 12px; padding-inline: 14px; }
+html:root[data-style="material"] #app .menu-list > .btn.danger { color: var(--m3-error); }
+html:root[data-style="material"] :is(.menu-pop, .menu-list) { border-radius: 16px; box-shadow: var(--hig-shadow-pop); }
+html:root[data-style="material"] .search-item[aria-selected="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] .search-item[aria-selected="true"] .search-kind { color: inherit; }
+html:root[data-style="material"] .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--m3-on-surface); color: var(--m3-surface); border-radius: 8px; }
+html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(14px * var(--font-scale, 1)); font-weight: 500; color: var(--m3-primary); }
+html:root[data-style="material"] #app .hero-card { border-radius: 28px; color: var(--m3-on-primary-container); }
+html:root[data-style="material"] #app .hero-card .chip { background: color-mix(in srgb, var(--m3-surface-low) 70%, transparent); color: var(--m3-on-surface); }
+html:root[data-style="material"] #app .hero-art { filter: none; }
+/* Configurações: ícones de uma cor só, no tom do tema */
+html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
+
+/* Barra lateral (gaveta de navegação) */
+html:root[data-style="material"] #app .rail { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0 28px 28px 0; }
+html:root[data-style="material"] #app .rail .rail-tabs button, html:root[data-style="material"] #app .rail-item, html:root[data-style="material"] #app .droplet { border-radius: 999px; }
+html:root[data-style="material"] #app .rail svg { color: currentColor; }
+html:root[data-style="material"] #app .rail .rail-tabs button { color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"], html:root[data-style="material"] #app .rail-item.active { color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] #app .droplet { transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s, height 0.25s, opacity 0.15s; }
+html:root[data-style="material"] #app .topbar::before { background: var(--m3-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-container); }
+
+/* Celular: barra de navegação cheia, com o destaque em volta do ícone e a busca como último destino. */
+@media (max-width: 720px) {
+  html:root[data-style="material"] { --tabbar-h: 80px; }
+  html:root[data-style="material"] #exam .q-nav { inset: auto 0 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; background: var(--m3-surface-container); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  html:root[data-style="material"] #exam #help-button { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  html:root[data-style="material"] #app .rail { inset: auto 0 0; width: auto; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0; border-radius: 0; background: var(--m3-surface-container); pointer-events: auto; }
+  html:root[data-style="material"] #app .rail :is(.tabs-wrap, .rail-search) { background: none; box-shadow: none; border-radius: 0; }
+  html:root[data-style="material"] #app .rail .tabs-wrap { flex: 4 1 0; padding: 0; }
+  html:root[data-style="material"] #app .rail .rail-search { flex: 1 1 0; width: auto; }
+  html:root[data-style="material"] #app .rail .rail-tabs button:not(.tab-secondary), html:root[data-style="material"] #app .rail .rail-search {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 16px 0 0; font-size: 12px; font-weight: 500; line-height: 16px; border-radius: 0; color: var(--m3-on-surface-variant);
+  }
+  html:root[data-style="material"] #app .rail .rail-search span { display: block; }
+  html:root[data-style="material"] #app .rail svg { width: 24px; height: 24px; }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-on-surface); }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-secondary-container); }
+  html:root[data-style="material"] #app .droplet { background: none; box-shadow: none; border-radius: 0; }
+  html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 12px; width: 56px; height: 32px; margin-left: -28px; border-radius: 999px; background: var(--m3-secondary-container); }
+  html:root[data-style="material"] #app .round-btn { background: transparent; }
+  html:root[data-style="material"] #app::after { content: none; }
+}

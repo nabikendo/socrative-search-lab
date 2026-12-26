@@ -1,15 +1,16 @@
 import { api } from '../lib/api.js';
 import { h, clear, plural } from '../lib/dom.js';
+import { getAppearance, iconUrl } from '../lib/theme.js';
 
-// Aba Início: "seu dia, já preparado". Mostra a prova em andamento, números da turma e atalhos.
+// Aba Início: o próximo passo, os números da turma e as provas recentes.
 let root;
 let timer;
 const goto = (tab, examId) => {
   if (examId) { try { sessionStorage.setItem(tab === 'resultados' ? 'atlas.resultsExam' : 'atlas.jumpExam', examId); } catch { /* sem armazenamento */ } }
   window.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab }));
 };
-const STATUS = { open: 'Aberta', paused: 'Pausada', closed: 'Encerrada', draft: 'Em elaboração', scheduled: 'Agendada' };
-const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'; };
+const STATUS = { open: ['Aberta', 'ok'], paused: ['Pausada', 'warn'], closed: ['Encerrada', ''], draft: ['Rascunho', ''], scheduled: ['Agendada', 'info'] };
+export const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'; };
 
 export function mount(el) { root = el; }
 export function deactivate() { clearInterval(timer); }
@@ -28,9 +29,33 @@ function ring(value, total) {
   return el;
 }
 
-function tile(label, value, sub, tone, onclick) {
-  return h(onclick ? 'button' : 'div', { class: `mini-tile tone-${tone}`, type: onclick ? 'button' : undefined, onclick },
-    h('span', { class: 'mini-label' }, label), h('strong', { class: 'mini-value' }, String(value)), sub ? h('span', { class: 'mini-sub' }, sub) : null);
+const button = (label, run, quiet) => h('button', { class: `btn big${quiet ? ' secondary' : ''}`, type: 'button', onclick: run }, label);
+const card = (tone, chip, title, text, actions, art) => h('section', { class: `hero-card ${tone}` },
+  h('div', { class: 'hero-text' }, h('span', { class: 'chip' }, chip), h('h2', {}, title), h('p', { class: 'hero-sub' }, text), h('div', { class: 'row hero-actions' }, actions)), art);
+const mascot = () => h('img', { class: 'hero-art', src: iconUrl(getAppearance().icon), alt: '' });
+
+function nextStep(exams, presence) {
+  const live = exams.find((e) => e.status === 'open') || exams.find((e) => e.status === 'paused');
+  if (live) {
+    const help = presence?.counts.help ? ` · ✋ ${presence.counts.help} pedindo ajuda` : '';
+    return card('live', live.status === 'paused' ? 'Pausada' : 'Acontecendo agora', live.title, `Código ${live.accessCode ?? '—'} · ${plural(live.questionCount, 'questão', 'questões')}${help}`, [
+      button('Acompanhar ao vivo', () => goto('resultados', live.id)), button('Ver prova', () => goto('prova', live.id), true),
+    ], presence ? ring(presence.counts.entered, presence.counts.total) : mascot());
+  }
+  const scheduled = exams.filter((e) => e.status === 'scheduled').sort((a, b) => String(a.scheduledStart).localeCompare(String(b.scheduledStart)))[0];
+  if (scheduled) {
+    const when = scheduled.scheduledStart ? new Date(scheduled.scheduledStart).toLocaleString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'no horário marcado';
+    return card('', 'Próxima prova', scheduled.title, `Abre sozinha ${when}. Deixe o Atlas ligado.`, button('Ver prova', () => goto('prova', scheduled.id)), mascot());
+  }
+  const draft = latest(exams.filter((e) => e.status === 'draft'))[0];
+  if (draft) return card('', 'Continue de onde parou', draft.title, `Rascunho com ${plural(draft.questionCount, 'questão', 'questões')}.`, button('Continuar', () => goto('prova', draft.id)), mascot());
+  return card('', 'Tudo em dia', 'Crie a próxima prova', 'Monte as questões, abra para a turma e acompanhe ao vivo.', button('Criar prova', () => goto('prova')), mascot());
+}
+const latest = (exams) => [...exams].sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+
+function tile(label, value, sub, tone, tab) {
+  return h('button', { class: `mini-tile tone-${tone}`, type: 'button', onclick: () => goto(tab) },
+    h('span', { class: 'mini-label' }, label), h('strong', { class: 'mini-value' }, String(value)), h('span', { class: 'mini-sub' }, sub));
 }
 
 async function render() {
@@ -38,51 +63,20 @@ async function render() {
   const live = exams.find((e) => e.status === 'open') || exams.find((e) => e.status === 'paused');
   const presence = live ? await api(`/api/exams/${encodeURIComponent(live.id)}/presence`).catch(() => null) : null;
   const students = classes.reduce((sum, item) => sum + (item.students || 0), 0);
-  const drafts = exams.filter((e) => e.status === 'draft').length;
-  const closed = exams.filter((e) => e.status === 'closed');
-  const scheduled = exams.filter((e) => e.status === 'scheduled');
-
-  const hero = live
-    ? h('section', { class: 'hero-card live' },
-      h('div', { class: 'hero-text' },
-        h('span', { class: 'chip' }, live.status === 'paused' ? '⏸ Pausada' : '● Acontecendo agora'),
-        h('h2', {}, live.title),
-        h('p', { class: 'hero-sub' }, `Código ${live.accessCode ?? '—'} · ${plural(live.questionCount, 'questão', 'questões')}`),
-        presence ? h('p', { class: 'hero-sub' }, h('strong', {}, `${presence.counts.entered} de ${presence.counts.total}`), ' alunos entraram',
-          presence.counts.help ? ` · ✋ ${presence.counts.help} pedindo ajuda` : '') : null,
-        h('div', { class: 'row hero-actions' },
-          h('button', { class: 'btn pill', type: 'button', onclick: () => goto('resultados', live.id) }, 'Acompanhar ao vivo'),
-          h('button', { class: 'btn pill ghost', type: 'button', onclick: () => goto('prova', live.id) }, 'Ver prova'))),
-      presence ? ring(presence.counts.entered, presence.counts.total) : null)
-    : h('section', { class: 'hero-card' },
-      h('div', { class: 'hero-text' },
-        h('span', { class: 'chip' }, scheduled.length ? `◷ ${plural(scheduled.length, 'agendada', 'agendadas')}` : 'Nenhuma prova aberta'),
-        h('h2', {}, drafts ? 'Continue de onde parou' : 'Crie a próxima avaliação'),
-        h('p', { class: 'hero-sub' }, drafts ? `Você tem ${plural(drafts, 'prova', 'provas')} em elaboração.` : 'Monte uma prova, abra para a turma e acompanhe ao vivo.'),
-        h('div', { class: 'row hero-actions' },
-          h('button', { class: 'btn pill', type: 'button', onclick: () => goto('prova') }, drafts ? 'Abrir provas' : 'Nova prova'),
-          h('button', { class: 'btn pill ghost', type: 'button', onclick: () => goto('banco') }, 'Banco de questões'))),
-      h('div', { class: 'hero-art', 'aria-hidden': 'true' }, '◇'));
-
-  const recent = [...exams].sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))).slice(0, 6);
-  clear(root, h('div', { class: 'home stack' },
-    h('div', { class: 'home-hello' },
-      h('p', { class: 'eyebrow' }, `${greeting()}, professor`),
-      h('h2', { class: 'display' }, 'Seu dia, ', h('span', { class: 'accent-word' }, 'já'), ' preparado.')),
-    h('div', { class: 'home-grid' },
-      hero,
-      h('section', { class: 'card stack-s' },
-        h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Resumo'), h('span', { class: 'caption' }, new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))),
-        h('div', { class: 'mini-grid' },
-          tile('Turmas', classes.length, `${students} alunos`, 'blue', () => goto('turma')),
-          tile('Provas', exams.length, `${closed.length} encerradas`, 'violet', () => goto('prova')),
-          tile('Em elaboração', drafts, drafts ? 'rascunhos' : 'nenhum', 'yellow', () => goto('prova')),
-          tile('Resultados', closed.length, 'para revisar', 'green', () => goto('resultados'))))),
-    h('section', { class: 'card stack-s' },
-      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Voltar para'), h('button', { class: 'btn quiet sm', type: 'button', onclick: () => goto('prova') }, 'Ver todas')),
-      recent.length ? h('div', { class: 'jump-grid' }, recent.map((exam) => h('button', { class: `jump-card status-${exam.status}`, type: 'button', onclick: () => goto(exam.status === 'draft' ? 'prova' : 'resultados', exam.id) },
-        h('span', { class: 'jump-status' }, STATUS[exam.status] ?? exam.status),
-        h('strong', {}, exam.title),
-        h('span', { class: 'caption' }, plural(exam.questionCount, 'questão', 'questões')))))
-        : h('p', { class: 'caption' }, 'Suas provas aparecem aqui.'))));
+  const count = (status) => exams.filter((e) => e.status === status).length;
+  const recent = latest(exams).slice(0, 4);
+  clear(root, h('div', { class: 'home' },
+    nextStep(exams, presence),
+    h('div', { class: 'mini-grid', role: 'group', 'aria-label': 'Resumo' },
+      tile('Turmas', classes.length, plural(students, 'aluno', 'alunos'), 'blue', 'turma'),
+      tile('Rascunhos', count('draft'), 'para terminar', 'yellow', 'prova'),
+      tile('Encerradas', count('closed'), 'com notas', 'violet', 'resultados')),
+    recent.length > 0 && h('section', { class: 'home-recent' },
+      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Provas recentes'), h('button', { class: 'btn quiet sm', type: 'button', onclick: () => goto('prova') }, 'Ver todas')),
+      h('div', { class: 'list' }, recent.map((exam) => {
+        const [label, tone] = STATUS[exam.status] ?? [exam.status, ''];
+        return h('button', { class: 'list-row clickable go', type: 'button', onclick: () => goto(['draft', 'scheduled'].includes(exam.status) ? 'prova' : 'resultados', exam.id) },
+          h('span', { class: 'grow' }, h('strong', {}, exam.title), h('span', { class: 'caption' }, plural(exam.questionCount, 'questão', 'questões'))),
+          h('span', { class: `badge ${tone}` }, label));
+      })))));
 }

@@ -15,7 +15,7 @@
 .banner { max-width: 1240px; margin: 16px auto 0; }
 
 /* uma questão por vez + painel lateral */
-.exam-layout { max-width: 1240px; margin: 0 auto; padding: 24px 20px 96px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; animation: rise 0.35s both; }
+.exam-layout { max-width: 1240px; margin: 0 auto; padding: 24px 20px 96px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; animation: rise 0.35s backwards; }
 @media (min-width: 1000px) { .exam-layout { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } .side { position: sticky; top: 124px; } }
 .side { display: grid; gap: 16px; }
 .q-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px; } /* tabela larga rola dentro dela, sem alargar a questão */
@@ -67,11 +67,6 @@ dialog.sheet[open] { display: flex; }
 .doc-html table { border-collapse: collapse; display: block; overflow-x: auto; }
 .doc-html td, .doc-html th { border: 1px solid var(--line); padding: 6px 10px; }
 #submit { white-space: nowrap; flex: none; }
-@media (max-width: 600px) {
-  .q-nav { display: grid; grid-template-columns: 1fr 1fr; }
-  .q-nav .btn.quiet { grid-column: 1 / -1; order: 3; }
-  .q-nav .btn { width: 100%; }
-}
 
 /* revisão antes de enviar: números clicáveis */
 .review-lists { display: grid; gap: 12px; margin: 4px 0; }
@@ -85,19 +80,7 @@ dialog.sheet[open] { display: flex; }
 .time-alert { font-weight: 600; text-align: center; }
 #help-button[aria-pressed="true"] { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--text); }
 
-/* Celular: "Pedir ajuda" fica fixo no canto, sempre ao alcance (antes rolava para baixo da barra fixa). */
-@media (max-width: 720px) {
-  #exam #help-button {
-    position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
-    z-index: 40; min-height: 48px; padding: 0 18px; border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(20, 16, 60, .22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  #exam .exam-layout { padding-bottom: 96px; }
-}
-
-/* Telas estreitas (320 px): ferramentas da questão quebram linha em vez de alargar o cartão. */
 @media (max-width: 420px) {
-  #exam .q-tools { flex-wrap: wrap; border-radius: 18px; justify-content: flex-start; }
   #exam .q-card, #exam .exam-layout > * { min-width: 0; }
 }
 @media (max-width: 420px) { #exam .exam-sub, #exam .save-state { white-space: nowrap; } #exam .exam-bar > .grow { min-width: 0; } }

@@ -117,8 +117,8 @@ h1, h2, h3, .title, .title-m, .headline, .display { letter-spacing: -0.02em; }
 
 /* botões: pílulas suaves */
 .btn { border-radius: 999px; font-weight: 600; }
-.btn:not(.secondary):not(.quiet):not(.danger) { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent); }
-.btn:not(.secondary):not(.quiet):not(.danger):hover { background: var(--accent-press); }
+.btn:not(.secondary):not(.quiet):not(.danger) { background: var(--hig-tint-fill, var(--accent)); color: var(--on-accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent); }
+.btn:not(.secondary):not(.quiet):not(.danger):hover { background: var(--hig-tint-fill, var(--accent-press)); }
 .btn.secondary { background: var(--surface-solid); color: var(--text); border: 1px solid var(--line); }
 .btn.quiet { color: var(--accent); }
 .btn.danger { border-radius: 999px; }

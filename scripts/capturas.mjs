@@ -97,12 +97,23 @@ try {
         await shot(page, `${device}-${scheme}-professor-${tab}`, device === 'computador');
         if (device === 'celular' && scheme === 'light') await shot(page, `${device}-${scheme}-professor-${tab}-inteira`);
       }
-      // menu "Mais" do celular, quando existir
-      if (device === 'celular' && await page.locator('#more-open').isVisible().catch(() => false)) {
-        await page.locator('#more-open').click();
+      // o mesmo painel no estilo Material 3
+      const setStyle = (style) => page.evaluate((value) => fetch('/api/teacher-settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ style: value }) }), style);
+      await setStyle('material');
+      await page.reload();
+      await page.waitForSelector('#app:not([hidden])');
+      for (const tab of ['inicio', 'prova', 'resultados']) {
+        await page.evaluate((name) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: name })), tab);
         await settle(page);
-        await shot(page, `${device}-${scheme}-professor-mais`, false);
+        await shot(page, `${device}-${scheme}-material-${tab}`, false);
       }
+      await setStyle('glass');
+      // escolha do estilo e do ícone
+      await page.goto(`${base}/teste`); // sai da página: só trocar o # não recarrega o painel
+      await page.goto(`${base}/professor#configuracoes/appearance`);
+      await page.waitForSelector('#setting-icon');
+      await settle(page);
+      await shot(page, `${device}-${scheme}-professor-aparencia`);
       await page.goto(`${base}/projetor?exam=${encodeURIComponent(draft.id)}`);
       await settle(page);
       await shot(page, `${device}-${scheme}-projetor`, false);
@@ -157,6 +168,7 @@ try {
       globalThis.sessionStorage.setItem('atlas.resultsExam', id);
       globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' }));
     }, exams.find((exam) => exam.status === 'closed').id);
+    await page.getByRole('tab', { name: 'Análise' }).click();
     const card = page.locator('details.recovery');
     await card.locator('summary').click();
     await settle(page);
@@ -207,7 +219,8 @@ try {
       await page.waitForSelector('#app:not([hidden])');
       await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
       await settle(page);
-      await page.getByRole('button', { name: 'Corrigir folhas pela câmera' }).first().click();
+      await page.locator('#tab-resultados').getByLabel('Mais ações').click();
+      await page.getByRole('button', { name: 'Corrigir folhas pela câmera' }).click();
       await page.waitForSelector('dialog.paper-dialog[open]');
       await page.setInputFiles('dialog.paper-dialog input[type=file]', { name: 'folha.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
       await page.waitForSelector('dialog.paper-dialog .paper-card :is(select, .notice)', { timeout: 20000 });
@@ -236,6 +249,7 @@ try {
       await page.waitForSelector('#app:not([hidden])');
       await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'resultados' })));
       await settle(page);
+      await page.locator('#tab-resultados summary').filter({ hasText: 'Exportar' }).click();
       await page.getByRole('button', { name: 'Notas na planilha' }).click();
       await page.waitForSelector('dialog.sheet-dialog[open]');
       await settle(page);
@@ -304,8 +318,11 @@ try {
     // Impressão: a mesma prova normal e ampliada, e a folha de respostas ampliada.
     await goto('prova');
     for (const [name, label] of [['normal', 'Imprimir prova'], ['ampliada', 'Imprimir com letra maior'], ['folha', 'Imprimir folhas de resposta']]) {
-      await page.getByText('Mais ações').click();
-      await page.getByRole('button', { name: label, exact: true }).click();
+      await page.locator('#tab-prova').getByLabel('Mais ações').click();
+      await page.getByRole('button', { name: 'Prova no papel…' }).click();
+      await page.waitForSelector('dialog.action-dialog[open]');
+      if (name === 'normal') { await settle(page); await shot(page, 'computador-prova-no-papel', false); }
+      await page.locator('dialog.action-dialog').getByRole('button', { name: label }).click();
       await page.waitForSelector('#print-sheet', { state: 'attached' });
       await page.emulateMedia({ media: 'print' });
       await settle(page);
@@ -367,6 +384,8 @@ try {
     await page.getByLabel('Escolher prova').selectOption(mock.id);
     await settle(page);
     await shot(page, 'simulado-professor-editor', false);
+    await page.locator('#tab-prova summary').filter({ hasText: 'Opções' }).click();
+    await settle(page);
     await page.locator('.simulado-options select').selectOption('CN');
     await page.getByRole('button', { name: /Mesmo ritmo/ }).click();
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
@@ -419,13 +438,14 @@ try {
       await results.evaluate((id) => sessionStorage.setItem('atlas.resultsExam', id), mock.id);
       await goto(results, 'resultados');
       await results.setViewportSize({ width: VIEWPORTS[device].viewport.width, height: 1500 }); // o cartão inteiro numa imagem
+      await results.getByRole('tab', { name: 'Análise' }).click();
       await results.locator('.area-insights').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
       await settle(results);
       await shot(results, `simulado-${device}-areas`, false);
       const clipped = await results.$eval('.area-table', (el) => el.scrollWidth - el.parentElement.clientWidth);
       console.log(`Simulado, tabela por área (${device}): ${clipped > 0 ? `${clipped}px fora da tela` : 'cabe inteira'}`);
       await results.setViewportSize(VIEWPORTS[device].viewport);
-      if (device === 'celular') { await goto(results, 'prova'); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
+      if (device === 'celular') { await goto(results, 'prova'); await results.locator('#tab-prova summary').filter({ hasText: 'Opções' }).click(); await results.locator('.simulado-options').scrollIntoViewIfNeeded(); await shot(results, 'simulado-celular-editor', false); }
       await results.context().close();
     }
     // Devolutiva do aluno, com os acertos por área.
@@ -452,7 +472,8 @@ try {
     const goto = async (name) => { await page.evaluate((tab) => globalThis.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab })), name); await settle(page); };
     const topicos = ['Cinética química', 'Equilíbrio químico', 'Eletroquímica'];
     await goto('banco');
-    await page.getByRole('button', { name: 'Questões prontas' }).click();
+    await page.locator('#tab-banco').getByLabel('Mais ações').click();
+    await page.getByRole('button', { name: 'Questões prontas', exact: true }).click();
     await page.waitForSelector('dialog.atlas-bank-editor[open]');
     await settle(page);
     await shot(page, 'banco-prontas-escolher', false);
@@ -460,24 +481,23 @@ try {
     await page.locator('dialog.atlas-bank-editor form', { hasText: topicos[0] }).getByRole('button', { name: 'Adicionar ao Banco' }).click();
     await page.waitForSelector('dialog.atlas-bank-editor', { state: 'detached' });
     await settle(page);
+    await page.locator('#tab-banco').getByRole('button', { name: 'Filtrar' }).click();
     for (const [i, topico] of topicos.entries()) {
-      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+      await page.getByLabel('Assunto').selectOption(topico);
       await settle(page);
       await shot(page, `banco-prontas-tema-${i + 1}`);
-      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
     }
     // Marca duas de cada tema e leva todas juntas para uma prova nova.
     for (const topico of topicos) {
-      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
+      await page.getByLabel('Assunto').selectOption(topico);
       for (const n of [1, 2]) await page.locator('#tab-banco .atlas-bank-pick input').nth(n).check();
-      await page.locator('#tab-banco .topic-chips button', { hasText: topico }).click();
     }
     await settle(page);
     await shot(page, 'banco-prontas-selecionadas', false);
     await page.locator('#bank-selection').getByRole('button', { name: 'Adicionar à prova' }).click();
     await settle(page);
-    const inEditor = await page.locator('#tab-prova textarea').count();
-    console.log(`Questões prontas no editor da prova: ${inEditor} campos de texto`);
+    const inEditor = await page.locator('#tab-prova [data-question]').count();
+    console.log(`Questões prontas no editor da prova: ${inEditor}`);
     await shot(page, 'banco-prontas-na-prova');
 
     // Prova só com as questões prontas que têm tabela ou gráfico, vista pelo aluno no celular.

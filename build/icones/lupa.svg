@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A lupa aumenta a resposta certa na folha. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbd4a"/><stop offset="1" stop-color="#ff6a13"/></linearGradient>
+    <linearGradient id="aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#555b70"/><stop offset=".45" stop-color="#23273a"/><stop offset="1" stop-color="#0c0e18"/></linearGradient>
+    <linearGradient id="cabo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a6078"/><stop offset=".35" stop-color="#23273a"/><stop offset="1" stop-color="#0b0d16"/></linearGradient>
+    <radialGradient id="lente" cx=".36" cy=".26" r=".95"><stop offset="0" stop-color="#ffffff" stop-opacity=".88"/><stop offset=".6" stop-color="#fff3df" stop-opacity=".62"/><stop offset="1" stop-color="#ffd9a6" stop-opacity=".55"/></radialGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#7a2600" flood-opacity=".42"/></filter>
+    <g id="bolinhas" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="16">
+      <circle cx="176" cy="200" r="48"/><circle cx="344" cy="200" r="48"/><circle cx="512" cy="200" r="48"/><circle cx="680" cy="200" r="48"/><circle cx="848" cy="200" r="48"/>
+      <circle cx="176" cy="512" r="48"/><circle cx="848" cy="512" r="48"/><circle cx="848" cy="356" r="48"/><circle cx="176" cy="356" r="48"/>
+      <circle cx="176" cy="824" r="48"/><circle cx="344" cy="824" r="48"/><circle cx="512" cy="824" r="48"/><circle cx="176" cy="668" r="48"/><circle cx="344" cy="668" r="48"/>
+    </g>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente">
+    <use href="#bolinhas"/>
+    <g filter="url(#sombra)">
+      <g transform="translate(470 450) rotate(-45)"><rect x="-44" y="250" width="88" height="70" rx="12" fill="#c9cedd"/><path d="M-60 306H60V500Q60 556 0 556Q-60 556-60 500Z" fill="url(#cabo)"/></g>
+      <circle cx="470" cy="450" r="236" fill="#ffb558"/>
+      <circle cx="470" cy="450" r="236" fill="url(#lente)"/>
+      <circle cx="470" cy="450" r="240" fill="none" stroke="url(#aro)" stroke-width="58"/>
+    </g>
+    <circle cx="470" cy="450" r="132" fill="#2350d9"/>
+    <path d="M408 454L454 500L540 404" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 372 A190 190 0 0 1 410 272" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <g id="mono" display="none" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="454" cy="434" r="240" stroke-width="60"/><path d="M640 620L806 786" stroke-width="110"/><path d="M368 440L432 504L552 372" stroke-width="54"/></g>
+</svg>

@@ -26,5 +26,5 @@ test('ícone próprio em todos os tamanhos (sem o ícone padrão do Electron)', 
   for (const size of [16, 32, 48, 64, 128, 256, 512]) assert.ok(fs.statSync(path.join(base, `build/icons/${size}x${size}.png`)).size > 0, `${size}x${size}`);
   assert.equal(pkg.build.linux.icon, 'build/icons');
   assert.equal(pkg.build.win.icon, 'build/icon.png');
-  assert.ok(pkg.build.files.includes('build/icons/256x256.png'), 'a janela do Linux usa o ícone de 256 px');
+  assert.ok(pkg.build.files.includes('build/app-icons/*.png'), 'a janela usa o ícone escolhido pelo professor');
 });

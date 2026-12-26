@@ -14,6 +14,7 @@ import { openEnemStore } from './lib/enem-store.mjs';
 import { registerEnemRoutes } from './lib/enem-routes.mjs';
 import { registerQuestionPackRoutes } from './lib/question-packs.mjs';
 import { questionKey } from './shared/exam-builder.js';
+import { DEFAULT_ICON, isAppIcon } from './shared/app-icons.js';
 import { createLiveQuiz, registerQuizRoutes } from './lib/live-quiz.mjs';
 import { registerSgeRoutes } from './lib/sge-routes.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
@@ -58,7 +59,7 @@ export function networkInterfaces() {
   return fresh.length ? { ...list, android: fresh } : list;
 }
 
-export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, sheetFetch, clearAppCache, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
+export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, sheetFetch, clearAppCache, onAppIcon, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
   const realStore = openStore(dataDir);
   // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
   const enem = openEnemStore({ dataDir });
@@ -727,7 +728,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // professor
   // Teacher preferences are private to the server and never exposed to student routes.
   const preferencesFile = path.join(dataDir, 'teacher-settings.json');
-  const defaults = { theme:'auto', fontSize:'medium', highContrast:false, compact:false, presentation:false, requirePinLocal:false, welcomeSeen:false,
+  const defaults = { style:'glass', icon:DEFAULT_ICON, theme:'auto', fontSize:'medium', highContrast:false, compact:false, presentation:false, requirePinLocal:false, welcomeSeen:false,
     examMinutes:0, shuffle:false, showAnswerKey:false, deliverySound:false }; // examMinutes 0 = sem tempo contado
   function readPreferences() {
     let saved;
@@ -737,16 +738,19 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     if(saved.examMinutes===undefined && Number.isInteger(saved.defaultMinutes) && saved.defaultMinutes!==50) saved.examMinutes=saved.defaultMinutes;
     return Object.fromEntries(Object.keys(defaults).map(k=>[k,saved[k]??defaults[k]]));
   }
+  onAppIcon?.(readPreferences().icon); // aplicativo para computador: a janela usa o ícone escolhido neste perfil
   route('GET','/api/teacher-settings',{admin:true},()=>readPreferences());
   route('PUT','/api/teacher-settings',{admin:true},async({req})=>{
     const input=await readJson(req);
     if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(k=>!(k in defaults)))
       throw new HttpError(400,'invalid_settings');
     for(const [k,v] of Object.entries(input)){
+      if(k==='style' && !['glass','material'].includes(v))throw new HttpError(400,'invalid_settings');
+      if(k==='icon' && !isAppIcon(v))throw new HttpError(400,'invalid_settings');
       if(k==='theme' && !['auto','light','dark'].includes(v))throw new HttpError(400,'invalid_settings');
       if(k==='fontSize' && !['small','medium','large'].includes(v))throw new HttpError(400,'invalid_settings');
       if(k==='examMinutes' && (!Number.isInteger(v)||v<0||v>480))throw new HttpError(400,'invalid_settings');
-      if(!['theme','fontSize','examMinutes'].includes(k)&&typeof v!=='boolean')throw new HttpError(400,'invalid_settings');
+      if(!['style','icon','theme','fontSize','examMinutes'].includes(k)&&typeof v!=='boolean')throw new HttpError(400,'invalid_settings');
     }
     const settings={...readPreferences(),...input};
     fs.mkdirSync(dataDir,{recursive:true});
@@ -754,6 +758,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     fs.writeFileSync(tmp,JSON.stringify(settings,null,2),{mode:0o600});
     fs.renameSync(tmp,preferencesFile);
     store.addAudit('teacher_settings_changed','settings','Preferências do professor atualizadas');
+    if(input.icon!==undefined) onAppIcon?.(settings.icon);
     return settings;
   });
   route('GET', '/api/network', { admin: true }, ({ req }) => ({ urls: studentUrls(req.socket.localPort), mode: security.get().mode, httpUrls: lanUrls(req.socket.localPort) }));

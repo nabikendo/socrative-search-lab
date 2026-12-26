@@ -1,3 +1,4 @@
+import { menuItem, moreMenu } from '../lib/menu.js';
 import { selectSection } from './settings.js';
 import { api } from '../lib/api.js';
 import { h, clear, toast } from '../lib/dom.js';
@@ -218,10 +219,8 @@ function render() {
   const list=skillRows();
   const report=state.report;
   clear(root,h('div',{class:'stack atlas-descriptor-page'},
-    h('div',{class:'row between'},
-      h('div',{},h('h1',{class:'title'},'Descritores e habilidades'),h('p',{class:'sub'},'Pesquisar, criar e analisar questões pela Matriz de Referência do ENEM e pelas matrizes do SAEB.')),
-      h('span',{class:'badge'},ENEM_SKILLS.length+' habilidades ENEM · '+SAEB_SKILLS.length+' descritores SAEB')),
-    h('div',{class:'notice'},enem?'Matriz de Referência do ENEM ('+ENEM_SOURCE.publisher+', '+ENEM_SOURCE.year+'): 4 áreas, 30 competências de área e 120 habilidades (H1–H30 em cada área). O mesmo código Hn tem significados diferentes em cada área.':'Matrizes tradicionais Inep. Um mesmo código Dn pode ter significados diferentes por disciplina e etapa. As matrizes BNCC são outro referencial.'),
+    h('h1',{class:'title'},'Descritores e habilidades'),
+    h('p',{class:'caption'},enem?'Matriz de Referência do ENEM ('+ENEM_SOURCE.publisher+', '+ENEM_SOURCE.year+'): 4 áreas, 30 competências de área e 120 habilidades (H1–H30 em cada área). O mesmo código Hn tem significados diferentes em cada área.':'Matrizes tradicionais Inep. Um mesmo código Dn pode ter significados diferentes por disciplina e etapa. As matrizes BNCC são outro referencial.'),
     h('div',{class:'atlas-descriptor-layout'},
       h('aside',{class:'card stack-s atlas-descriptor-sidebar'},
         field('Matriz, área ou etapa',h('select',{value:state.level,onchange:e=>chooseLevel(e.target.value)},
@@ -244,11 +243,11 @@ function render() {
           skill.matrix==='ENEM'&&h('p',{class:'sub'},'Competência de área '+skill.competencia+': '+skill.competenciaText),
           skill.matrix==='ENEM'&&state.objeto&&h('p',{class:'notice'},'Objeto de conhecimento escolhido: ',h('strong',{},state.objeto),' (usado em Criar com IA).'),
           h('div',{class:'row'},
-            h('button',{class:'btn',disabled:!SUPPORTED_GENERATORS.includes(skill.id),onclick:generate},'Gerar questão offline'),
-            h('button',{class:'btn secondary',onclick:manualEditor},'Criar questão orientada'),
-            h('button',{class:'btn secondary',onclick:()=>aiEditor().catch(error=>toast(error.message))},'Criar com IA'),
-            h('button',{class:'btn secondary',disabled:state.working,onclick:analyze},state.working?'Analisando…':'Analisar resultados')),
-          !SUPPORTED_GENERATORS.includes(skill.id)&&h('p',{class:'caption'},skill.matrix==='ENEM'?'Para o ENEM, use Criar com IA (estilo ENEM, 5 alternativas) ou Criar questão orientada.':'Não há gerador automático verificado para este descritor. A criação orientada permanece disponível.'),
+            h('button',{class:'btn',onclick:()=>aiEditor().catch(error=>toast(error.message))},'Criar com IA'),
+            SUPPORTED_GENERATORS.includes(skill.id)&&h('button',{class:'btn secondary',onclick:generate},'Gerar questão offline'),
+            moreMenu([menuItem('Criar questão orientada',manualEditor),menuItem('Analisar resultados',analyze)]),
+            state.working&&h('span',{class:'caption',role:'status'},'Analisando…')),
+          !SUPPORTED_GENERATORS.includes(skill.id)&&h('p',{class:'caption'},skill.matrix==='ENEM'?'A IA cria no estilo ENEM, com 5 alternativas. Para escrever a sua, abra ⋯ › Criar questão orientada.':'Este descritor não tem gerador automático. Use a IA ou ⋯ › Criar questão orientada.'),
           skill.matrix==='ENEM'&&enemReference(skill)),
         state.level!==ESSAY&&state.error&&h('p',{class:'notice warn',role:'alert'},state.error),
         state.draft&&h('div',{class:'stack-s'},h('h3',{class:'headline'},state.draftByAi?'Rascunho criado pela IA — revise antes de usar':'Questão inédita gerada por regras — revise'),questionCard(state.draft,true)),

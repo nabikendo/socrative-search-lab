@@ -27,6 +27,7 @@ const goto = (tab) => window.dispatchEvent(new CustomEvent('atlas:goto', { detai
 
 function render() {
   clear(root, h('div', { class: 'stack' },
+    h('button', { type: 'button', class: 'btn quiet back', onclick: () => goto('configuracoes') }, '‹ Configurações'),
     h('section', { class: 'card stack-s' },
       h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Primeiros passos'),
         h('button', { class: 'btn quiet', type: 'button', onclick: () => window.dispatchEvent(new CustomEvent('atlas:welcome')) }, 'Rever boas-vindas')),
@@ -56,11 +57,11 @@ function render() {
       faq('Onde ficam backup, histórico e privacidade?', 'Em Configurações › Backup e privacidade. Ali você também cria uma senha para as cópias.'),
       faq('Um aluno enviou sem querer', 'Em Resultados, abra o aluno e clique em “Reabrir para o aluno”.'),
       faq('Como importar as turmas do SGE?', 'No Atlas instalado, aba Turma › Importar do SGE. Entre com seu usuário e senha na janela do SGE (o Atlas não vê nem guarda a senha). Depois do login, o Atlas lê todas as suas turmas, uma por uma, e salva sozinho: turmas com o mesmo nome são atualizadas e as novas são criadas. Antes, ele guarda uma cópia de segurança. No fim, a janela do SGE fecha e o login é apagado.'),
-      faq('Onde estão as provas e os gabaritos do ENEM?', 'Na aba ENEM: escolha o ano e o caderno pela cor da capa. Você vê o gabarito oficial (de 2020 a 2025, todas as cores), as questões completas de 2023 com as figuras originais, confere as respostas de um aluno e consulta os temas e as 5 competências da redação.'),
-      faq('Como evito cola na prova em papel?', 'Na aba Prova, use “Mais ações › Versões A, B, C e D (papel)”. Cada versão tem outra ordem de questões e alternativas, e a câmera reconhece a versão na hora de corrigir.'),
-      faq('Como faço uma revisão com a turma no telão?', 'Na aba Prova, use “Mais ações › Quiz ao vivo no telão”. Os alunos entram pelo QR Code e respondem no celular. Não vale nota.'),
+      faq('Onde estão as provas e os gabaritos do ENEM?', 'Em Prova › ENEM: escolha o ano e o caderno pela cor da capa. Você vê o gabarito oficial (de 2020 a 2025, todas as cores), as questões completas de 2023 com as figuras originais, confere as respostas de um aluno e consulta os temas e as 5 competências da redação.'),
+      faq('Como evito cola na prova em papel?', 'Na aba Prova, toque em ⋯ › Prova no papel › Versões A, B, C e D. Cada versão tem outra ordem de questões e alternativas, e a câmera reconhece a versão na hora de corrigir.'),
+      faq('Como faço uma revisão com a turma no telão?', 'Na aba Prova, toque em ⋯ › Quiz ao vivo no telão. Os alunos entram pelo QR Code e respondem no celular. Não vale nota.'),
       faq('O que é a “Análise das questões”?', 'Fica em Resultados, com 10 provas entregues ou mais. Mostra quais questões separaram quem aprendeu de quem não aprendeu e quais podem estar com o gabarito errado.'),
-      faq('Quero mudar uma prova que já tem respostas', 'As questões ficam travadas. Na aba Prova, use “Mais ações › Duplicar” e altere a cópia.'),
+      faq('Quero mudar uma prova que já tem respostas', 'As questões ficam travadas. Na aba Prova, toque em ⋯ › Duplicar e altere a cópia.'),
       faq('O PDF não aparece direito no celular do aluno', 'O Atlas desenha o PDF dentro da prova, então deve aparecer. Se uma página falhar, o aluno pode tocar em “Abrir em outra aba”. Um DOCX também funciona.'))));
 }
 

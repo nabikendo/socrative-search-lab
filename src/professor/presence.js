@@ -22,6 +22,7 @@ const norm = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '
 export function createPresencePanel() {
   const state = { examId: null, data: null, query: '', filter: 'all', connected: false, source: null, poll: null, logOpen: false };
   const el = h('section', { class: 'card stack-s presence-panel', 'aria-label': 'Presença na prova' });
+  const alertBox = h('div', { class: 'presence-alert-box' }); // pedidos de ajuda: ficam à vista em todas as partes de Resultados
   const search = h('input', { type: 'search', placeholder: 'Buscar aluno pelo nome ou número', 'aria-label': 'Buscar aluno', autocomplete: 'off' });
   search.addEventListener('input', () => { state.query = search.value; draw(); });
 
@@ -102,6 +103,7 @@ export function createPresencePanel() {
 
   function draw() {
     const data = state.data;
+    clear(alertBox, data && alerts(data));
     if (!data) { clear(el, h('h2', { class: 'headline' }, 'Presença'), h('p', { class: 'caption' }, state.examId ? 'Conectando…' : 'Escolha uma prova.')); return; }
     const query = norm(state.query);
     const visible = data.students.filter((s) => !query || norm(s.name).includes(query) || s.number === state.query.trim());
@@ -122,10 +124,8 @@ export function createPresencePanel() {
           h('span', { class: `badge ${state.connected ? 'ok' : 'warn'}` }, state.connected ? '● Ao vivo' : 'Reconectando…'),
           h('a', { class: 'btn secondary sm', href: `/api/exams/${encodeURIComponent(data.exam.id)}/presence.csv` }, 'Exportar chamada'))),
       h('div', { class: 'progress', 'aria-hidden': 'true' }, h('div', { style: `width:${pct}%` })),
-      h('div', { class: 'row presence-chips' },
-        h('span', { class: 'badge ok' }, `● Em prova ${counts.online}`), h('span', { class: 'badge ok' }, `✓ Enviaram ${counts.submitted}`),
-        h('span', { class: 'badge warn' }, `! Saíram ${counts.left}`), h('span', { class: 'badge danger' }, `○ Não entraram ${counts.absent}`)),
-      alerts(data),
+      h('div', { class: 'row presence-chips' }, [['ok', '● Em prova', counts.online], ['ok', '✓ Enviaram', counts.submitted], ['warn', '! Saíram', counts.left], ['danger', '○ Não entraram', counts.absent]]
+        .filter(([, , n]) => n > 0).map(([tone, label, n]) => h('span', { class: `badge ${tone}` }, `${label} ${n}`))),
       // o mesmo campo de busca é reaproveitado: não perde o que foi digitado a cada atualização
       h('div', { class: 'row presence-tools' }, search, filter),
       h('div', { class: `presence-cols filter-${state.filter}` },
@@ -137,6 +137,7 @@ export function createPresencePanel() {
 
   return {
     el,
+    alertBox,
     setExam(examId) { if (examId === state.examId) return; state.examId = examId; state.data = null; draw(); connect(); },
     stop: disconnect,
     resume() { if (state.examId && !state.source && !state.poll) connect(); },

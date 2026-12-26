@@ -2,24 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { DEFAULT_ICON, isAppIcon } from '../shared/app-icons.js';
 
 const source = readFileSync(new URL('../src/lib/theme.js', import.meta.url), 'utf8')
-  .replaceAll('export function ', 'function ');
+  .replace(/^import [^\n]*\n/m, '')
+  .replace(/export (function|const) /g, '$1 ');
 function harness(initial = {}, AtlasApp) {
   const values = new Map(Object.entries(initial));
   const attrs = new Map();
   const root = {
     dataset: {},
+    style: { colors: {}, setProperty(name, value) { this.colors[name] = value; }, removeProperty(name) { delete this.colors[name]; } },
     setAttribute(key,value) { attrs.set(key,value); },
     removeAttribute(key) { attrs.delete(key); if(key==='data-theme')delete this.dataset.theme; },
     toggleAttribute(key,on) { if(on)attrs.set(key,'');else attrs.delete(key); }
   };
-  const document = { documentElement:root, querySelectorAll:()=>[] };
+  const document = { documentElement:root, querySelectorAll:(selector)=>selector==='[data-app-icon]'?marks:[] };
+  const marks = [{ tagName: 'IMG' }, { tagName: 'LINK' }];
   const localStorage = { getItem:key=>values.get(key)??null, setItem:(key,value)=>values.set(key,value) };
   const window = { dispatchEvent(){} };
-  const context = vm.createContext({ AtlasApp, document, localStorage, window, CustomEvent:class { constructor(type,options){this.type=type;this.detail=options.detail;} } });
+  const context = vm.createContext({ DEFAULT_ICON, isAppIcon, AtlasApp, document, localStorage, window, CustomEvent:class { constructor(type,options){this.type=type;this.detail=options.detail;} } });
   vm.runInContext(source+'\nthis.api={getAppearance,setAppearance,applySavedTheme,toggleTheme,initializeThemeButton,isDeviceAppearance}',context);
-  return { ...context.api,root,attrs,values };
+  return { ...context.api,root,attrs,values,marks };
 }
 test('theme cycle light → dark → auto → light',()=>{
   const h=harness({'atlas.theme':'light'});
@@ -89,4 +93,30 @@ test('app Android antigo ou resposta estranha: a página continua como antes', (
     assert.equal(h.root.dataset.theme, 'dark');
     assert.equal(h.root.dataset.fontSize, 'small');
   }
+});
+
+test('estilo e ícone: começam em Liquid Glass e Prova, valem na hora e recusam valor desconhecido', () => {
+  const h = harness();
+  h.applySavedTheme();
+  assert.equal(h.root.dataset.style, 'glass');
+  assert.equal(h.marks[0].src, '/icones/prova.svg');
+  h.setAppearance({ style: 'material', icon: 'globo' });
+  assert.equal(h.root.dataset.style, 'material');
+  assert.equal(h.marks[0].src, '/icones/globo.svg');
+  assert.equal(h.marks[1].href, '/icones/globo.svg');
+  const strange = harness({ 'atlas.style': 'outro', 'atlas.icon': '../segredo' });
+  strange.applySavedTheme();
+  assert.equal(strange.root.dataset.style, 'glass');
+  assert.equal(strange.marks[0].src, '/icones/prova.svg');
+});
+test('Material 3 no Android usa as cores do papel de parede; só papéis e cores válidos entram', () => {
+  const app = phone({ style: 'material', theme: 'dark' });
+  app.palette = () => JSON.stringify({ dark: { primary: '#aabbcc', surface: 'url(//x)', outro: '#ffffff' }, light: { primary: '#112233' } });
+  const h = harness({}, app);
+  h.initializeThemeButton();
+  assert.deepEqual(h.root.style.colors, { '--m3-primary': '#aabbcc' });
+  h.setAppearance({ theme: 'light' });
+  assert.deepEqual(h.root.style.colors, { '--m3-primary': '#112233' });
+  h.setAppearance({ style: 'glass' });
+  assert.deepEqual(h.root.style.colors, {});
 });

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- O sol nasce de um livro aberto. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfd"/><stop offset="1" stop-color="#e4e6ee"/></linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa24a"/><stop offset="1" stop-color="#ee4d0a"/></linearGradient>
+    <linearGradient id="pagina-e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ea3ff"/><stop offset="1" stop-color="#2350d9"/></linearGradient>
+    <linearGradient id="pagina-d" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8bb6ff"/><stop offset="1" stop-color="#3a6cf0"/></linearGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity=".1"/></linearGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#1b2f7a" flood-opacity=".3"/></filter>
+    <clipPath id="ceu"><path d="M0-256H1024V676H0Z"/></clipPath>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente">
+    <g clip-path="url(#ceu)"><circle cx="512" cy="566" r="372" fill="#ff7a2b" opacity=".15"/><circle cx="512" cy="566" r="292" fill="#ff7a2b" opacity=".26"/><circle cx="512" cy="566" r="212" fill="#ff7a2b" opacity=".42"/><circle cx="512" cy="566" r="136" fill="url(#sol)"/></g>
+    <g filter="url(#sombra)">
+      <path d="M512 660 C436 584 314 558 196 576 Q176 580 176 602 V776 Q176 800 200 797 C318 782 432 806 512 872Z" fill="url(#pagina-e)"/>
+      <path d="M512 660 C588 584 710 558 828 576 Q848 580 848 602 V776 Q848 800 824 797 C706 782 592 806 512 872Z" fill="url(#pagina-d)"/>
+    </g>
+    <path d="M182 600 Q182 584 198 582 C314 565 436 592 512 668 C588 592 710 565 826 582 Q842 584 842 600" fill="none" stroke="url(#borda)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M512 668V866" stroke="#17369f" stroke-opacity=".45" stroke-width="8"/>
+  </g>
+  <g id="mono" display="none" fill="#fff"><path d="M512 610C424 540 310 520 196 536Q176 540 176 562V776Q176 800 200 797C318 782 432 806 512 872C592 806 706 782 824 797Q848 800 848 776V562Q848 540 828 536C714 520 600 540 512 610Z"/><path d="M342 474A170 170 0 0 1 682 474Q590 484 512 530Q434 484 342 474Z"/><path d="M512 170V240M262 262L312 312M762 262L712 312" stroke="#fff" stroke-width="44" stroke-linecap="round"/></g>
+</svg>

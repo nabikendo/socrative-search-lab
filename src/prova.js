@@ -13,13 +13,14 @@ initializeThemeButton();
 const appearanceDialog = document.getElementById('student-settings-dialog');
 document.getElementById('student-settings').addEventListener('click', () => {
   const appearance = getAppearance();
+  document.getElementById('student-style').value = appearance.style;
   document.getElementById('student-theme').value = appearance.theme;
   document.getElementById('student-font').value = appearance.fontSize;
   document.getElementById('student-contrast').checked = appearance.highContrast;
   document.getElementById('student-compact').checked = appearance.compact;
   appearanceDialog.showModal();
 });
-for (const [id, key, prop] of [['student-theme','theme','value'],['student-font','fontSize','value'],['student-contrast','highContrast','checked'],['student-compact','compact','checked']]) {
+for (const [id, key, prop] of [['student-style','style','value'],['student-theme','theme','value'],['student-font','fontSize','value'],['student-contrast','highContrast','checked'],['student-compact','compact','checked']]) {
   document.getElementById(id).addEventListener('change', (event) => setAppearance({ [key]: event.target[prop] }));
 }
 
@@ -273,6 +274,7 @@ function renderQuestion() {
     });
   }
   const flagged = state.flags.has(q.id);
+  const highContrast = document.documentElement.dataset.contrast === 'high';
   clear($('#q-card'),
     h('div', { class: 'q-meta' },
       h('div', {}, h('div', { class: 'eyebrow' }, state.exam.simulado && questionArea(q) ? `${AREA_SHORT[questionArea(q)]} · ` : '', q.type === 'choice' ? `Peso ${formatWeight(q.weight)}` : `Questão aberta · peso ${formatWeight(q.weight)}`),
@@ -280,9 +282,9 @@ function renderQuestion() {
       h('div', { class: 'q-tools', role: 'toolbar', 'aria-label': 'Ferramentas' },
         h('button', { type: 'button', title: 'Diminuir a letra', 'aria-label': 'Diminuir a letra', onclick: () => setScale(-0.1) }, 'A−'),
         h('button', { type: 'button', title: 'Aumentar a letra', 'aria-label': 'Aumentar a letra', onclick: () => setScale(0.1) }, 'A+'),
-        h('button',{type:'button',title:'Ouvir enunciado e alternativas','aria-label':'Ouvir questão',onclick:()=>speakQuestion(q)},'🔊'),
-        h('button',{type:'button','aria-pressed':String(document.documentElement.dataset.contrast==='high'),title:'Alternar alto contraste',onclick:toggleHighContrast},'◐ Contraste'),
-        h('button', { type: 'button', 'aria-pressed': String(flagged), title: 'Marcar para revisar depois (R)', onclick: toggleFlag }, flagged ? '⚑ Revisar' : '⚐ Revisar'))),
+        h('button',{type:'button',title:'Ouvir enunciado e alternativas','aria-label':'Ouvir questão',onclick:()=>speakQuestion(q)},icon('speaker')),
+        h('button',{type:'button','aria-pressed':String(highContrast),title:'Alternar alto contraste','aria-label':'Alto contraste',onclick:toggleHighContrast},icon('contrast')),
+        h('button', { type: 'button', 'aria-pressed': String(flagged), title: 'Marcar para revisar depois (R)', onclick: toggleFlag }, icon(flagged ? 'flagged' : 'flag'), 'Revisar'))),
     richText(q.text, { class: 'q-text', id: 'q-text' }, 'div'),
     q.image&&h('img',{src:q.image,alt:q.imageAlt||'Imagem da questão',style:'display:block;max-width:100%;max-height:55vh;object-fit:contain;border-radius:10px'}),
     control,
@@ -290,14 +292,27 @@ function renderQuestion() {
     state.exam.feedback && state.feedback[q.id] && sameAnswer(state.feedback[q.id].answer,currentAnswer(q.id)) && h('div', { class: `notice ${state.feedback[q.id].correct && !feedbackIsCorrect(q,state.feedback[q.id]) ? 'warn' : ''}` },
       h('strong', {}, state.feedback[q.id].correct ? (feedbackIsCorrect(q,state.feedback[q.id]) ? 'Resposta correta!' : `Resposta correta: ${Array.isArray(state.feedback[q.id].correct)?state.feedback[q.id].correct.join(', '):state.feedback[q.id].correct}`) : 'Orientação do professor'),
       state.feedback[q.id].explanation && richText(state.feedback[q.id].explanation, {}, 'p')),
-    h('div', { class: 'q-nav' },
-      h('button', { class: 'btn secondary', type: 'button', disabled: state.index === 0, onclick: () => go(state.index - 1) }, '← Anterior'),
-      h('button', { class: 'btn quiet', type: 'button', disabled: state.closed || state.paused || !hasAnswer(currentAnswer(q.id)), onclick: clearAnswer }, q.type === 'choice' ? 'Limpar seleção' : 'Limpar resposta'),
-      last ? h('button', { class: 'btn', type: 'button', disabled:state.closed || state.paused, onclick: openSubmit }, 'Revisar e entregar')
-        : h('button', { class: 'btn', type: 'button', onclick: () => go(state.index + 1) }, 'Próxima →')));
+    (hasAnswer(currentAnswer(q.id)) || !['choice', 'multi'].includes(q.type)) && h('button', { class: 'btn quiet q-clear', type: 'button', disabled: state.closed || state.paused, onclick: clearAnswer }, q.type === 'choice' ? 'Limpar seleção' : 'Limpar resposta'),
+    h('nav', { class: 'q-nav', 'aria-label': 'Questões' },
+      h('button', { class: 'btn secondary', type: 'button', disabled: state.index === 0, onclick: () => go(state.index - 1) }, 'Anterior'),
+      last ? h('button', { class: 'btn', type: 'button', disabled:state.closed || state.paused, onclick: openSubmit }, 'Entregar')
+        : h('button', { class: 'btn', type: 'button', onclick: () => go(state.index + 1) }, 'Próxima')));
   refreshSide();
 }
 
+// Desenhos dos botões da prova, no mesmo traço dos ícones do painel.
+const ICONS = {
+  speaker: '<path d="M4.5 9.5v5h3.2l4.3 3.8V5.7L7.7 9.5zM15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+  contrast: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  flag: '<path d="M6 20.5V4.5c3.6-2 7.4 2 12 0v9c-4.6 2-8.4-2-12 0"/>',
+  flagged: '<path d="M6 20.5V4.5c3.6-2 7.4 2 12 0v9c-4.6 2-8.4-2-12 0" fill="currentColor"/>',
+  hand: '<path d="M7.5 12.5V7a1.6 1.6 0 0 1 3.2 0v4M10.7 11V5a1.6 1.6 0 0 1 3.2 0v6M13.9 11V6.6a1.6 1.6 0 0 1 3.2 0v7.2c0 4-2.6 6.7-6 6.7-2.6 0-4.2-1.2-5.5-3.6l-1.8-3.3a1.5 1.5 0 0 1 2.5-1.6l1.2 1.5"/>',
+};
+function icon(name, className = 'tool-icon') {
+  const box = h('span', { class: className, 'aria-hidden': 'true' });
+  box.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+  return box;
+}
 function go(index) {
   if (index < 0 || index >= state.questions.length) return;
   state.index = index;
@@ -810,7 +825,7 @@ function syncHelp(on) {
   helpOn = on;
   const button = $('#help-button');
   button.setAttribute('aria-pressed', String(on));
-  button.replaceChildren(h('span', { class: 'help-icon', 'aria-hidden': 'true' }, '✋'), h('span', { class: 'help-label' }, on ? 'Ajuda pedida (cancelar)' : 'Pedir ajuda'));
+  button.replaceChildren(icon('hand', 'help-icon'), h('span', { class: 'help-label' }, on ? 'Ajuda pedida (cancelar)' : 'Pedir ajuda'));
   const status = $('#help-status');
   if (on) { status.textContent = 'Seu pedido de ajuda foi enviado. Aguarde o professor.'; status.hidden = false; }
   else if (answered) { status.textContent = 'O professor viu seu pedido.'; status.hidden = false; setTimeout(() => { if (!helpOn) status.hidden = true; }, 8000); }

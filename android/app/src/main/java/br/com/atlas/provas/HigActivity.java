@@ -14,6 +14,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -24,13 +25,18 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.util.Locale;
-
-/** Base das telas do app no padrão Apple (listas agrupadas), já com o tema e a letra escolhidos neste aparelho. */
+/**
+ * Base das telas do app: listas agrupadas no padrão Apple ou, com o estilo Material 3, as cores e formas do Android.
+ * Já abre com o estilo, o tema e a letra escolhidos neste aparelho.
+ */
 abstract class HigActivity extends Activity {
     static final String PREFS = "atlas";
     static final String KEY_HOST = "host";
+    /** Telas do app à vista; zero quer dizer que a pessoa saiu dele. */
+    private static int visible;
     private String shownAppearance;
+    /** Cores do Material 3, ou null no estilo Liquid Glass. */
+    private int[] palette;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -39,6 +45,30 @@ abstract class HigActivity extends Activity {
         Configuration changes = Appearance.override(base, true);
         if (changes != null) applyOverrideConfiguration(changes);
     }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        palette = Palette.material(this) ? Palette.of(this, Appearance.night(getResources().getConfiguration())) : null;
+        getWindow().setStatusBarColor(color(R.color.atlas_wash_top));
+        getWindow().setNavigationBarColor(color(R.color.atlas_wash_bottom));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible++;
+    }
+
+    /** Ao sair do app por estas telas, troca o ícone da tela inicial, se outro foi escolhido. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        visible--;
+        if (visible == 0 && !isChangingConfigurations()) AppIcon.apply(this);
+    }
+
+    boolean material() { return palette != null; }
 
     /** A aparência mudou em outra tela (nos Ajustes, na prova ou no painel): refaz esta com a escolha nova. */
     @Override
@@ -89,7 +119,8 @@ abstract class HigActivity extends Activity {
     }
 
     int color(int id) {
-        return getResources().getColor(id, getTheme());
+        int system = getResources().getColor(id, getTheme());
+        return palette == null ? system : Palette.swap(palette, id, system);
     }
 
     GradientDrawable rounded(int fill, float radiusDp) {
@@ -114,9 +145,16 @@ abstract class HigActivity extends Activity {
         return view;
     }
 
-    /** Cabeçalho de seção: letras pequenas em maiúsculas, acima do grupo. */
+    /** Título grande da tela: negrito no padrão Apple, peso normal no Material 3. */
+    TextView title(String value) {
+        TextView view = text(value, material() ? 32 : 34, R.color.atlas_label, !material());
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        return view;
+    }
+
+    /** Cabeçalho de seção, acima do grupo. */
     TextView header(String value) {
-        TextView view = text(value.toUpperCase(new Locale("pt", "BR")), 13, R.color.atlas_label_3, false);
+        TextView view = text(value, 13, material() ? R.color.atlas_tint : R.color.atlas_label_2, true);
         view.setPadding(dp(16), dp(26), dp(16), dp(7));
         if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
         return view;
@@ -132,7 +170,7 @@ abstract class HigActivity extends Activity {
     LinearLayout group() {
         LinearLayout group = new LinearLayout(this);
         group.setOrientation(LinearLayout.VERTICAL);
-        group.setBackground(rounded(color(R.color.atlas_cell), 12));
+        group.setBackground(rounded(color(R.color.atlas_cell), material() ? 16 : 22));
         group.setClipToOutline(true);
         return group;
     }
@@ -162,13 +200,12 @@ abstract class HigActivity extends Activity {
         return view;
     }
 
-    /** Botão principal: cápsula azul, texto branco em negrito. */
+    /** Botão principal: cápsula na cor de destaque. */
     TextView prominent(String label, View.OnClickListener listener) {
-        TextView button = text(label, 17, R.color.atlas_label, true);
-        button.setTextColor(0xFFFFFFFF);
+        TextView button = text(label, 17, R.color.atlas_on_tint, true);
         button.setGravity(Gravity.CENTER);
         button.setMinHeight(dp(52));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), rounded(color(R.color.atlas_tint), 26), null));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), rounded(color(R.color.atlas_tint_fill), 26), null));
         button.setClickable(true);
         button.setFocusable(true);
         button.setOnClickListener(listener);
@@ -184,7 +221,8 @@ abstract class HigActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setId(R.id.tela);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(color(R.color.atlas_grouped));
+        // o mesmo fundo suave das páginas (--hig-wash em hig.css); no Material 3 as três cores são a da superfície
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {color(R.color.atlas_wash_top), color(R.color.atlas_wash_middle), color(R.color.atlas_wash_bottom)}));
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(16), dp(20), dp(16), dp(32));

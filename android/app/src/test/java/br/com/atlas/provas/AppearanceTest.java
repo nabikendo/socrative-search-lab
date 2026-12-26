@@ -25,6 +25,13 @@ public class AppearanceTest {
         assertEquals("{}", Appearance.merge("[]", "null"));
     }
 
+    @Test public void estiloEIcone() {
+        String chosen = Appearance.merge("", "{\"style\":\"material\",\"icon\":\"globo\"}");
+        assertEquals("material", Appearance.text(chosen, Appearance.STYLE, "glass"));
+        assertEquals("globo", Appearance.text(chosen, Appearance.ICON, "prova"));
+        assertEquals(chosen, Appearance.merge(chosen, "{\"style\":\"outro\",\"icon\":\"../ic\"}"));
+    }
+
     @Test public void tamanhoDaLetra() {
         assertEquals(1f, Appearance.scale("{}"), 0);
         assertEquals(0.9f, Appearance.scale("{\"fontSize\":\"small\"}"), 0);

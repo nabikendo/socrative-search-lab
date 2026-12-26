@@ -218,7 +218,17 @@ async function start() {
   const exportDir = path.join(app.getPath('documents'), 'Atlas', 'Copias');
   // Janela do SGE (SEDUC-TO) para importar turmas: o professor faz o login no próprio site.
   const sge = createSgeWindow();
-  atlas = createApp({ dataDir, pin, exportDir, secretBox, clearAppCache: clearWebCache, sge, desktopProfiles: {
+  // Ícone escolhido em Configurações › Aparência: na janela (Windows e Linux) ou no Dock (Mac). O atalho instalado não muda.
+  let appIcon;
+  const iconFile = (id) => path.join(app.getAppPath(), 'build', 'app-icons', `${id}.png`);
+  const showAppIcon = (id) => {
+    appIcon = id;
+    try {
+      if (process.platform === 'darwin') app.dock?.setIcon(iconFile(id));
+      else if (window && !window.isDestroyed()) window.setIcon(iconFile(id));
+    } catch (error) { console.error('Não foi possível trocar o ícone:', error.message); }
+  };
+  atlas = createApp({ dataDir, pin, exportDir, secretBox, clearAppCache: clearWebCache, sge, onAppIcon: showAppIcon, desktopProfiles: {
     list: () => manager.list(),
     create: (name, profilePin) => manager.create(name, profilePin),
     rename: (id, name) => { const result = manager.rename(id, name); if (id === activeProfile && window) window.setTitle(`Atlas — ${result.name}`); return result; },
@@ -258,8 +268,8 @@ async function start() {
     width: 1200, height: 800, minWidth: 820, minHeight: 600,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e1e' : '#f5f5f7',
     title: `Atlas — ${profile?.name ?? 'Principal'}`,
-    // No Linux a janela usa este ícone (no AppImage não há atalho instalado que o forneça).
-    ...(process.platform === 'linux' ? { icon: path.join(app.getAppPath(), 'build', 'icons', '256x256.png') } : {}),
+    // O ícone escolhido pelo professor. No Linux ele também serve ao AppImage, que não tem atalho instalado.
+    ...(process.platform === 'darwin' ? {} : { icon: iconFile(appIcon) }),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
   });
   window.on('closed', () => sge.close()); // a janela do SGE não fica aberta sozinha

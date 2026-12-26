@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Folha de respostas numa pasta de vidro, com a caneta marcando a bolinha. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e1e7f6"/></linearGradient>
+    <linearGradient id="pasta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8dff"/><stop offset="1" stop-color="#1748d4"/></linearGradient>
+    <linearGradient id="vidro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9bff" stop-opacity=".72"/><stop offset=".55" stop-color="#2a68ef" stop-opacity=".86"/><stop offset="1" stop-color="#1746d2" stop-opacity=".97"/></linearGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".3" stop-color="#bcd6ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fb0ff" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="cano" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d6478"/><stop offset=".28" stop-color="#8f97ac"/><stop offset=".5" stop-color="#2b3042"/><stop offset="1" stop-color="#10131f"/></linearGradient>
+    <linearGradient id="ponta" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9deea"/><stop offset=".45" stop-color="#9aa2b8"/><stop offset="1" stop-color="#4c5369"/></linearGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#23356f" flood-opacity=".26"/></filter>
+    <filter id="sombra-p" x="-60%" y="-30%" width="220%" height="160%"><feDropShadow dx="-14" dy="20" stdDeviation="14" flood-color="#1b2547" flood-opacity=".34"/></filter>
+    <filter id="desfoque" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="acima"><path d="M0-256H1024V606H0Z"/></clipPath>
+    <clipPath id="dentro"><rect x="196" y="574" width="632" height="292" rx="74"/></clipPath>
+    <g id="folhas">
+      <g transform="rotate(6 512 520)">
+        <rect x="700" y="372" width="86" height="58" rx="18" fill="#ff5fa2"/><rect x="700" y="446" width="86" height="58" rx="18" fill="#3ecf72"/><rect x="700" y="520" width="86" height="58" rx="18" fill="#ff9330"/>
+        <rect x="286" y="250" width="462" height="560" rx="34" fill="#e9eefb"/>
+      </g>
+      <g transform="rotate(-4 512 520)">
+        <rect x="272" y="196" width="470" height="620" rx="34" fill="#ffffff" filter="url(#sombra)"/>
+        <rect x="330" y="258" width="176" height="28" rx="14" fill="#1a2036"/>
+        <g fill="none" stroke="#b4bed8" stroke-width="13">
+          <circle cx="368" cy="396" r="40"/><circle cx="600" cy="396" r="40"/>
+          <circle cx="368" cy="520" r="40"/><circle cx="484" cy="520" r="40"/><circle cx="600" cy="520" r="40"/>
+          <circle cx="368" cy="644" r="40"/><circle cx="600" cy="644" r="40"/>
+        </g>
+        <circle cx="484" cy="396" r="46" fill="#2350d9"/><circle cx="484" cy="644" r="46" fill="#2350d9"/>
+      </g>
+    </g>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente" transform="translate(512 512) scale(1.12) translate(-508 -524)">
+    <rect x="208" y="420" width="608" height="440" rx="74" fill="url(#pasta)" filter="url(#sombra)"/>
+    <use href="#folhas" clip-path="url(#acima)"/>
+    <g clip-path="url(#dentro)"><rect x="180" y="560" width="664" height="320" fill="#2f6cf0"/><use href="#folhas" filter="url(#desfoque)"/><rect x="196" y="574" width="632" height="292" fill="url(#vidro)"/></g>
+    <rect x="200" y="578" width="624" height="284" rx="70" fill="none" stroke="url(#borda)" stroke-width="8"/>
+    <g transform="translate(522 384) rotate(41)" filter="url(#sombra-p)">
+      <path d="M-46-150 L-13-14 Q0 8 13-14 L46-150Z" fill="url(#ponta)"/>
+      <path d="M-15-24 L-13-14 Q0 8 13-14 L15-24Z" fill="#2350d9"/>
+      <path d="M-50-150 H50 V-412 Q50-440 22-440 H-22 Q-50-440-50-412Z" fill="url(#cano)"/>
+      <rect x="-50" y="-184" width="100" height="34" fill="#2f6cf0"/>
+    </g>
+  </g>
+  <g id="mono" display="none" fill="#fff"><path fill-rule="evenodd" d="M330 176H694Q754 176 754 236V788Q754 848 694 848H330Q270 848 270 788V236Q270 176 330 176ZM344 250V304H520V250ZM384 372A50 50 0 1 0 384.1 372ZM512 372A50 50 0 1 0 512.1 372ZM640 372A50 50 0 1 0 640.1 372ZM384 504A50 50 0 1 0 384.1 504ZM512 504A50 50 0 1 0 512.1 504ZM640 504A50 50 0 1 0 640.1 504ZM384 636A50 50 0 1 0 384.1 636ZM512 636A50 50 0 1 0 512.1 636ZM640 636A50 50 0 1 0 640.1 636Z"/><circle cx="512" cy="422" r="27"/><circle cx="384" cy="554" r="27"/><circle cx="640" cy="686" r="27"/></g>
+</svg>

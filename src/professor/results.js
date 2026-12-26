@@ -12,11 +12,12 @@ import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
 import { openSheetDialog } from './sheet.js';
 import { loadExamDefaults, noteDeliveries } from './exam-defaults.js';
+import { menu, menuItem, moreMenu } from '../lib/menu.js';
 
 let root;
 let timer;
 const presence = createPresencePanel(); // componente com estado próprio (SSE, busca), reaproveitado entre redesenhos
-const state = { exams: [], examId: null, data: null, sig: '', open: new Set(), alertsEnabled:false, submittedCounts:new Map(), batchScores:new Map() };
+const state = { exams: [], examId: null, data: null, sig: '', open: new Set(), alertsEnabled:false, submittedCounts:new Map(), batchScores:new Map(), view: null, folded: new Set() };
 
 export function mount(el) { root = el; }
 export async function activate() {
@@ -59,51 +60,84 @@ const badge = (r) => r.paper ? h('span', { class: 'badge ok' }, 'Papel')
   : r.online ? h('span', { class: 'badge' }, h('span', { class: 'dot', style: 'color:var(--ok)' }), 'Online')
   : h('span', { class: 'badge warn' }, 'Desconectado');
 
+// Três partes, uma de cada vez: quem fez, o que a turma aprendeu e quem está na sala.
+const VIEWS = [['alunos', 'Alunos'], ['analise', 'Análise'], ['presenca', 'Presença']];
 function render() {
   const d = state.data;
-  const header = h('div', { class: 'atlas-results-heading' },
-    h('div', { class: 'row' }, h('h1', { class: 'title' }, 'Resultados')),
-    state.exams.length > 0 && h('select', { 'aria-label': 'Escolher prova', style: 'width:auto;max-width:320px', onchange: (event) => {
-      state.examId = event.target.value; state.open.clear(); state.sig = ''; presence.setExam(state.examId); refresh(true);
-    } }, state.exams.map((exam) => h('option', { value: exam.id, selected: exam.id === state.examId }, exam.title))));
+  const header = h('div', { class: 'exam-head' },
+    h('h1', { class: 'title' }, 'Resultados'),
+    state.exams.length > 0 && h('select', { 'aria-label': 'Escolher prova', onchange: (event) => {
+      state.examId = event.target.value; state.open.clear(); state.sig = ''; state.view = null; presence.setExam(state.examId); refresh(true);
+    } }, state.exams.map((exam) => h('option', { value: exam.id, selected: exam.id === state.examId }, exam.title))),
+    d && h('div', { class: 'row exam-actions' }, exportMenu(d), resultMenu(d)));
   if (!d) {
     clear(root, h('div', { class: 'stack' }, header, state.examId ? presence.el : null, h('p', { class: 'lead' }, 'Crie e abra uma prova para acompanhar as respostas aqui.')));
     return;
   }
-  // Sem respostas ainda: uma única mensagem clara, sem placares zerados nem botões de exportar vazios.
-  if (!d.results.length) {
-    const open = d.exam.status === 'open';
-    clear(root, h('div', { class: 'stack' }, header, open ? presence.el : null,
-      h('div', { class: 'card empty-state stack-s' },
-        h('h2', { class: 'headline' }, open ? 'Aguardando os alunos entrarem…' : 'Ainda não há respostas'),
-        h('p', { class: 'sub' }, open
-          ? `Os alunos entram com o código ${d.exam.accessCode || ''} e o número da lista. Esta tela se atualiza sozinha.`
-          : 'Abra a prova para os alunos na aba Prova. As respostas aparecem aqui ao vivo.'),
-        d.exam.questions.some((q) => q.type === 'choice') && h('div', { class: 'row' }, paperButton(d.exam)))));
-    return;
-  }
-  const left = h('div', { class: 'atlas-results-column' },
-    areaInsights(d),
-    d.results.length ? insights(d) : null,
-    d.results.length ? itemAnalysis(d) : null,
-    d.results.length ? skillInsights(d) : null,
-    recoveryCard(d, state.exams.find((exam) => exam.id === d.exam.id)),
-    d.results.length ? missingKeys(d) : null,
-    d.results.length ? batchCorrection(d) : null,
-    d.results.length ? comparePanel() : null,
-    !d.results.length && h('div', { class: 'card' }, d.exam.status === 'open' ? 'Aguardando os alunos entrarem…' : 'Nenhum aluno respondeu esta prova.'));
-  const right = h('aside', { class: 'atlas-results-column' },
-    h('div', { class: 'card stack-s' },
-      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Alunos da turma'), h('span', { class: 'caption' }, `${d.results.length} participantes`)),
-      d.results.length ? h('div', { class: 'list' }, d.results.map((result) => row(result, d.exam))) : h('p', { class: 'caption' }, 'Sem participantes registrados.')),
-    pendingStudents(d),
-    schoolExport(d.exam));
-  clear(root, h('div', { class: 'stack' },
-    header, presence.el, summary(d), awayNotice(d),
-    !d.exam.questions.length && h('div', { class: 'notice' }, 'Avaliação somente em PDF: o Atlas acompanha quem entregou, mas não calcula as notas desta prova.'),
-    stats(d),
-    h('div', { class: 'atlas-results-grid' }, left, right)));
+  const live = ['open', 'paused'].includes(d.exam.status);
+  const view = state.view ?? (live ? 'presenca' : 'alunos');
+  const tabs = h('div', { class: 'segmented wide', role: 'tablist', 'aria-label': 'Partes de Resultados' }, VIEWS.map(([id, label]) =>
+    h('button', { type: 'button', role: 'tab', id: `view-${id}`, 'aria-selected': String(id === view), 'aria-controls': 'results-view', onclick: () => { state.view = id; render(); root.querySelector(`#view-${id}`)?.focus(); } }, label)));
+  clear(root, h('div', { class: 'stack' }, header, presence.alertBox, awayNotice(d), tabs,
+    h('div', { id: 'results-view', class: 'stack', role: 'tabpanel', 'aria-labelledby': `view-${view}` },
+      view === 'presenca' ? presence.el : !d.results.length ? emptyResults(d) : view === 'analise' ? analysisView(d) : studentsView(d))));
 }
+// Sem respostas ainda: uma única mensagem clara, sem placares zerados.
+function emptyResults(d) {
+  const open = d.exam.status === 'open';
+  return h('div', { class: 'card empty-state stack-s' },
+    h('h2', { class: 'headline' }, open ? 'Aguardando os alunos entrarem…' : 'Ainda não há respostas'),
+    h('p', { class: 'sub' }, open
+      ? `Os alunos entram com o código ${d.exam.accessCode || ''} e o número da lista. Esta tela se atualiza sozinha.`
+      : 'Abra a prova para os alunos em Prova. As respostas aparecem aqui ao vivo.'));
+}
+function studentsView(d) {
+  return [
+    !d.exam.questions.length && h('div', { class: 'notice' }, 'Avaliação somente em PDF: o Atlas acompanha quem entregou, mas não calcula as notas desta prova.'),
+    stats(d), batchCorrection(d),
+    h('div', { class: 'list students' }, d.results.map((result) => row(result, d.exam))),
+    pendingStudents(d)];
+}
+function analysisView(d) {
+  const parts = [areaInsights(d), insights(d), itemAnalysis(d), skillInsights(d), recoveryCard(d, state.exams.find((exam) => exam.id === d.exam.id)), missingKeys(d), comparePanel()].filter(Boolean);
+  return parts.length ? parts : h('div', { class: 'card empty-state' }, h('p', { class: 'sub' }, 'A análise aparece quando houver provas entregues e questões com gabarito.'));
+}
+// Seções que começam abertas lembram se o professor as fechou: a tela se atualiza sozinha.
+const folding = (key) => ({ open: !state.folded.has(key), ontoggle: (event) => { if (event.target.open) state.folded.delete(key); else state.folded.add(key); } });
+
+function exportMenu(d) {
+  const { id, questions } = d.exam;
+  return d.results.length > 0 && menu('Exportar', [
+    h('a', { class: 'btn quiet', href: `/api/exams/${id}/export.xlsx` }, 'Planilha (XLSX)'),
+    h('a', { class: 'btn quiet', href: `/api/exams/${id}/export.csv` }, 'Planilha (CSV)'),
+    menuItem('Planilha no formato da escola…', () => openDialog('Planilha no formato da escola', schoolExport(d.exam))),
+    questions.length > 0 && menuItem('Notas na planilha…', () => openSheetDialog(d.exam, d.results)),
+    h('a', { class: 'btn quiet', href: `/api/exams/${id}/report.pdf` }, 'Relatório para impressão'),
+  ], { className: 'btn secondary' });
+}
+function resultMenu(d) {
+  const { exam } = d;
+  const closed = exam.status === 'closed' && exam.questions.length > 0;
+  return moreMenu([
+    exam.questions.some((q) => q.type === 'choice') && menuItem('Corrigir folhas pela câmera', () => openPaperScanner(exam, { onSaved: () => refresh(true) }).catch((error) => toast(error.message))),
+    menuItem(state.alertsEnabled ? 'Parar de avisar as entregas' : 'Avisar quando entregarem', toggleAlerts),
+    closed && menuItem('Anular questão…', () => openDialog('Anular questão', annulmentForm(exam))),
+    closed && menuItem('Programar devolutiva…', () => openDialog('Programar devolutiva', releaseForm(exam))),
+  ]);
+}
+async function toggleAlerts() {
+  if (!('Notification' in window)) { toast('Este aplicativo não permite avisos do sistema.'); return; }
+  if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') { toast('Permissão para avisos não concedida.'); return; }
+  state.alertsEnabled = !state.alertsEnabled; render(); toast(state.alertsEnabled ? 'Avisos de entrega ativados' : 'Avisos de entrega desativados');
+}
+function openDialog(title, form) {
+  const dialog = h('dialog', { class: 'action-dialog', 'aria-label': title },
+    h('div', { class: 'row between' }, h('h2', { class: 'title-m' }, title), h('button', { class: 'btn quiet', type: 'button', onclick: () => dialog.close() }, 'Fechar')), form);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+const closeDialog = (event) => event.target.closest('dialog')?.close();
 
 // Quais questões separaram quem aprendeu de quem chutou, e quais precisam de uma segunda olhada.
 function itemAnalysis(d) {
@@ -132,30 +166,6 @@ function awayNotice(d) {
   return h('div', { class: 'notice warn', role: 'status' }, `Fora da página da prova agora: ${outside.map((r) => `${r.name} (nº ${r.number})`).join(', ')}.`);
 }
 
-function summary(d) {
-  const sent = d.results.filter((r) => r.status === 'submitted').length;
-  return h('div', { class: 'row between' },
-    h('p', { class: 'lead' }, `${sent} de ${(d.participants||[]).length || d.results.length} enviadas`),
-    h('div',{class:'row'},
-      h('button',{class:'btn quiet',onclick:async()=>{
-        if(!('Notification' in window)){toast('Este aplicativo não permite avisos do sistema.');return;}
-        if(Notification.permission!=='granted') { const permission=await Notification.requestPermission(); if(permission!=='granted'){toast('Permissão para avisos não concedida.');return;} }
-        state.alertsEnabled=!state.alertsEnabled; render(); toast(state.alertsEnabled?'Avisos de entrega ativados':'Avisos de entrega desativados');
-      }},state.alertsEnabled?'Avisos ligados':'Avisar quando entregarem'),
-      h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.csv` }, 'Baixar CSV'),
-      h('a', { class: 'btn secondary', href: `/api/exams/${d.exam.id}/export.xlsx` }, 'Baixar XLSX'),
-      d.exam.questions.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: () => openSheetDialog(d.exam, d.results) }, 'Notas na planilha'),
-      h('a', { class: 'btn quiet', href: `/api/exams/${d.exam.id}/report.pdf` }, 'Relatório para impressão'),
-      paperButton(d.exam)),
-    d.exam.status === 'closed' && d.exam.questions.length > 0 && [annulmentForm(d.exam), releaseForm(d.exam)]);
-}
-
-// Prova feita no papel: o professor fotografa as folhas de resposta e o Atlas lê as bolinhas.
-function paperButton(exam) {
-  if (!exam.questions.some((q) => q.type === 'choice')) return null;
-  return h('button', { class: 'btn quiet', type: 'button', onclick: () => openPaperScanner(exam, { onSaved: () => refresh(true) }).catch((error) => toast(error.message)) }, 'Corrigir folhas pela câmera');
-}
-
 function schoolExport(exam) {
   let template = { scale: 10, columns: 'number,name,className,score' };
   try { template = JSON.parse(localStorage.getItem('atlas.schoolExport')) || template; } catch {}
@@ -167,28 +177,29 @@ function schoolExport(exam) {
     select.value = template.columns.split(',')[index] || '';
     return select;
   });
-  return h('details', { class: 'card' }, h('summary', {}, 'Planilha no formato da escola'),
-    h('form', { class: 'stack-s', onsubmit: (event) => {
+  return h('form', { class: 'stack-s', onsubmit: (event) => {
       event.preventDefault();
       const chosen = selects.map((select) => select.value).filter(Boolean);
       if (!chosen.length || new Set(chosen).size !== chosen.length) { toast('Escolha colunas sem repetir.'); return; }
       const settings = { scale: scale.value, columns: chosen.join(',') };
       localStorage.setItem('atlas.schoolExport', JSON.stringify(settings));
       downloadFile(`/api/exams/${exam.id}/export.csv?${new URLSearchParams(settings)}`).catch((error) => toast(error.message));
+      closeDialog(event);
     } },
     h('label', { class: 'field' }, 'Nota máxima na planilha', scale),
     h('div', { class: 'class-grid' }, selects.map((select, index) => h('label', { class: 'field' }, `Coluna ${index + 1}`, select))),
-    h('button', { type: 'submit', class: 'btn secondary' }, 'Salvar modelo e baixar CSV')));
+    h('button', { type: 'submit', class: 'btn secondary' }, 'Salvar modelo e baixar CSV'));
 }
 
 function releaseForm(exam) {
   const date = h('input', { type: 'datetime-local', required: true });
-  return h('details', { class: 'card' }, h('summary', {}, 'Programar devolutiva'),
+  return h('div', { class: 'stack-s' },
     exam.releaseAt && h('p', {}, `Data atual: ${new Date(exam.releaseAt).toLocaleString('pt-BR')}`),
     h('form', { class: 'stack-s', onsubmit: async (event) => {
       event.preventDefault();
       try {
         await api(`/api/exams/${exam.id}/release`, { method: 'POST', body: { date: new Date(date.value).toISOString() } });
+        closeDialog(event);
         await refresh(true);
         toast('Devolutiva programada');
       } catch (error) { toast(error.message); }
@@ -200,14 +211,14 @@ function annulmentForm(exam) {
     h('option', { value: item.id }, `Q${index + 1} · ${item.text.slice(0, 90)}${exam.annulled?.[item.id] ? ' (anulada)' : ''}`)));
   const mode = h('select', {}, h('option', { value: 'credit' }, 'Dar o ponto a todos'), h('option', { value: 'remove' }, 'Retirar a questão do total'));
   const reason = h('input', { required: true, maxLength: 500 });
-  return h('details', { class: 'card' }, h('summary', {}, 'Anular questão'),
-    h('form', { class: 'stack-s', onsubmit: async (event) => {
+  return h('form', { class: 'stack-s', onsubmit: async (event) => {
       event.preventDefault();
       if (!await askYesNo('Recalcular as notas de toda a turma e registrar esta decisão?')) return;
       try {
         await api(`/api/exams/${exam.id}/annul-question`, { method: 'POST', body: {
           questionId: question.value, mode: mode.value, reason: reason.value,
         } });
+        closeDialog(event);
         await refresh(true);
         toast('Notas recalculadas');
       } catch (error) { toast(error.message); }
@@ -215,7 +226,7 @@ function annulmentForm(exam) {
     h('label', { class: 'field' }, 'Questão', question),
     h('label', { class: 'field' }, 'Recálculo', mode),
     h('label', { class: 'field' }, 'Motivo', reason),
-    h('button', { class: 'btn', type: 'submit' }, 'Aplicar anulação')));
+    h('button', { class: 'btn', type: 'submit' }, 'Aplicar anulação'));
 }
 
 function pendingStudents(d) {
@@ -224,7 +235,7 @@ function pendingStudents(d) {
   const done=new Set(d.results.filter((r)=>r.status==='submitted').map((r)=>r.number));
   const pending=participants.filter((p)=>!done.has(p.number));
   if(!pending.length)return h('div',{class:'notice ok'},'Todos os estudantes da turma já entregaram.');
-  return h('details',{class:'card'},h('summary',{class:'headline'},`${pending.length} ainda não entregaram`),
+  return h('details',{class:'card insights'},h('summary',{class:'headline'},`${pending.length} ainda não ${pending.length===1?'entregou':'entregaram'}`),
     h('div',{class:'list',style:'margin-top:12px'},pending.map((p)=>{
       const started=d.results.find((r)=>r.number===p.number);
       return h('div',{class:'list-row'},h('span',{class:'num'},p.number),h('span',{class:'grow'},p.name),h('span',{class:'badge'},started?(started.status==='paused'?'Pausado':started.online?'Online':'Desconectado'):'Não iniciou'));
@@ -246,7 +257,7 @@ function row(r, exam) {
   const open = state.open.has(r.sessionId);
   const head = h('button', { class: 'list-row clickable', 'aria-expanded': String(open), onclick: () => { open ? state.open.delete(r.sessionId) : state.open.add(r.sessionId); render(); } },
     h('span', { class: 'num' }, r.number),
-    h('span', { class: 'grow' }, h('div', {}, r.name), h('div', { class: 'caption' }, `${r.total ? `${r.answered}/${r.total} respondidas` : 'prova em PDF'}${r.className ? ' · ' + r.className : ''}${r.away?.count ? ` · saiu da página ${r.away.count}× (${awayTime(r.away.seconds)})` : ''}`)),
+    h('span', { class: 'grow' }, h('div', {}, r.name), h('div', { class: 'caption' }, `${r.total ? `${r.answered}/${r.total} respondidas` : 'prova em PDF'}${r.away?.count ? ` · saiu da página ${r.away.count}× (${awayTime(r.away.seconds)})` : ''}`)),
     badge(r),
     h('span', { class: 'score', style: 'min-width:96px;text-align:right;white-space:nowrap' }, r.max ? `${formatScore(r.score)}/${formatScore(r.max)}` : 'PDF', r.pending ? h('div', { class: 'caption' }, `${r.pending} a corrigir`) : null));
   if (!open) return h('div', {}, head);
@@ -288,7 +299,7 @@ function areaInsights(d) {
   const areas = classAreas(d.exam, d.results);
   const sent = d.results.filter((r) => r.status === 'submitted');
   const left = leftOutCount(d.exam);
-  return h('details', { class: 'card insights area-insights', open: true }, h('summary', { class: 'headline' }, 'Acertos por área · somente provas entregues'),
+  return h('details', { class: 'card insights area-insights', ...folding('areas') }, h('summary', { class: 'headline' }, 'Acertos por área'),
     h('div', { class: 'stack-s', style: 'margin-top:16px' },
       !areas.length ? h('p', { class: 'caption' }, 'Nenhuma questão com gabarito para contar.') : [
         areas.map((item) => h('div', { class: 'bar-row' },
@@ -317,7 +328,7 @@ function skillInsights(d) {
     groups.set(q.skill, item);
   }
   if (!groups.size) return null;
-  return h('details', { class: 'card insights', open: true }, h('summary', { class: 'headline' }, 'Relatório por habilidade SAEB · somente provas entregues'),
+  return h('details', { class: 'card insights', ...folding('skills') }, h('summary', { class: 'headline' }, 'Acertos por habilidade'),
     h('div', { class: 'stack-s', style: 'margin-top:16px' }, [...groups].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR', { numeric: true })).map(([skill, item]) => {
       const pct = item.total ? Math.round(item.correct / item.total * 100) : null;
       return h('div', { class: 'bar-row' }, h('div', { class: 'row between caption' }, h('strong', {}, skillLabel(skill) || skill), h('span', {}, pct === null ? 'Sem respostas' : `${pct}% · ${item.correct}/${item.total}`)), h('div', { class: 'progress' }, h('div', { style: `width:${pct || 0}%;background:${pct !== null && pct < 50 ? 'var(--warn)' : 'var(--ok)'}` })));
@@ -366,7 +377,7 @@ function feedbackText(q,answer){
 function missingKeys(d){
   const missing=d.exam.questions.map((q,index)=>({q,index})).filter(({q})=>!(['choice','multi','numeric'].includes(q.type)&&q.correct!==undefined));
   if(!missing.length)return null;
-  return h('details',{class:'card'},h('summary',{class:'headline'},`${missing.length} questão(ões) para correção ou gabarito`),h('ul',{class:'sub'},missing.map(({q,index})=>h('li',{},`Q${index+1}: ${q.text} · ${d.results.filter(r=>r.answers[q.id]!==undefined&&String(r.answers[q.id]).trim()!=='').length} resposta(s)`))));
+  return h('details',{class:'card insights'},h('summary',{class:'headline'},`${plural(missing.length,'questão','questões')} sem gabarito ou para corrigir`),h('ul',{class:'sub'},missing.map(({q,index})=>h('li',{},`Q${index+1}: ${q.text} · ${d.results.filter(r=>r.answers[q.id]!==undefined&&String(r.answers[q.id]).trim()!=='').length} resposta(s)`))));
 }
 
 function batchCorrection(d){
@@ -380,7 +391,7 @@ function batchCorrection(d){
     }
   }
   if(!pending.length)return null;
-  return h('details',{class:'card stack-s'},h('summary',{class:'headline'},`Correção manual em lote · ${pending.length} pendente(s)`),
+  return h('details',{class:'card stack-s insights'},h('summary',{class:'headline'},`${plural(pending.length,'resposta','respostas')} para corrigir`),
     h('p',{class:'caption'},'Preencha as notas de várias respostas e salve tudo com um único motivo de correção.'),
     h('div',{class:'list'},pending.map(({question,result,answer})=>{
       const key=`${result.sessionId}:${question.id}`;
@@ -396,7 +407,7 @@ function batchCorrection(d){
 function comparePanel(){
   const other=state.exams.filter((exam)=>exam.id!==state.examId);
   if(!other.length)return null;
-  return h('details',{class:'card stack-s'},h('summary',{class:'headline'},'Comparar avaliações'),h('div',{class:'row'},
+  return h('details',{class:'card stack-s insights'},h('summary',{class:'headline'},'Comparar avaliações'),h('div',{class:'row'},
     h('label',{class:'field'},h('span',{},'De'),h('input',{id:'compare-from',type:'date'})),
     h('label',{class:'field'},h('span',{},'Até'),h('input',{id:'compare-to',type:'date'})),
     h('label',{class:'field grow'},h('span',{},'Comparar esta prova com'),h('select',{id:'compare-exam'},h('option',{value:''},'Selecione uma avaliação'),other.map((exam)=>h('option',{value:exam.id},exam.title)))),
@@ -419,10 +430,9 @@ function stats(d) {
   const avg = sent.length ? sent.reduce((t, r) => t + ratio(r), 0) / sent.length : null;
   const max = d.results[0]?.max ?? 0;
   return h('div', { class: 'stats' },
-    cell('Enviadas', `${sent.length}/${(d.participants||[]).length || d.results.length}`, 'Submissões recebidas'),
-    cell('Online agora', String(d.results.filter((r) => r.online).length), 'Dispositivos conectados'),
+    cell('Entregues', `${sent.length}/${(d.participants||[]).length || d.results.length}`),
     cell('Média da turma', avg === null ? '—' : formatScore(Math.round(avg * max * 100) / 100), avg === null ? 'Aguardando envios' : `de ${formatScore(max)} · ${Math.round(avg * 100)}%`),
-    cell('Pendentes', String((d.participants||[]).filter((participant) => !sent.some((s) => s.number === participant.number)).length), 'Alunos sem entrega'));
+    cell('Online agora', String(d.results.filter((r) => r.online).length)));
 }
 
 // Acerto por questão (só para as que têm gabarito): mostra o que a turma não aprendeu.
@@ -438,8 +448,8 @@ function insights(d) {
     return { i, q, total: given.length, pct: given.length ? Math.round((right / given.length) * 100) : null, top };
   });
   if (!rows.length || !rows.some((r) => r.total)) return null;
-  return h('details', { class: 'card insights', open: true },
-    h('summary', { class: 'headline' }, 'Desempenho por questão · somente provas entregues'),
+  return h('details', { class: 'card insights', ...folding('questions') },
+    h('summary', { class: 'headline' }, 'Acertos por questão'),
     h('div', { class: 'stack-s', style: 'margin-top:16px' }, rows.map(({ i, q, total, pct, top }) => h('div', { class: 'bar-row' },
       h('div', { class: 'row between caption' }, h('span', {}, `Q${i + 1} · ${q.text.length > 60 ? q.text.slice(0, 60) + '…' : q.text}`), h('span', { class: 'score' }, pct === null ? '—' : `${pct}%`)),
       h('div', { class: 'progress' }, h('div', { style: `width:${pct ?? 0}%;background:${pct !== null && pct < 50 ? 'var(--warn)' : 'var(--ok)'}` })),

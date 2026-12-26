@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Globo escolar de vidro, com um ponto marcado. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62bcff"/><stop offset="1" stop-color="#1a43dc"/></linearGradient>
+    <linearGradient id="esfera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".62"/><stop offset="1" stop-color="#ffffff" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="gomo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#d7e6ff" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".25"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="suporte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdcff"/></linearGradient>
+    <radialGradient id="ponto" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb45c"/><stop offset="1" stop-color="#ff5a1f"/></radialGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0a1f7a" flood-opacity=".38"/></filter>
+    <clipPath id="bola"><circle cx="490" cy="452" r="262"/></clipPath>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente" transform="translate(-26 0)">
+    <g filter="url(#sombra)">
+      <path d="M612 142 A332 332 0 0 1 490 784" fill="none" stroke="url(#suporte)" stroke-width="48" stroke-linecap="round"/>
+      <path d="M490 784 V846" stroke="#dbe5ff" stroke-width="48"/>
+      <rect x="346" y="826" width="288" height="56" rx="28" fill="url(#suporte)"/>
+    </g>
+    <circle cx="490" cy="452" r="262" fill="url(#esfera)" filter="url(#sombra)"/>
+    <g clip-path="url(#bola)" transform="rotate(20 490 452)">
+      <ellipse cx="490" cy="452" rx="176" ry="262" fill="url(#gomo)"/>
+      <ellipse cx="490" cy="452" rx="78" ry="262" fill="url(#gomo)"/>
+      <ellipse cx="490" cy="452" rx="262" ry="86" fill="url(#gomo)"/>
+    </g>
+    <circle cx="490" cy="452" r="258" fill="none" stroke="url(#borda)" stroke-width="9"/>
+    <circle cx="586" cy="372" r="72" fill="#ffffff" filter="url(#sombra)"/>
+    <circle cx="586" cy="372" r="50" fill="url(#ponto)"/>
+  </g>
+  <g id="mono" display="none" fill="none" stroke="#fff"><circle cx="490" cy="452" r="244" stroke-width="44"/><g transform="rotate(20 490 452)"><ellipse cx="490" cy="452" rx="104" ry="244" stroke-width="36"/><path d="M246 452H734" stroke-width="36"/></g><path d="M612 142A332 332 0 0 1 490 784V846M372 854H608" stroke-width="48" stroke-linecap="round"/></g>
+</svg>

@@ -2,14 +2,16 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/icones/prova.svg" data-app-icon />
     <title>Atlas — Prova</title>
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/prova.css" />
     <link rel="stylesheet" href="/src/styles/reference-redesign.css" />
     <link rel="stylesheet" href="/src/styles/glass.css" />
     <link rel="stylesheet" href="/src/styles/hig.css" />
+    <link rel="stylesheet" href="/src/styles/material.css" />
   </head>
   <body>
     <!-- 1. entrada -->
@@ -48,26 +50,26 @@
       <header class="topbar">
         <div class="topbar-inner exam-bar">
           <div class="grow">
-            <div class="row" style="gap:10px"><span class="atlas-brand-icon" aria-hidden="true">◇</span><div id="exam-title" class="exam-title"></div></div>
+            <div class="row exam-name"><img class="atlas-brand-icon hide-s" data-app-icon src="/icones/prova.svg" alt="" /><div id="exam-title" class="exam-title"></div></div>
             <div class="caption exam-sub">
               <span id="save-state" class="save-state ok" role="status" aria-live="polite"><span class="dot"></span><span id="save-label">Tudo salvo</span></span>
               <span class="hide-s">·</span><span id="host" class="hide-s"></span>
             </div>
           </div>
           <div class="who hide-s"><strong id="student-name"></strong><span id="student-meta" class="caption"></span></div>
-          <button id="student-settings" class="btn quiet sm" type="button" aria-label="Configurações de aparência">⚙</button>
-          <button id="submit" class="btn sm" type="button">Finalizar e entregar</button>
+          <button id="student-settings" class="btn secondary sm round-btn" type="button" aria-label="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3.7a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.3 1.1l.9-.3a1.8 1.8 0 0 1 2.1 2.7l-.5.7a1.8 1.8 0 0 0 .5 2.5l.8.5a1.8 1.8 0 0 1-.7 3.3l-.9.2a1.8 1.8 0 0 0-1.4 2.1l.2.9a1.8 1.8 0 0 1-2.9 1.7l-.7-.6a1.8 1.8 0 0 0-2.5.1l-.6.7a1.8 1.8 0 0 1-3-1.5l.1-.9a1.8 1.8 0 0 0-1.6-2l-.9-.1a1.8 1.8 0 0 1-.9-3.3l.8-.6a1.8 1.8 0 0 0 .3-2.5l-.6-.7a1.8 1.8 0 0 1 1.9-2.8l.9.2a1.8 1.8 0 0 0 2.2-1.3z"/></svg></button>
+          <button id="submit" class="btn sm" type="button">Entregar</button>
         </div>
       </header>
       <div class="hud">
         <div class="hud-inner">
           <div class="grow">
             <div class="row between caption"><span id="hud-label"></span><span id="hud-seat"></span></div>
-            <div class="caption" style="color: var(--text-3)">O professor é avisado se você sair desta página durante a prova.</div>
+            <div class="caption hud-note">O professor vê se você sair desta página.</div>
             <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
           </div>
           <span id="hud-time" class="badge" role="timer" aria-live="off" hidden></span>
-          <button id="help-button" class="btn secondary sm" type="button" aria-pressed="false"><span class="help-icon" aria-hidden="true">✋</span><span class="help-label">Pedir ajuda</span></button>
+          <button id="help-button" class="btn secondary sm" type="button" aria-pressed="false"><span class="help-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5V7a1.6 1.6 0 0 1 3.2 0v4M10.7 11V5a1.6 1.6 0 0 1 3.2 0v6M13.9 11V6.6a1.6 1.6 0 0 1 3.2 0v7.2c0 4-2.6 6.7-6 6.7-2.6 0-4.2-1.2-5.5-3.6l-1.8-3.3a1.5 1.5 0 0 1 2.5-1.6l1.2 1.5"/></svg></span><span class="help-label">Pedir ajuda</span></button>
           <button id="doc-open" class="btn secondary sm" type="button" hidden>Ver documento</button>
         </div>
       </div>
@@ -99,7 +101,7 @@
           <div class="card stack-s atlas-side-submit">
             <h2 class="headline">Entrega da avaliação</h2>
             <p class="caption">Confira as questões sem resposta e as que você marcou para revisão antes de finalizar.</p>
-            <button id="submit-side" class="btn" type="button">Finalizar e entregar prova</button>
+            <button id="submit-side" class="btn" type="button">Entregar prova</button>
           </div>
           <p class="caption keys hide-s"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>1</kbd>–<kbd>9</kbd> alternativas · <kbd>R</kbd> revisar · <kbd>Esc</kbd> limpar</p>
         </aside>
@@ -121,7 +123,7 @@
       </div>
     </main>
 
-    <dialog id="student-settings-dialog"><form method="dialog" class="stack-s"><h2 class="headline">Aparência</h2><label>Tema <select id="student-theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Fonte <select id="student-font"><option value="small">Pequena</option><option value="medium">Média</option><option value="large">Grande</option></select></label><label><input id="student-contrast" type="checkbox" /> Alto contraste</label><label><input id="student-compact" type="checkbox" /> Modo compacto</label><button class="btn" type="submit">Fechar</button></form></dialog>
+    <dialog id="student-settings-dialog"><form method="dialog" class="stack-s"><h2 class="headline">Aparência</h2><label>Estilo <select id="student-style"><option value="glass">Liquid Glass</option><option value="material">Material 3</option></select></label><label>Tema <select id="student-theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><label>Fonte <select id="student-font"><option value="small">Pequena</option><option value="medium">Média</option><option value="large">Grande</option></select></label><label><input id="student-contrast" type="checkbox" /> Alto contraste</label><label><input id="student-compact" type="checkbox" /> Modo compacto</label><button class="btn" type="submit">Fechar</button></form></dialog>
     <dialog id="doc-dialog" class="sheet">
       <div class="sheet-head">
         <strong id="doc-name" class="grow"></strong>

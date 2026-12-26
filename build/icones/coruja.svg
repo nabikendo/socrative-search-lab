@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- A coruja de olho na prova, com o gabarito no peito. Desenho do Atlas, GPL-3.0-or-later. -->
+  <defs>
+    <linearGradient id="fundo-cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4350ff"/><stop offset="1" stop-color="#9aa9ff"/></linearGradient>
+    <linearGradient id="corpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a9a"/><stop offset=".3" stop-color="#0a1566"/><stop offset="1" stop-color="#050b45"/></linearGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b6ff"/><stop offset=".35" stop-color="#6d7dff" stop-opacity=".5"/><stop offset="1" stop-color="#6d7dff" stop-opacity=".12"/></linearGradient>
+    <radialGradient id="olho" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dbf6"/></radialGradient>
+    <linearGradient id="bico" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#ff6a13"/></linearGradient>
+    <filter id="sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0b1470" flood-opacity=".45"/></filter>
+  </defs>
+  <g id="fundo"><rect x="-256" y="-256" width="1536" height="1536" fill="url(#fundo-cor)"/></g>
+  <g id="frente">
+    <path d="M190 1300 V640 C190 520 200 372 240 236 Q250 206 278 222 C346 262 420 276 512 276 C604 276 678 262 746 222 Q774 206 784 236 C824 372 834 520 834 640 V1300Z" fill="url(#corpo)" stroke="url(#borda)" stroke-width="10" filter="url(#sombra)"/>
+    <circle cx="386" cy="500" r="138" fill="url(#olho)"/><circle cx="638" cy="500" r="138" fill="url(#olho)"/>
+    <circle cx="420" cy="514" r="76" fill="#0a1260"/><circle cx="672" cy="514" r="76" fill="#0a1260"/>
+    <circle cx="448" cy="482" r="24" fill="#ffffff"/><circle cx="700" cy="482" r="24" fill="#ffffff"/>
+    <path d="M470 596 Q512 574 554 596 Q548 662 512 694 Q476 662 470 596Z" fill="url(#bico)"/>
+    <g fill="none" stroke="#8c9bff" stroke-width="14"><circle cx="352" cy="836" r="44"/><circle cx="512" cy="836" r="44"/></g>
+    <circle cx="672" cy="836" r="51" fill="url(#bico)"/>
+  </g>
+  <g id="mono" display="none" fill="#fff"><path fill-rule="evenodd" d="M222 860V600C222 480 232 362 262 246Q272 216 300 232C362 266 430 278 512 278C594 278 662 266 724 232Q752 216 762 246C792 362 802 480 802 600V860Q802 900 762 900H262Q222 900 222 860ZM398 378A118 118 0 1 0 398.1 378ZM626 378A118 118 0 1 0 626.1 378ZM512 610L464 640L512 716L560 640Z"/><circle cx="418" cy="506" r="58"/><circle cx="646" cy="506" r="58"/></g>
+</svg>

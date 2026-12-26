@@ -375,12 +375,14 @@ function sgeManual() {
     state.sge.diagnostic && h('details', {}, h('summary', { class: 'caption' }, 'Detalhes para o suporte (sem nomes de estudantes)'), h('p', { class: 'caption' }, state.sge.diagnostic)));
 }
 
-// O menu abre para a esquerda do botão; quando o botão já está na ponta esquerda, abre para a direita,
-// senão fica por baixo da barra lateral (ou fora da tela, no celular).
+// O menu abre para a esquerda do botão, sem entrar embaixo da barra lateral nem passar da borda da tela.
 function keepMenuInside(details) {
+  if (!details.open) return;
   const pop = details.querySelector('.menu-pop');
-  pop.style.left = pop.style.right = '';
-  if (details.open && pop.getBoundingClientRect().left < root.getBoundingClientRect().left) Object.assign(pop.style, { left: '0', right: 'auto' });
+  const button = details.getBoundingClientRect();
+  const edge = Math.min(document.documentElement.clientWidth, screen.width) - 12;
+  const left = Math.max(root.getBoundingClientRect().left, Math.min(button.right, edge) - pop.offsetWidth);
+  Object.assign(pop.style, { left: `${Math.round(left - button.left)}px`, right: 'auto' });
 }
 
 // Menu "⋯": um botão discreto que abre as ações (estilo dos apps da Apple).
@@ -398,6 +400,12 @@ async function toggleArchive() {
   await api(`/api/classes/${state.classId}/archive`, { method: 'POST', body: { archived: !archived } });
   state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes;
   if (!state.classes.some((c) => c.id === state.classId)) { state.classId = state.classes[0]?.id || ''; syncClassName(); await loadClassRoster(); }
+  render();
+}
+
+function newClassFromFile() {
+  state.importOpen = true;
+  setTargetClassName('');
   render();
 }
 
@@ -432,9 +440,11 @@ function render() {
     h('div', { class: 'page-head' },
       h('p', { class: 'lead' }, state.classes.length ? `${plural(state.classes.length, 'turma', 'turmas')} · ${plural(total, 'aluno', 'alunos')}` : 'Comece trazendo suas turmas.'),
       h('div', { class: 'row' },
-        state.sge.available && h('button', { class: 'btn', type: 'button', disabled: jobRunning(), onclick: startImportAll }, 'Importar do SGE'),
+        state.sge.available
+          ? h('button', { class: 'btn', type: 'button', disabled: jobRunning(), onclick: startImportAll }, 'Importar do SGE')
+          : state.classes.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: newClassFromFile }, 'Importar turma'),
         menu('Mais opções da turma', [
-          ['Importar de um arquivo (nova turma)', () => { state.importOpen = true; setTargetClassName(''); render(); }],
+          state.sge.available && ['Importar de um arquivo (nova turma)', newClassFromFile],
           ['Criar turma vazia', createEmptyClass],
           [state.includeArchived ? 'Esconder turmas arquivadas' : 'Mostrar turmas arquivadas', async () => { state.includeArchived = !state.includeArchived; state.classes = (await api(`/api/classes${state.includeArchived ? '?all=1' : ''}`)).classes; if (!state.classes.some((c) => c.id === state.classId)) state.classId = state.classes[0]?.id || ''; syncClassName(); await loadClassRoster(); render(); }],
         ]))),
@@ -531,7 +541,7 @@ function recoveryPlan(questions) {
           classId: student.classId || state.classId || null,
           questions: questions.filter((question) => selected.has(question.bankId)),
         } });
-        toast('Rascunho de recuperação salvo na aba Prova.');
+        toast('Rascunho de recuperação salvo em Prova.');
       } catch (error) { toast(error.message); }
     } }, 'Salvar rascunho de recuperação'));
 }

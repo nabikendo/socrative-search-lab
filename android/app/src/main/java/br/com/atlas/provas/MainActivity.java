@@ -4,10 +4,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -53,22 +50,17 @@ public class MainActivity extends HigActivity {
         super.onCreate(savedInstanceState);
         LinearLayout column = column();
 
-        // marca do Atlas (o mesmo degradê do ícone) + título grande
+        // ícone escolhido para o app + título grande
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.HORIZONTAL);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         brand.setPadding(dp(4), dp(24), dp(4), 0);
-        TextView mark = text("◇", 22, R.color.atlas_label, true);
-        mark.setTextColor(0xFFFFFFFF);
-        mark.setGravity(Gravity.CENTER);
-        GradientDrawable icon = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {color(R.color.ic_launcher_gradient_start), color(R.color.ic_launcher_gradient_end)});
-        icon.setCornerRadius(dp(9));
-        mark.setBackground(icon);
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(AppIcon.drawable(AppIcon.chosen(this)));
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         brand.addView(mark, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        TextView title = text("Atlas", 34, R.color.atlas_label, true);
+        TextView title = title("Atlas");
         title.setPadding(dp(12), 0, 0, 0);
-        if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         brand.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         // engrenagem no alto: os ajustes ficam à vista sem rolar a tela
         ImageView gear = new ImageView(this);

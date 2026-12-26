@@ -10,7 +10,12 @@
     <color name="atlas_separator">#38383A</color>
     <color name="atlas_fill">#3D767680</color>
     <color name="atlas_tint">#0A84FF</color>
+    <color name="atlas_tint_fill">#0A6DDC</color>
+    <color name="atlas_on_tint">#FFFFFF</color>
     <color name="atlas_tint_press">#409CFF</color>
     <color name="atlas_green">#30D158</color>
     <color name="atlas_red">#FF6961</color>
+    <color name="atlas_wash_top">#111C31</color>
+    <color name="atlas_wash_middle">#120F18</color>
+    <color name="atlas_wash_bottom">#0E0D0B</color>
 </resources>
