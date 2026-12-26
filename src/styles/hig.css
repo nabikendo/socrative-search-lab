@@ -15,9 +15,9 @@
 /* ---------- 1. Cores semânticas ---------- */
 html:root {
   color-scheme: light;
-  --hig-grouped: #f1f3fa;          /* fundo agrupado, com um toque de azul */
+  --hig-grouped: #f2f4f7;          /* fundo das telas: uma cor só, sem degradê */
   --hig-cell: #ffffff;             /* secondarySystemGroupedBackground */
-  --hig-cell-2: #f2f2f7;           /* tertiarySystemGroupedBackground */
+  --hig-cell-2: #f2f4f7;           /* tertiarySystemGroupedBackground */
   --hig-label: #000000;
   --hig-label-2: #636366;          /* 5,9:1 no branco, 5,3:1 no cinza do fundo */
   --hig-label-3: #6e6e73;          /* 5,1:1 no branco, 4,6:1 no cinza do fundo */
@@ -42,11 +42,9 @@ html:root {
   --hig-bar-solid: #f9f9f9;
   --hig-thumb: #ffffff;
   --hig-shadow-pop: 0 10px 38px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
-  --hig-violet: #8a2fb8;           /* rótulo de número no Início: 6,3:1 */
   --hig-tint-fill: #0068d6;        /* fundo de botão com texto branco: 5,3:1 */
   /* Fundo suave atrás de tudo: azul, rosa e amarelo bem claros, só com degradês lineares. */
-  --hig-wash: linear-gradient(118deg, #dbe8fc 0%, rgba(219, 232, 252, 0) 46%), linear-gradient(242deg, #fbe4ee 0%, rgba(251, 228, 238, 0) 44%), linear-gradient(0deg, #fdf5e0 0%, rgba(253, 245, 224, 0) 38%);
-  --hig-hero: linear-gradient(120deg, #dfe9ff 0%, #ebe5ff 52%, #fde6ef 100%);
+  --hig-hero: #dfebfa;
   /* Liquid Glass: material das barras e menus que flutuam sobre o conteúdo (nunca nos cartões). */
   --glass: rgba(255, 255, 255, 0.62);
   --glass-pop: rgba(252, 252, 255, 0.84);
@@ -71,10 +69,8 @@ html:root[data-theme="dark"] {
   color-scheme: dark;
   --hig-grouped: #08090d;
   --hig-hero-sub: #c9c9d3;
-  --hig-violet: #d59bff;
   --hig-tint-fill: #0a6ddc;        /* texto branco no botão: 4,9:1 */
-  --hig-wash: linear-gradient(118deg, #10213d 0%, rgba(16, 33, 61, 0) 46%), linear-gradient(242deg, #2a1730 0%, rgba(42, 23, 48, 0) 44%), linear-gradient(0deg, #17140c 0%, rgba(23, 20, 12, 0) 38%);
-  --hig-hero: linear-gradient(120deg, #1b2c50 0%, #2c2552 52%, #42233b 100%);
+  --hig-hero: #14253d;
   --glass: rgba(40, 43, 54, 0.6);
   --glass-pop: rgba(38, 40, 50, 0.86);
   --glass-solid: #20222a;
@@ -113,10 +109,8 @@ html:root[data-theme="dark"] {
     color-scheme: dark;
     --hig-grouped: #08090d;
     --hig-hero-sub: #c9c9d3;
-    --hig-violet: #d59bff;
     --hig-tint-fill: #0a6ddc;        /* texto branco no botão: 4,9:1 */
-    --hig-wash: linear-gradient(118deg, #10213d 0%, rgba(16, 33, 61, 0) 46%), linear-gradient(242deg, #2a1730 0%, rgba(42, 23, 48, 0) 44%), linear-gradient(0deg, #17140c 0%, rgba(23, 20, 12, 0) 38%);
-    --hig-hero: linear-gradient(120deg, #1b2c50 0%, #2c2552 52%, #42233b 100%);
+    --hig-hero: #14253d;
     --glass: rgba(40, 43, 54, 0.6);
     --glass-pop: rgba(38, 40, 50, 0.86);
     --glass-solid: #20222a;
@@ -204,7 +198,7 @@ html:root:not([data-presentation]) {
   --tone-green: color-mix(in srgb, var(--hig-green-fill) 16%, transparent);  --tone-green-ink: var(--hig-green);
   --tone-yellow: color-mix(in srgb, #ff8d28 17%, transparent); --tone-yellow-ink: var(--hig-orange);
   --tone-pink: color-mix(in srgb, var(--hig-red) 14%, transparent);   --tone-pink-ink: var(--hig-red);
-  --ios-blue: #0088ff; --ios-green: #34c759; --ios-violet: #cb30e0; --ios-pink: #ff2d55; --ios-teal: #00c3d0; --ios-yellow: #ff8d28;
+  --ios-blue: #0088ff; --ios-green: #34c759; --ios-pink: #ff2d55; --ios-teal: #00c3d0; --ios-yellow: #ff8d28;
 }
 html:root[data-high-contrast]:not([data-presentation]) { --line: currentColor; --text-2: var(--text); --text-3: var(--text); }
 
@@ -219,7 +213,6 @@ html:root, html:root body {
 }
 /* O fundo colorido fica parado atrás do conteúdo que rola; no projetor (modo apresentação) o fundo é liso. */
 html:root:not([data-presentation]) body { background: transparent; }
-html:root:not([data-presentation]) body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--hig-wash); pointer-events: none; }
 html:root body { color: var(--text); font-size: calc(var(--hig-body) * var(--font-scale, 1)); line-height: 1.38; letter-spacing: -0.01em; }
 :where(h1, h2, h3, .title, .title-m, .display, .page-title) { font-family: var(--hig-font-display); }
 html:root .title { font-size: calc(28px * var(--font-scale, 1)); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
@@ -448,7 +441,6 @@ details.kebab > summary::-webkit-details-marker { display: none; }
 .settings-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .settings-icon.tone-blue { background-color: var(--ios-blue); }
 .settings-icon.tone-green { background-color: var(--ios-green); }
-.settings-icon.tone-violet { background-color: var(--ios-violet); }
 .settings-icon.tone-pink { background-color: var(--ios-pink); }
 .settings-icon.tone-teal { background-color: var(--ios-teal); }
 .settings-icon.tone-yellow { background-color: var(--ios-yellow); }
@@ -468,7 +460,7 @@ html:root :is(.style-choice, .icon-choice) button { display: grid; justify-items
 html:root :is(.style-choice, .icon-choice) button:hover { background: var(--hig-fill-4); }
 html:root :is(.style-choice, .icon-choice) button[aria-checked="true"] { border-color: var(--accent); background: var(--hig-tint-soft); }
 .icon-choice img { width: 64px; height: 64px; display: block; }
-.style-preview { position: relative; display: grid; align-content: start; gap: 6px; width: min(100%, 132px); height: 92px; padding: 12px 10px; margin-bottom: 4px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #cfe0ff, #f6d9e8); }
+.style-preview { position: relative; display: grid; align-content: start; gap: 6px; width: min(100%, 132px); height: 92px; padding: 12px 10px; margin-bottom: 4px; border-radius: 14px; overflow: hidden; background: #dbe4ee; }
 .style-preview i { display: block; }
 .style-preview .card-a, .style-preview .card-b { height: 18px; border-radius: 7px; background: #fff; }
 .style-preview .card-b { width: 62%; }
@@ -684,8 +676,8 @@ html:root #app .exam-card .btn.block { margin-top: 10px; min-height: 44px; }
 .exam-cover strong { font-family: var(--hig-font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
 .exam-cover small { font-size: 11px; font-weight: 500; }
 .exam-cover.tone-0 { --cover: #2f5d50; } .exam-cover.tone-1 { --cover: #8a4b2f; } .exam-cover.tone-2 { --cover: #7d5e12; }
-.exam-cover.tone-3 { --cover: #3f566e; } .exam-cover.tone-4 { --cover: #65455e; } .exam-cover.tone-5 { --cover: #56642b; }
-.exam-cover.tone-6 { --cover: #7a2e3a; } .exam-cover.tone-7 { --cover: #26606b; } .exam-cover.tone-8 { --cover: #4a4a78; }
+.exam-cover.tone-3 { --cover: #3f566e; } .exam-cover.tone-4 { --cover: #2d5680; } .exam-cover.tone-5 { --cover: #56642b; }
+.exam-cover.tone-6 { --cover: #7a2e3a; } .exam-cover.tone-7 { --cover: #26606b; } .exam-cover.tone-8 { --cover: #5c4a3d; }
 
 /* Alunos: o número da chamada num círculo, como os ícones dos Ajustes. */
 html:root #app :is(.roster, .settings-home) .list { border-radius: 20px; }
@@ -735,7 +727,7 @@ html:root .card .mini-tile, html:root .hero-card .mini-tile { background: var(--
 html:root .mini-label { color: var(--text-2); font-weight: 600; }
 html:root .home .mini-tile.tone-blue .mini-label { color: var(--accent); }
 html:root .home .mini-tile.tone-yellow .mini-label { color: var(--hig-orange); }
-html:root .home .mini-tile.tone-violet .mini-label { color: var(--hig-violet); }
+html:root .home .mini-tile.tone-teal .mini-label { color: var(--hig-green); }
 html:root .mini-value { font-weight: 700; }
 html:root button.mini-tile:hover, html:root .enem-tile:hover { transform: none; background: color-mix(in srgb, var(--surface) 92%, var(--text)); box-shadow: none; }
 .home-recent { display: grid; gap: 6px; }

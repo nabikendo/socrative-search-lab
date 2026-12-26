@@ -239,9 +239,7 @@ public class AppActivity extends WebActivity {
     private void showCover() {
         boolean dark = "auto".equals(theme()) ? Appearance.systemNight(this) : "dark".equals(theme());
         int[] palette = Palette.material(this) ? Palette.of(this, dark) : null;
-        int[] wash = {R.color.atlas_wash_top, R.color.atlas_wash_middle, R.color.atlas_wash_bottom};
-        for (int i = 0; i < wash.length; i++) wash[i] = barColor(this, palette, wash[i]);
-        cover.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, wash));
+        cover.setBackgroundColor(barColor(this, palette, R.color.atlas_grouped));
         mark.setImageResource(AppIcon.drawable(AppIcon.chosen(this)));
         mark.setScaleX(1); mark.setScaleY(1);
         coverText.setTextColor(barColor(this, palette, R.color.atlas_label_2));

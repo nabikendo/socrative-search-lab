@@ -80,6 +80,7 @@ test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima c
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /prefers-color-scheme: dark/);
   assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
+  assert.doesNotMatch(css, /--hig-(wash|hero|grouped):[^;]*gradient/i, 'fundo e cartão de destaque de uma cor só');
   assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
   // material.css só vale no estilo Material 3: nenhuma regra solta muda o estilo Liquid Glass
   const material = read('src/styles/material.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '');

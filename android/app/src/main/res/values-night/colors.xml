@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="atlas_grouped">#000000</color>
+    <color name="atlas_grouped">#08090D</color>
     <color name="atlas_cell">#1C1C1E</color>
     <color name="atlas_bar">#161617</color>
     <color name="atlas_label">#FFFFFF</color>
@@ -15,7 +15,4 @@
     <color name="atlas_tint_press">#409CFF</color>
     <color name="atlas_green">#30D158</color>
     <color name="atlas_red">#FF6961</color>
-    <color name="atlas_wash_top">#111C31</color>
-    <color name="atlas_wash_middle">#120F18</color>
-    <color name="atlas_wash_bottom">#0E0D0B</color>
 </resources>

@@ -78,7 +78,7 @@ async function render() {
     h('div', { class: 'mini-grid', role: 'group', 'aria-label': 'Resumo' },
       tile('Turmas', classes.length, plural(students, 'aluno', 'alunos'), 'blue', 'turma'),
       tile('Rascunhos', count('draft'), 'para terminar', 'yellow', 'prova', 'draft'),
-      tile('Encerradas', count('closed'), 'com notas', 'violet', 'resultados', 'closed')),
+      tile('Encerradas', count('closed'), 'com notas', 'teal', 'resultados', 'closed')),
     recent.length > 0 && h('section', { class: 'home-recent' },
       h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Provas recentes'), h('button', { class: 'btn quiet sm', type: 'button', onclick: () => { showOnly('prova', 'all'); goto('prova'); } }, 'Ver todas')),
       h('div', { class: 'list' }, recent.map((exam) => {

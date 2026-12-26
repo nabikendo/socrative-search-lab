@@ -42,14 +42,14 @@ const ICONS = {
 // [id, título, descrição curta, grupo, cor, valor atual (no lugar da descrição)]
 const sections = [
   ['appearance', 'Aparência', 'Estilo, ícone, tema e letra', 'Geral', 'blue', () => (preferences.style === 'material' ? 'Material 3' : 'Liquid Glass')],
-  ['exams', 'Provas', 'Tempo, embaralhar e gabarito', 'Geral', 'violet', () => (preferences.examMinutes ? `${preferences.examMinutes} min` : 'Sem tempo')],
+  ['exams', 'Provas', 'Tempo, embaralhar e gabarito', 'Geral', 'yellow', () => (preferences.examMinutes ? `${preferences.examMinutes} min` : 'Sem tempo')],
   ['profiles', 'Perfis', 'Um perfil por professor', 'Conta', 'teal'],
   ['ai', 'Inteligência artificial', 'Provedores e modelos', 'Conta', 'pink'],
   ['security', 'Segurança', 'PIN, modo da rede e HTTPS', 'Rede e segurança', 'green'],
   ['about', 'Rede e sobre', 'Endereço dos alunos e versão', 'Rede e segurança', 'blue'],
   ['backup', 'Backup e privacidade', 'Cópias, restauração e histórico', 'Dados', 'teal'],
   ['data', 'Limpeza', 'Apagar ou redefinir dados', 'Dados', 'yellow'],
-  ['test', 'Modo de teste', 'Ensaiar com dados fictícios', 'Dados', 'violet'],
+  ['test', 'Modo de teste', 'Ensaiar com dados fictícios', 'Dados', 'gray'],
 ];
 const ALIASES = { general: 'appearance' };
 
