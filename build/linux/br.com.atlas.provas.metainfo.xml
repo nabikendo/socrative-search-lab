@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.14.0" date="2026-12-26">
+      <description>
+        <p>Provas e Resultados em cartões, com busca e filtros, e fundo liso nos dois estilos.</p>
+        <p>Sair de uma prova com alterações pergunta se você quer salvar.</p>
+      </description>
+    </release>
     <release version="1.13.0" date="2026-12-26">
       <description>
         <p>Estilo Material 3 mais bonito, transições mais suaves e botões que não mudam de forma ao toque.</p>
