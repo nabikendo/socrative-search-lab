@@ -13,6 +13,8 @@ import * as home from './home.js';
 import { maybeWelcome, showWelcome } from './welcome.js';
 import { selectSection } from './settings.js';
 import { initSearch } from './search.js';
+import { arrive, revealDetails, swapText } from '../lib/motion.js';
+import { onPhone, pageReady } from './phone.js';
 
 // Chegou aqui = todos os módulos carregaram: tira o aviso "Carregando…" (se um módulo falhar, ele permanece visível).
 document.getElementById('boot')?.remove();
@@ -50,6 +52,7 @@ function showLogin(needsPin = pinNeeded) {
   $('#login-error').textContent = '';
   $('#pin').value = '';
   (needsPin ? $('#pin') : $('#login-submit')).focus();
+  pageReady();
 }
 
 // Aviso fixo enquanto o modo de teste estiver ativo: os dados mostrados são fictícios.
@@ -80,7 +83,7 @@ async function showApp() {
   // o app Android abre direto numa seção: #configuracoes/backup
   const [tab, section] = location.hash.slice(1).split('/');
   if (tab === 'configuracoes' && section) selectSection(section);
-  openTab(Object.hasOwn(tabs, tab) ? tab : students.length ? 'inicio' : 'turma');
+  openTab(Object.hasOwn(tabs, tab) ? tab : students.length || onPhone() ? 'inicio' : 'turma');
   maybeWelcome({ goto: openTab, selectSection });
 }
 
@@ -115,23 +118,30 @@ new ResizeObserver(moveDroplet).observe($('.rail-tabs'));
 phone.addEventListener('change', () => { if (current) markTabs(current); });
 window.addEventListener('atlas:appearance-changed', moveDroplet);
 
+// Ordem das telas na barra: a que chega vem do lado em que fica.
+const ORDER = ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes'];
+
 function openTab(name) {
   active?.deactivate?.();
+  const side = current && current !== name ? Math.sign(ORDER.indexOf(name) - ORDER.indexOf(current)) : 0;
   current = name;
   markTabs(name);
   for (const key of Object.keys(tabs)) $(`#tab-${key}`).hidden = key !== name;
   active = tabs[name];
   // Início recebe a pessoa pelo período do dia e mostra a data; as outras telas têm só o nome.
-  $('#page-title').textContent = name === 'inicio' ? home.greeting() : TITLES[name] ?? 'Atlas';
+  swapText($('#page-title'), name === 'inicio' ? home.greeting() : TITLES[name] ?? 'Atlas', { x: side * 16 });
   const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#page-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
   $('#page-date').hidden = name !== 'inicio';
+  $('#page-count').hidden = true;
   document.title = `${TITLES[name] ?? 'Professor'} — Atlas`;
   document.querySelector('.shell')?.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
   history.replaceState(null, '', `#${name}`);
   // um erro ao carregar uma aba aparece nela, em vez de deixá-la em branco
-  Promise.resolve().then(() => active.activate?.()).catch((error) => showTabError(name, error));
+  Promise.resolve().then(() => active.activate?.()).catch((error) => showTabError(name, error)).then(pageReady);
+  // no celular a barra é horizontal; no computador, a lista de seções é vertical
+  if (side) arrive($(`#tab-${name}`), phone.matches ? { x: side * 28 } : { y: side * 16 });
 }
 
 for (const button of [$('#settings-open'), $('#settings-top')]) button.addEventListener('click', () => openTab('configuracoes'));
@@ -150,6 +160,18 @@ $('#login-form').addEventListener('submit', async (event) => {
 });
 window.addEventListener('atlas:logout', async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); sessionStorage.setItem('atlas.loggedOut', '1'); await start(); });
 window.addEventListener('atlas:auth-required', () => start());
+// Botão Voltar do Android: fecha o que estiver aberto por cima ou volta para o Início; false = pode sair do app.
+window.atlasBack = () => {
+  const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+  if (dialog) { if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close(); return true; }
+  const menu = document.querySelector('.menu[open], .kebab[open]');
+  if (menu) { menu.open = false; return true; }
+  const back = document.querySelector('#tab-configuracoes:not([hidden]) .back');
+  if (back) { back.click(); return true; }
+  if ($('#app').hidden || current === 'inicio') return false;
+  openTab('inicio');
+  return true;
+};
 window.addEventListener('atlas:welcome', () => showWelcome({ goto: openTab, selectSection }));
 
 // Links de download do painel (CSV, XLSX, PDF, backup, chamada…) baixam sem sair da tela.
@@ -162,6 +184,16 @@ document.addEventListener('click', (event) => {
   downloadFile(link.getAttribute('href')).catch((error) => toast(error.message));
 });
 window.addEventListener('atlas:goto', (event) => openTab(event.detail));
+// Quantos alunos, provas ou questões há na tela aberta: aparece numa flor ao lado do título, no estilo Material 3.
+window.addEventListener('atlas:count', ({ detail: { tab, value, label } }) => {
+  if (tab !== current) return;
+  const badge = $('#page-count');
+  badge.hidden = !value;
+  badge.textContent = value > 9999 ? '9999+' : String(value);
+  badge.classList.toggle('long', value > 999);
+  badge.setAttribute('aria-label', label);
+});
+revealDetails();
 
 // Entra sozinho neste computador; pede o PIN só em aparelhos da rede (ou se o professor exigir nas configurações).
 async function start() {

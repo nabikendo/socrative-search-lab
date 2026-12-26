@@ -1,10 +1,14 @@
 import { api } from '../lib/api.js';
 import { h, clear, plural } from '../lib/dom.js';
 import { getAppearance, iconUrl } from '../lib/theme.js';
+import { onPhone, phoneState, powerCard, updateCard } from './phone.js';
 
 // Aba Início: o próximo passo, os números da turma e as provas recentes.
 let root;
 let timer;
+// No aplicativo do celular, os cartões de ligar e de atualizar vêm antes e não são refeitos junto com o resto.
+let phoneCards = [];
+let content;
 const goto = (tab, examId) => {
   if (examId) { try { sessionStorage.setItem(tab === 'resultados' ? 'atlas.resultsExam' : 'atlas.jumpExam', examId); } catch { /* sem armazenamento */ } }
   window.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab }));
@@ -12,7 +16,12 @@ const goto = (tab, examId) => {
 const STATUS = { open: ['Aberta', 'ok'], paused: ['Pausada', 'warn'], closed: ['Encerrada', ''], draft: ['Rascunho', ''], scheduled: ['Agendada', 'info'] };
 export const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'; };
 
-export function mount(el) { root = el; }
+export function mount(el) {
+  root = el;
+  phoneCards = onPhone() ? [updateCard(), powerCard()] : [];
+  content = h('div', { class: 'home' });
+  clear(root, h('div', { class: 'home' }, phoneCards, content));
+}
 export function deactivate() { clearInterval(timer); }
 export async function activate() {
   await render();
@@ -45,7 +54,7 @@ function nextStep(exams, presence) {
   const scheduled = exams.filter((e) => e.status === 'scheduled').sort((a, b) => String(a.scheduledStart).localeCompare(String(b.scheduledStart)))[0];
   if (scheduled) {
     const when = scheduled.scheduledStart ? new Date(scheduled.scheduledStart).toLocaleString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'no horário marcado';
-    return card('', 'Próxima prova', scheduled.title, `Abre sozinha ${when}. Deixe o Atlas ligado.`, button('Ver prova', () => goto('prova', scheduled.id)), mascot());
+    return card('', 'Próxima prova', scheduled.title, `Abre sozinha ${when}. ${onPhone() && phoneState().lan !== 'on' ? 'Ligue o Atlas antes.' : 'Deixe o Atlas ligado.'}`, button('Ver prova', () => goto('prova', scheduled.id)), mascot());
   }
   const draft = latest(exams.filter((e) => e.status === 'draft'))[0];
   if (draft) return card('', 'Continue de onde parou', draft.title, `Rascunho com ${plural(draft.questionCount, 'questão', 'questões')}.`, button('Continuar', () => goto('prova', draft.id)), mascot());
@@ -65,7 +74,8 @@ async function render() {
   const students = classes.reduce((sum, item) => sum + (item.students || 0), 0);
   const count = (status) => exams.filter((e) => e.status === status).length;
   const recent = latest(exams).slice(0, 4);
-  clear(root, h('div', { class: 'home' },
+  for (const card of phoneCards) { card.dataset.live = String(!!live); card.refresh(); }
+  clear(content,
     nextStep(exams, presence),
     h('div', { class: 'mini-grid', role: 'group', 'aria-label': 'Resumo' },
       tile('Turmas', classes.length, plural(students, 'aluno', 'alunos'), 'blue', 'turma'),
@@ -78,5 +88,5 @@ async function render() {
         return h('button', { class: 'list-row clickable go', type: 'button', onclick: () => goto(['draft', 'scheduled'].includes(exam.status) ? 'prova' : 'resultados', exam.id) },
           h('span', { class: 'grow' }, h('strong', {}, exam.title), h('span', { class: 'caption' }, plural(exam.questionCount, 'questão', 'questões'))),
           h('span', { class: `badge ${tone}` }, label));
-      })))));
+      }))));
 }

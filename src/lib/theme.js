@@ -92,6 +92,7 @@ export function toggleTheme() {
 }
 export function initializeThemeButton() {
   adoptDeviceAppearance();
+  globalThis.addEventListener?.('atlas:system-theme', applySavedTheme); // o celular trocou de claro para escuro
   applySavedTheme();
   for (const button of document.querySelectorAll('[data-theme-toggle]')) button.addEventListener('click', toggleTheme);
 }

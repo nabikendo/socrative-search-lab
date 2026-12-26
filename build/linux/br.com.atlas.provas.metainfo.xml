@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.13.0" date="2026-12-26">
+      <description>
+        <p>Estilo Material 3 mais bonito, transições mais suaves e botões que não mudam de forma ao toque.</p>
+        <p>No celular, o Atlas abre direto no Início e se atualiza por dentro do aplicativo.</p>
+      </description>
+    </release>
     <release version="1.12.0" date="2026-12-26">
       <description>
         <p>Os menus do Banco e da Prova abrem inteiros, sem opções cortadas ou cobertas.</p>

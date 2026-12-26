@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.12.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.12.0](#novidades-da-versão-1120): menus que abrem inteiros e controles mais simples no estilo Material 3.
+**Versão atual: 1.13.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.13.0](#novidades-da-versão-1130): no celular, o Atlas abre direto no Início, com o botão Ligar o Atlas, e se atualiza por dentro.
 
 ---
 
@@ -35,17 +35,18 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
-13. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-14. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-15. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-16. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-17. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-18. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-19. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-20. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-21. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-22. [Licença](#licença)
+12. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
+13. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+14. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+15. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+16. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+17. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+18. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+19. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+20. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+21. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+22. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+23. [Licença](#licença)
 
 ---
 
@@ -97,17 +98,21 @@ Se não abrir, falta um componente do sistema (FUSE). Peça ajuda à TI ou insta
 
 ### Celular Android: aplicativo do aluno e do professor
 
-Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`** e instale (o Android pede para permitir a instalação de fontes desconhecidas). O aplicativo **não substitui o computador**: o Atlas continua rodando no computador do professor, e o celular só abre a prova ou o painel.
+Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`** e instale (na primeira vez, o Android pede para permitir a instalação). Depois disso, o Atlas se atualiza sozinho, por dentro do aplicativo.
 
-1. Conecte o celular ao Wi‑Fi do professor e abra o **Atlas**.
-2. Toque em **Procurar na rede**: o aplicativo acha o computador do professor sozinho (ou digite o endereço mostrado na tela).
-3. **Entrar na prova (aluno)** abre a prova; **Testar a conexão** confere a rede; **Painel do professor** abre o painel (PIN, resultados, downloads de planilha).
+**Só com o celular:** o Atlas abre direto no **Início**. Prepare turmas e provas com calma: enquanto ele está desligado, só o próprio celular entra. Na hora da prova, toque em **Ligar o Atlas**, e aparece o endereço para os alunos, no mesmo Wi‑Fi. Abrir uma prova ou um quiz também liga. **Desligar** tira os alunos da rede, e o que eles responderam continua guardado.
 
-A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). O aplicativo só abre páginas do computador do professor. Requer Android 8 ou mais novo.
+**Junto com o computador:** no Início, toque em **Conectar ao computador**.
 
-**Ajustes:** a engrenagem no alto da tela inicial (ou **Ajustes**, no fim dela) abre sem ligar o Atlas. Ali ficam o estilo (Liquid Glass ou Material 3), o ícone do app, o tema (automático, claro ou escuro), o tamanho da letra, o alto contraste, o modo compacto, **Buscar atualização** e as novidades das versões. A aparência vale só neste aparelho e também na prova e no painel abertos pelo aplicativo. Os ajustes guardados com as provas e as turmas (provas, inteligência artificial, segurança, rede, backup, limpeza e modo de teste) aparecem na lista, e o toque oferece ligar o Atlas no celular ou abrir o do computador, com o PIN. Os perfis só existem no Atlas do computador.
+1. Conecte o celular ao mesmo Wi‑Fi do computador.
+2. Toque em **Procurar na rede**: o aplicativo acha o Atlas do computador sozinho (ou digite o endereço mostrado na tela dele).
+3. **Abrir o painel do professor** pede o PIN e abre o painel. **Entrar na prova como aluno** abre a prova. **Testar a conexão** confere a rede.
 
-**Versão nova:** com Internet, o aplicativo consulta esta página de Releases uma vez por dia e mostra **Atlas … disponível: atualizar** no alto da tela inicial. Toque em **Baixar**, abra o arquivo e confirme a instalação por cima da atual, sem apagar o aplicativo: as provas, turmas e respostas do celular continuam. Para consultar na hora, use **Ajustes › Buscar atualização**. Se o Atlas estiver ligado no próprio celular, ele pede para desligar antes, para não derrubar os alunos.
+A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). Requer Android 8 ou mais novo.
+
+**Aparência:** em **Configurações › Aparência** ficam o estilo (Liquid Glass ou Material 3), o ícone do app, o tema, o tamanho da letra e o alto contraste. A escolha vale neste celular, também na prova e no painel do computador abertos pelo aplicativo.
+
+**Versão nova:** com Internet, o aplicativo procura uma vez por dia e mostra **Atlas … disponível** no Início. Toque em **Atualizar**: ele baixa ali mesmo, confere o arquivo e abre a confirmação do Android. Na primeira vez, o Android também pede para você permitir que o Atlas instale a própria atualização. Provas, turmas e respostas continuam no celular. Para procurar na hora, use **Configurações › Rede e sobre › Buscar atualização**. Com o Atlas ligado para os alunos, ele não atualiza, para não derrubar a prova.
 
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
@@ -406,7 +411,7 @@ src/prova.js      tela do aluno, com fila offline
 src/quiz*.js      quiz ao vivo: celular do aluno (quiz.js) e telão (quiz-telao.js); as regras ficam em lib/live-quiz.mjs
 src/styles/       sistema de design (claro e escuro, sem fontes externas): hig.css traz o Liquid Glass e material.css, o Material 3
 desktop/          aplicativo para computador (Electron): janela, perfis, atualizações, firewall e janela do SGE
-android/          aplicativo Android (WebView) que abre a prova ou o painel do computador do professor
+android/          aplicativo Android: roda o Atlas no próprio celular (WebView e Node) ou abre o do computador
 build/            ícones (build/icones traz os desenhos; `node scripts/icones.mjs` gera os demais) e arquivos da loja de aplicativos do Linux
 public/matrizes/  PDF oficial da Matriz de Referência do ENEM
 scripts/          verificação do Node e montagem dos pacotes prontos (package.sh)
@@ -458,6 +463,20 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.13.0
+
+> **Ainda sem teste em celular de verdade:** abrir, ligar, desligar e atualizar foram testados num celular virtual.
+
+**No celular**
+- **Abre direto no Início,** com o botão **Ligar o Atlas**. Antes de ligar, só o próprio celular entra, e você prepara turmas e provas com calma. Abrir uma prova ou um quiz também liga.
+- **Atualiza por dentro:** o Atlas avisa, baixa e abre a confirmação do Android, sem passar pelo navegador. Vale a partir desta versão: ela mesma ainda precisa ser baixada por esta página.
+- **Conectar ao computador:** fica no Início, para quem usa o Atlas do computador.
+
+**No celular e no computador**
+- **Material 3 mais bonito** (em **Configurações › Aparência**): fundo colorido, cartões claros, listas separadas e formas de flor.
+- **Transições mais suaves** nas telas, nos menus e nas janelas. Com menos movimento ligado no aparelho, nada se mexe.
+- **Botões:** não mudam mais de forma ao toque; só afundam um pouco.
 
 ## Novidades da versão 1.12.0
 

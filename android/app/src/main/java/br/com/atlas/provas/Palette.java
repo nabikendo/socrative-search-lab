@@ -19,9 +19,9 @@ final class Palette {
         "primary", "on-primary", "primary-container", "on-primary-container", "secondary-container", "on-secondary-container",
         "tertiary-container", "on-tertiary-container", "surface", "surface-low", "surface-container", "surface-high",
         "on-surface", "on-surface-variant", "outline", "outline-variant"};
-    private static final int PRIMARY = 0, ON_PRIMARY = 1, SURFACE = 8, SURFACE_LOW = 9, SURFACE_CONTAINER = 10, ON_SURFACE = 12, ON_SURFACE_VARIANT = 13, OUTLINE = 14, OUTLINE_VARIANT = 15;
-    static final int[] LIGHT = {0xFF005CBB, 0xFFFFFFFF, 0xFFD7E3FF, 0xFF001B3F, 0xFFDAE2F9, 0xFF131C2B, 0xFFFAD8FD, 0xFF28132E, 0xFFFAF9FD, 0xFFFFFFFF, 0xFFEEEDF3, 0xFFE7E6EE, 0xFF1A1B1F, 0xFF44474E, 0xFF74777F, 0xFFC4C6D0};
-    static final int[] DARK = {0xFFABC7FF, 0xFF002F65, 0xFF00458F, 0xFFD7E3FF, 0xFF3E4759, 0xFFDAE2F9, 0xFF573E5C, 0xFFFAD8FD, 0xFF121316, 0xFF1C1D21, 0xFF222428, 0xFF2D2F34, 0xFFE3E2E6, 0xFFC4C6D0, 0xFF8E9099, 0xFF44474E};
+    private static final int PRIMARY = 0, ON_PRIMARY = 1, SURFACE = 8, SURFACE_LOW = 9, ON_SURFACE = 12, ON_SURFACE_VARIANT = 13, OUTLINE = 14, OUTLINE_VARIANT = 15;
+    static final int[] LIGHT = {0xFF005CBB, 0xFFFFFFFF, 0xFFD7E3FF, 0xFF001B3F, 0xFFDAE2F9, 0xFF131C2B, 0xFFFAD8FD, 0xFF28132E, 0xFFEDF0FB, 0xFFFDFCFF, 0xFFF4F4FB, 0xFFE0E4F2, 0xFF1A1B1F, 0xFF44474E, 0xFF74777F, 0xFFC4C6D0};
+    static final int[] DARK = {0xFFABC7FF, 0xFF002F65, 0xFF24395C, 0xFFD7E3FF, 0xFF3E4759, 0xFFDAE2F9, 0xFF573E5C, 0xFFFAD8FD, 0xFF0D1017, 0xFF191C24, 0xFF20242D, 0xFF2C313C, 0xFFE3E2E6, 0xFFC4C6D0, 0xFF8E9099, 0xFF44474E};
 
     private Palette() { }
 
@@ -40,7 +40,7 @@ final class Palette {
         if (id == R.color.atlas_on_tint) return colors[ON_PRIMARY];
         if (id == R.color.atlas_grouped || id == R.color.atlas_wash_top || id == R.color.atlas_wash_middle || id == R.color.atlas_wash_bottom) return colors[SURFACE];
         if (id == R.color.atlas_cell) return colors[SURFACE_LOW];
-        if (id == R.color.atlas_bar) return colors[SURFACE_CONTAINER];
+        if (id == R.color.atlas_bar) return colors[SURFACE_LOW];
         if (id == R.color.atlas_label) return colors[ON_SURFACE];
         if (id == R.color.atlas_label_2 || id == R.color.atlas_label_3) return colors[ON_SURFACE_VARIANT];
         if (id == R.color.atlas_placeholder) return colors[OUTLINE];
@@ -78,25 +78,29 @@ final class Palette {
     @TargetApi(31)
     private static int[] wallpaper(Context c, boolean dark) {
         if (dark) {
+            // fundo quase preto e cartões um pouco acima, os dois puxados para a cor do papel de parede
             int base = c.getColor(android.R.color.system_neutral1_900);
             int above = c.getColor(android.R.color.system_neutral1_800);
+            int tint = c.getColor(android.R.color.system_accent1_800);
             return new int[] {
                 c.getColor(android.R.color.system_accent1_200), c.getColor(android.R.color.system_accent1_800),
                 c.getColor(android.R.color.system_accent1_700), c.getColor(android.R.color.system_accent1_100),
                 c.getColor(android.R.color.system_accent2_700), c.getColor(android.R.color.system_accent2_100),
                 c.getColor(android.R.color.system_accent3_700), c.getColor(android.R.color.system_accent3_100),
-                mix(base, c.getColor(android.R.color.system_neutral1_1000), 0.4f), base, mix(base, above, 0.2f), mix(base, above, 0.7f),
+                mix(mix(base, c.getColor(android.R.color.system_neutral1_1000), 0.55f), tint, 0.08f), mix(base, tint, 0.1f), mix(mix(base, above, 0.35f), tint, 0.1f), mix(above, tint, 0.15f),
                 c.getColor(android.R.color.system_neutral1_100), c.getColor(android.R.color.system_neutral2_200),
                 c.getColor(android.R.color.system_neutral2_400), c.getColor(android.R.color.system_neutral2_700)};
         }
+        // fundo claro com a cor do papel de parede e cartões quase brancos por cima
+        int top = c.getColor(android.R.color.system_neutral1_10);
         int base = c.getColor(android.R.color.system_neutral1_50);
-        int below = c.getColor(android.R.color.system_neutral1_100);
+        int tint = c.getColor(android.R.color.system_accent1_100);
         return new int[] {
             c.getColor(android.R.color.system_accent1_600), c.getColor(android.R.color.system_accent1_0),
             c.getColor(android.R.color.system_accent1_100), c.getColor(android.R.color.system_accent1_900),
             c.getColor(android.R.color.system_accent2_100), c.getColor(android.R.color.system_accent2_900),
             c.getColor(android.R.color.system_accent3_100), c.getColor(android.R.color.system_accent3_900),
-            mix(base, c.getColor(android.R.color.system_neutral1_10), 0.6f), c.getColor(android.R.color.system_neutral1_0), mix(base, below, 0.2f), mix(base, below, 0.6f),
+            mix(base, tint, 0.25f), mix(top, c.getColor(android.R.color.system_neutral1_0), 0.5f), mix(top, base, 0.6f), mix(c.getColor(android.R.color.system_neutral1_100), tint, 0.35f),
             c.getColor(android.R.color.system_neutral1_900), c.getColor(android.R.color.system_neutral2_700),
             c.getColor(android.R.color.system_neutral2_500), c.getColor(android.R.color.system_neutral2_200)};
     }

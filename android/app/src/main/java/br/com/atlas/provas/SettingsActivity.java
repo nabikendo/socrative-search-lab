@@ -1,8 +1,6 @@
 package br.com.atlas.provas;
 
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -11,12 +9,6 @@ import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,46 +17,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Ajustes do app, com o Atlas ligado ou não. Aparência, atualização e versão ficam aqui; os ajustes guardados com as
- * provas e as turmas só existem com o Atlas ligado, então cada linha explica isso e leva até lá.
- * Alunos também usam o app: esta tela não mostra nenhum dado do professor. Quem confere o PIN é o painel.
+ * Ajustes do app para quem entra no Atlas de outro aparelho: aparência, atualização e versão. Tudo o que é das provas
+ * e das turmas fica em Configurações, no painel. Alunos também usam esta tela: ela não mostra nenhum dado do professor.
  */
 public class SettingsActivity extends HigActivity {
     private static final String RELEASES = "https://github.com/nabikendo/socrative-search-lab/releases";
-    private static final String KEY_PENDING = "secao";
-    // [seção do painel (src/professor/settings.js), título, descrição]
-    private static final String[][] PANEL = {
-        {"exams", "Provas", "Tempo padrão, embaralhar e gabarito"},
-        {"ai", "Inteligência artificial", "Provedores, modelos e chaves"},
-        {"security", "Segurança", "PIN, modo da rede e HTTPS"},
-        {"about", "Rede", "Endereço dos alunos"},
-        {"backup", "Backup e privacidade", "Cópias, restauração e histórico"},
-        {"data", "Limpeza", "Apagar ou redefinir dados"},
-        {"test", "Modo de teste", "Ensaiar com dados fictícios"},
-        {"profiles", "Perfis", "Só no Atlas do computador"},
-    };
-
     private Updater updater;
-    private TextView panelInfo;
-    /** Seção pedida enquanto o Atlas liga; abre assim que ele responder. */
-    private String pending;
-    private final Handler poll = new Handler(Looper.getMainLooper());
-    private final Runnable watch = new Runnable() {
-        @Override public void run() {
-            showServer();
-            poll.postDelayed(this, 500);
-        }
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null) pending = savedInstanceState.getString(KEY_PENDING);
         final String look = Appearance.read(this);
         LinearLayout column = column();
 
-        TextView back = text("‹ Atlas", 17, R.color.atlas_tint, false);
-        back.setContentDescription("Voltar para a tela inicial");
+        TextView back = text("‹ Voltar", 17, R.color.atlas_tint, false);
+        back.setContentDescription("Voltar");
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setMinHeight(dp(44));
         back.setPadding(dp(4), 0, dp(16), 0);
@@ -133,24 +100,6 @@ public class SettingsActivity extends HigActivity {
         checkInfo.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         column.addView(checkInfo);
         updater = new Updater(this, updateBox, updateRow, checkRow, checkInfo);
-
-        // Ajustes do painel
-        column.addView(header("Com o Atlas ligado"));
-        LinearLayout panel = group();
-        for (String[] section : PANEL) {
-            if (panel.getChildCount() > 0) panel.addView(separator());
-            TextView line = row("", true, false, view -> openSection(section[0], section[1]));
-            SpannableString label = new SpannableString(section[1] + "\n" + section[2]);
-            int start = section[1].length() + 1;
-            label.setSpan(new RelativeSizeSpan(13f / 17f), start, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            label.setSpan(new ForegroundColorSpan(color(R.color.atlas_label_3)), start, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            line.setText(label);
-            panel.addView(line, fill());
-        }
-        column.addView(panel, fill());
-        panelInfo = footer("");
-        panelInfo.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        column.addView(panelInfo);
     }
 
     /** Os ícones em duas linhas de três, com o escolhido marcado. */
@@ -189,70 +138,15 @@ public class SettingsActivity extends HigActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle state) {
-        super.onSaveInstanceState(state);
-        state.putString(KEY_PENDING, pending);
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
         updater.resume();
-        poll.post(watch);
     }
 
     @Override
     protected void onPause() {
-        poll.removeCallbacks(watch);
+        updater.pause();
         super.onPause();
-    }
-
-    /** Mostra o estado e abre a seção pedida quando o Atlas responde. */
-    private void showServer() {
-        AtlasServer.State current = AtlasServer.state();
-        if (current == AtlasServer.State.RUNNING && pending != null) {
-            String section = pending;
-            pending = null;
-            openPanel(LOCAL, section);
-        }
-        boolean failed = current == AtlasServer.State.FAILED;
-        if (failed) pending = null;
-        panelInfo.setTextColor(color(failed ? R.color.atlas_red : R.color.atlas_label_3));
-        String info = failed ? AtlasServer.problem()
-            : current == AtlasServer.State.STARTING ? "Ligando o Atlas… Na primeira vez leva alguns segundos."
-            : current == AtlasServer.State.RUNNING ? "O Atlas está ligado neste celular. Estes ajustes abrem no painel do professor."
-            : "Estes ajustes ficam guardados com as provas e as turmas. Por isso só abrem com o Atlas ligado, no painel do professor.";
-        // só troca quando muda: o leitor de tela anuncia cada troca
-        if (!info.contentEquals(panelInfo.getText())) panelInfo.setText(info);
-    }
-
-    private void openPanel(String base, String section) {
-        openPage(base + "/professor#configuracoes/" + section, false);
-    }
-
-    private void openSection(String section, String name) {
-        if ("profiles".equals(section)) {
-            message(name, "Os perfis separam os dados de cada professor e só existem no Atlas do computador. Lá, abra Configurações › Perfis.");
-            return;
-        }
-        AtlasServer.State current = AtlasServer.state();
-        if (current == AtlasServer.State.RUNNING) { openPanel(LOCAL, section); return; }
-        if (current == AtlasServer.State.STARTING) { pending = section; return; }
-        boolean here = AtlasServer.supported(this);
-        String host = MainActivity.normalize(getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HOST, ""));
-        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle(name).setNegativeButton("Cancelar", null);
-        StringBuilder text = new StringBuilder("Estes ajustes ficam guardados com as provas e as turmas.");
-        if (here) {
-            text.append(" Ligue o Atlas neste celular para abrir os ajustes daqui.");
-            dialog.setPositiveButton("Ligar o Atlas", (view, which) -> { pending = section; startServer(); });
-        }
-        if (host != null) {
-            text.append(here ? "\n\nSe você usa o Atlas no computador, abra os ajustes de lá" : " Abra os ajustes do computador").append(" (").append(host).append("). O painel pede o PIN do professor.");
-            dialog.setNeutralButton("Abrir no computador", (view, which) -> openPanel("http://" + host, section));
-        } else {
-            text.append(here ? "\n\nSe você usa o Atlas no computador, digite o endereço dele na tela inicial." : " Digite o endereço do computador do professor na tela inicial para abrir os ajustes de lá.");
-        }
-        dialog.setMessage(text).show();
     }
 
     private void openReleases() {

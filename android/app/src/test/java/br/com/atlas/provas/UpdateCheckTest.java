@@ -44,6 +44,16 @@ public class UpdateCheckTest {
         assertNull(UpdateCheck.parse("{\"tag_name\":\"v1.8.0\",\"draft\":true,\"assets\":[]}"));
     }
 
+    @Test public void guardaASomaDoArquivoParaConferirDepoisDeBaixar() throws Exception {
+        String sum = "0f".repeat(32);
+        String json = release("v1.8.0", "", "Atlas-Android-1.8.0.apk", "uploaded").replace("\"size\":72610923", "\"size\":72610923,\"digest\":\"sha256:" + sum.toUpperCase(java.util.Locale.ROOT) + "\"");
+        assertEquals(sum, UpdateCheck.parse(json).sha256);
+        assertEquals("", UpdateCheck.parse(release("v1.8.0", "", "Atlas-Android-1.8.0.apk", "uploaded")).sha256);
+        assertEquals("", UpdateCheck.sha256("md5:123"));
+        assertEquals("", UpdateCheck.sha256("sha256:" + sum + "0"));
+        assertEquals("", UpdateCheck.sha256(null));
+    }
+
     @Test public void consultaUmaVezPorDiaETentaDeNovoEmUmaHora() {
         long now = 1_800_000_000_000L;
         long hour = 3600_000L;

@@ -4,7 +4,7 @@
  * nomes recebem as cores do papel de parede (theme.js › applyWallpaperColors). Sem vidro, sem desfoque. */
 
 html:root[data-style="material"] {
-  --m3-primary: #005cbb;             /* 6,2:1 na superfície */
+  --m3-primary: #005cbb;             /* 5,7:1 na superfície */
   --m3-on-primary: #ffffff;
   --m3-primary-container: #d7e3ff;
   --m3-on-primary-container: #001b3f;
@@ -12,10 +12,10 @@ html:root[data-style="material"] {
   --m3-on-secondary-container: #131c2b;
   --m3-tertiary-container: #fad8fd;
   --m3-on-tertiary-container: #28132e;
-  --m3-surface: #faf9fd;
-  --m3-surface-low: #ffffff;
-  --m3-surface-container: #eeedf3;
-  --m3-surface-high: #e7e6ee;
+  --m3-surface: #edf0fb;
+  --m3-surface-low: #fdfcff;
+  --m3-surface-container: #f4f4fb;
+  --m3-surface-high: #e0e4f2;
   --m3-on-surface: #1a1b1f;
   --m3-on-surface-variant: #44474e;
   --m3-outline: #74777f;
@@ -25,16 +25,16 @@ html:root[data-style="material"] {
 html:root[data-style="material"][data-theme="dark"] {
   --m3-primary: #abc7ff;
   --m3-on-primary: #002f65;
-  --m3-primary-container: #00458f;
+  --m3-primary-container: #24395c;
   --m3-on-primary-container: #d7e3ff;
   --m3-secondary-container: #3e4759;
   --m3-on-secondary-container: #dae2f9;
   --m3-tertiary-container: #573e5c;
   --m3-on-tertiary-container: #fad8fd;
-  --m3-surface: #121316;
-  --m3-surface-low: #1c1d21;
-  --m3-surface-container: #222428;
-  --m3-surface-high: #2d2f34;
+  --m3-surface: #0d1017;
+  --m3-surface-low: #191c24;
+  --m3-surface-container: #20242d;
+  --m3-surface-high: #2c313c;
   --m3-on-surface: #e3e2e6;
   --m3-on-surface-variant: #c4c6d0;
   --m3-outline: #8e9099;
@@ -45,16 +45,16 @@ html:root[data-style="material"][data-theme="dark"] {
   html:root[data-style="material"]:not([data-theme]) {
     --m3-primary: #abc7ff;
     --m3-on-primary: #002f65;
-    --m3-primary-container: #00458f;
+    --m3-primary-container: #24395c;
     --m3-on-primary-container: #d7e3ff;
     --m3-secondary-container: #3e4759;
     --m3-on-secondary-container: #dae2f9;
     --m3-tertiary-container: #573e5c;
     --m3-on-tertiary-container: #fad8fd;
-    --m3-surface: #121316;
-    --m3-surface-low: #1c1d21;
-    --m3-surface-container: #222428;
-    --m3-surface-high: #2d2f34;
+    --m3-surface: #0d1017;
+    --m3-surface-low: #191c24;
+    --m3-surface-container: #20242d;
+    --m3-surface-high: #2c313c;
     --m3-on-surface: #e3e2e6;
     --m3-on-surface-variant: #c4c6d0;
     --m3-outline: #8e9099;
@@ -80,30 +80,30 @@ html:root[data-style="material"]:not([data-presentation]) {
   --hig-tint: var(--m3-primary);
   --hig-tint-press: var(--m3-primary);
   --hig-tint-fill: var(--m3-primary);
-  --hig-tint-soft: var(--m3-secondary-container);
+  --hig-tint-soft: var(--m3-primary-container);
   --on-accent: var(--m3-on-primary);
   --hig-red: var(--m3-error);
   --hig-tint-ink: var(--m3-primary); --hig-red-ink: color-mix(in srgb, var(--m3-error) 80%, var(--m3-on-surface));
   --hig-green-fill: var(--m3-primary);
-  --hig-bar: var(--m3-surface-container);
-  --hig-bar-solid: var(--m3-surface-container);
+  --hig-bar: var(--m3-surface-low);
+  --hig-bar-solid: var(--m3-surface-low);
   --hig-thumb: var(--m3-secondary-container);
   --hig-wash: none;
   --hig-hero: var(--m3-primary-container);
   --hig-hero-sub: var(--m3-on-primary-container);
   --hig-violet: var(--m3-primary);
-  --glass: var(--m3-surface-container);
+  --glass: var(--m3-surface-low);
   --glass-pop: var(--m3-surface-container);
   --glass-solid: var(--m3-surface-container);
   --glass-rim: 0 0 transparent;
   --glass-filter: none;
   --glass-shadow: 0 0 transparent;
-  --glass-drop: var(--m3-secondary-container);
+  --glass-drop: var(--m3-primary-container);
   --glass-drop-shadow: none;
   --hig-shadow-pop: 0 2px 6px 2px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --hig-radius-card: 16px;
-  --hig-radius-cell: 16px;
-  --hig-radius-control: 8px;
+  --hig-radius-card: 28px;
+  --hig-radius-cell: 24px;
+  --hig-radius-control: 14px;
   --hig-font: Roboto, "Google Sans Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --hig-font-display: "Google Sans", Roboto, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --hig-font-rounded: "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
@@ -112,40 +112,39 @@ html:root[data-style="material"]:not([data-presentation]) {
 @media (prefers-contrast: more) { html:root[data-style="material"]:not([data-presentation]) { --hig-separator: var(--m3-outline); } }
 html:root[data-style="material"][data-high-contrast]:not([data-presentation]) { --hig-separator: var(--m3-on-surface); }
 
-/* Letras: pesos 400 e 500, sem aperto entre as letras. */
+/* Letras: títulos cheios e textos leves, o contraste do Material 3 Expressive. */
 html:root[data-style="material"] body { letter-spacing: 0; line-height: 1.45; }
-html:root[data-style="material"] :is(.title, .title-m, .headline, .page-title, .hero-card h2) { letter-spacing: 0; font-weight: 500; }
-html:root[data-style="material"] #app .page-title { font-weight: 400; letter-spacing: 0; }
+html:root[data-style="material"] :is(.title, .title-m, .hero-card h2) { letter-spacing: -0.015em; font-weight: 800; }
+html:root[data-style="material"] .headline { letter-spacing: -0.005em; font-weight: 700; }
+html:root[data-style="material"] #app .page-title { font-weight: 800; letter-spacing: -0.02em; }
 
-/* Botões: cheio (principal), tonal (secundário) e de texto, com camada de estado no lugar do escurecimento. */
-html:root[data-style="material"] .btn { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 500; letter-spacing: 0.006em; padding: 0 24px; min-height: 40px; }
+/* Botões: cheio (principal), tonal (secundário) e de texto. São cápsulas sempre: ao toque só a cor muda e a peça afunda
+   de leve (hig.css). Uma forma que vira outra debaixo do dedo parecia defeito. */
+html:root[data-style="material"] .btn { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 700; letter-spacing: 0; padding: 0 24px; min-height: 40px; }
 html:root[data-style="material"] .btn:hover { background: color-mix(in srgb, var(--m3-primary) 92%, var(--m3-on-primary)); filter: none; }
-html:root[data-style="material"] .btn:active { opacity: 1; background: color-mix(in srgb, var(--m3-primary) 88%, var(--m3-on-primary)); }
-html:root[data-style="material"] .btn.secondary, html:root[data-style="material"] #app .btn.secondary { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
-html:root[data-style="material"] .btn.secondary:hover, html:root[data-style="material"] #app .btn.secondary:hover { background: color-mix(in srgb, var(--m3-secondary-container) 92%, var(--m3-on-secondary-container)); }
-html:root[data-style="material"] .btn.quiet, html:root[data-style="material"] #app .btn.quiet { background: transparent; color: var(--m3-primary); padding-inline: 12px; }
-html:root[data-style="material"] .btn.quiet:hover, html:root[data-style="material"] #app .btn.quiet:hover { background: color-mix(in srgb, var(--m3-primary) 8%, transparent); }
-html:root[data-style="material"] .btn.danger, html:root[data-style="material"] #app .btn.danger:not(.quiet) { background: transparent; color: var(--m3-error); }
-html:root[data-style="material"] .btn.danger:hover, html:root[data-style="material"] #app .btn.danger:not(.quiet):hover { background: color-mix(in srgb, var(--m3-error) 10%, transparent); }
+html:root[data-style="material"] .btn:active { opacity: 1; background: color-mix(in srgb, var(--m3-primary) 86%, var(--m3-on-primary)); }
+html:root[data-style="material"] .btn.secondary, html:root[data-style="material"] #app .btn.secondary { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+html:root[data-style="material"] .btn.secondary:hover, html:root[data-style="material"] #app .btn.secondary:hover { background: color-mix(in srgb, var(--m3-primary-container) 93%, var(--m3-on-primary-container)); }
+html:root[data-style="material"] .btn.secondary:active, html:root[data-style="material"] #app .btn.secondary:active { background: color-mix(in srgb, var(--m3-primary-container) 86%, var(--m3-on-primary-container)); }
+html:root[data-style="material"] .btn.quiet, html:root[data-style="material"] #app .btn.quiet { background: transparent; color: var(--m3-primary); padding-inline: 14px; }
+html:root[data-style="material"] .btn.quiet:is(:hover, :active), html:root[data-style="material"] #app .btn.quiet:is(:hover, :active) { background: color-mix(in srgb, var(--m3-primary) 10%, transparent); }
+html:root[data-style="material"] .btn.danger, html:root[data-style="material"] #app .btn.danger:not(.quiet) { background: color-mix(in srgb, var(--m3-error) 12%, transparent); color: var(--hig-red-ink); }
+html:root[data-style="material"] .btn.danger:is(:hover, :active), html:root[data-style="material"] #app .btn.danger:not(.quiet):is(:hover, :active) { background: color-mix(in srgb, var(--m3-error) 20%, transparent); }
+html:root[data-style="material"] .btn.big { min-height: 56px; }
 html:root[data-style="material"] .btn.sm { min-height: 36px; padding: 0 16px; }
-/* O botão apertado fica mais quadrado e volta com mola. */
-html:root[data-style="material"] .btn:not(.fab-btn) { border-radius: 24px; transition: border-radius 0.35s var(--m3-spring), background-color 0.15s, color 0.15s; }
-html:root[data-style="material"] .btn:not(.fab-btn):active { border-radius: 12px; }
-@media (pointer: coarse) { html:root[data-style="material"] .btn, html:root[data-style="material"] .btn.sm { min-height: 48px; } }
+@media (pointer: coarse) { html:root[data-style="material"] .btn, html:root[data-style="material"] .btn.sm { min-height: 48px; } html:root[data-style="material"] .btn.big { min-height: 56px; } }
 
 /* Campos com contorno, escolha segmentada com contorno e chaves do Material. */
 html:root[data-style="material"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background: transparent; border: 1px solid var(--m3-outline); }
 html:root[data-style="material"] :is(input, select, textarea):focus { background: transparent; border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
-/* Grupo de botões: a opção escolhida fica redonda e com a cor cheia; a tocada muda de canto e, no grupo largo, cresce. */
-html:root[data-style="material"] .segmented { background: none; border: 0; border-radius: 0; padding: 0; gap: 3px; overflow: visible; }
-html:root[data-style="material"] .segmented button { border: 0 !important; border-radius: 8px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); font-weight: 500; box-shadow: none; transition: border-radius 0.35s var(--m3-spring), flex-grow 0.35s var(--m3-spring), background 0.2s, color 0.2s; }
-html:root[data-style="material"] .segmented button:first-child { border-radius: 24px 8px 8px 24px; }
-html:root[data-style="material"] .segmented button:last-child { border-radius: 8px 24px 24px 8px; }
-html:root[data-style="material"] .segmented button:active { border-radius: 14px; }
-html:root[data-style="material"] .segmented.wide button:active { flex-grow: 1.18; }
-html:root[data-style="material"] .segmented button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { border-radius: 24px; background: var(--m3-primary); color: var(--m3-on-primary); box-shadow: none; }
-html:root[data-style="material"] .chip-toggle { background: transparent; border: 1px solid var(--m3-outline); border-radius: 8px; color: var(--m3-on-surface-variant); }
-html:root[data-style="material"] .chip-toggle[aria-pressed="true"] { background: var(--m3-secondary-container); border-color: transparent; color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] #app .exam-head > :is(select, input[type="search"]), html:root[data-style="material"] #app .search-inline { border-color: transparent; background-color: var(--m3-surface-high); border-radius: 999px; min-height: 52px; padding-inline: 20px; font-weight: 500; }
+/* Grupo de botões: cápsulas soltas; a escolhida recebe a cor cheia, que passa de uma para a outra sem mudar de forma. */
+html:root[data-style="material"] .segmented { background: none; border: 0; border-radius: 0; padding: 0; gap: 6px; overflow: visible; }
+html:root[data-style="material"] .segmented button { border: 0 !important; border-radius: 999px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); font-weight: 600; box-shadow: none; }
+html:root[data-style="material"] .segmented button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { background: var(--m3-primary); color: var(--m3-on-primary); font-weight: 700; box-shadow: none; }
+html:root[data-style="material"] .card .segmented button:not([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { background: var(--m3-surface); }
+html:root[data-style="material"] .chip-toggle { background: transparent; border: 1px solid var(--m3-outline); border-radius: 999px; color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] .chip-toggle[aria-pressed="true"] { background: var(--m3-primary); border-color: var(--m3-primary); color: var(--m3-on-primary); }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch) { width: 52px; height: 32px; background: var(--m3-surface-high); box-shadow: inset 0 0 0 2px var(--m3-outline); }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch)::after { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--m3-outline); box-shadow: none; transition: transform 0.2s, background 0.2s; }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked { background: var(--m3-primary); box-shadow: none; }
@@ -153,7 +152,8 @@ html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .swi
 
 /* Peças do Material 3 Expressive. Entram no lugar de controles que já existiam; o Liquid Glass não muda. */
 html:root[data-style="material"] {
-  --m3-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m3-flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cellipse rx='14.5' ry='50' transform='rotate(0)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(45)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(90)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(135)'/%3E%3Ccircle r='25'/%3E%3C/svg%3E");
   --m3-cookie: polygon(50.0% 0.0%, 55.6% 2.1%, 60.3% 6.4%, 64.7% 9.6%, 70.1% 10.0%, 76.5% 9.7%, 82.1% 11.7%, 85.1% 16.9%, 85.9% 23.3%, 87.3% 28.5%, 91.1% 32.3%, 96.2% 36.2%, 99.2% 41.3%, 98.2% 47.2%, 94.7% 52.6%, 92.4% 57.5%, 92.9% 62.8%, 94.3% 69.1%, 93.3% 75.0%, 88.7% 78.8%, 82.6% 80.7%, 77.7% 83.0%, 74.6% 87.4%, 71.7% 93.1%, 67.1% 97.0%, 61.1% 97.0%, 55.2% 94.5%, 50.0% 93.0%, 44.8% 94.5%, 38.9% 97.0%, 32.9% 97.0%, 28.3% 93.1%, 25.4% 87.4%, 22.3% 83.0%, 17.4% 80.7%, 11.3% 78.8%, 6.7% 75.0%, 5.7% 69.1%, 7.1% 62.8%, 7.6% 57.5%, 5.3% 52.6%, 1.8% 47.2%, 0.8% 41.3%, 3.8% 36.2%, 8.9% 32.3%, 12.7% 28.5%, 14.1% 23.3%, 14.9% 16.9%, 17.9% 11.7%, 23.5% 9.7%, 29.9% 10.0%, 35.3% 9.6%, 39.7% 6.4%, 44.4% 2.1%);
   --m3-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M-10 6Q-5 -.5 0 6T10 6T20 6T30 6T40 6T50 6' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E");
 }
@@ -162,12 +162,10 @@ html:root[data-style="material"] {
 html:root[data-style="material"] .split { display: inline-flex; align-items: stretch; gap: 2px; }
 html:root[data-style="material"] .split > .btn.m3-only { display: inline-flex; align-items: center; text-decoration: none; }
 html:root[data-style="material"] .split > .btn { border-radius: 24px 6px 6px 24px; }
-html:root[data-style="material"] .split > .btn:active { border-radius: 24px 14px 14px 24px; }
 html:root[data-style="material"] .split-name { display: none; }
 html:root[data-style="material"] .split-more { display: block; }
-html:root[data-style="material"] #app .split > .menu > summary.btn { height: 100%; min-width: 48px; padding: 0; justify-content: center; border-radius: 6px 24px 24px 6px; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
-html:root[data-style="material"] .split > .menu > summary::after { margin: 0 0 3px; transition: transform 0.35s var(--m3-spring); }
-html:root[data-style="material"] #app .split > .menu[open] > summary.btn { border-radius: 24px; }
+html:root[data-style="material"] #app .split > .menu > summary.btn { height: 100%; min-width: 48px; padding: 0; justify-content: center; border-radius: 6px 24px 24px 6px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+html:root[data-style="material"] .split > .menu > summary::after { margin: 0 0 3px; transition: transform 0.28s var(--m3-ease); }
 html:root[data-style="material"] .split > .menu[open] > summary::after { margin: 3px 0 0; transform: rotate(225deg); }
 
 /* Andamento em onda. A cor vem do fundo da barra; a máscara dá a forma. O que falta é a linha reta. */
@@ -182,7 +180,7 @@ html:root[data-style="material"] .progress.moving > div { animation: m3-wave 1.4
 html:root[data-style="material"] .opt:has(input:checked) .letter { color: var(--m3-on-primary) !important; }
 
 /* Espera: uma forma que se transforma. Com menos movimento, fica parada na forma de biscoito. */
-html:root[data-style="material"] .spinner { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--m3-primary); clip-path: var(--m3-cookie); animation: m3-shapes 3.2s var(--m3-spring) infinite; }
+html:root[data-style="material"] .spinner { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--m3-primary); clip-path: var(--m3-cookie); animation: m3-shapes 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 @keyframes m3-wave { to { -webkit-mask-position: 40px 50%; mask-position: 40px 50%; } }
 @keyframes m3-shapes {
   0% { clip-path: polygon(50.0% 0.0%, 55.6% 2.1%, 60.3% 6.4%, 64.7% 9.6%, 70.1% 10.0%, 76.5% 9.7%, 82.1% 11.7%, 85.1% 16.9%, 85.9% 23.3%, 87.3% 28.5%, 91.1% 32.3%, 96.2% 36.2%, 99.2% 41.3%, 98.2% 47.2%, 94.7% 52.6%, 92.4% 57.5%, 92.9% 62.8%, 94.3% 69.1%, 93.3% 75.0%, 88.7% 78.8%, 82.6% 80.7%, 77.7% 83.0%, 74.6% 87.4%, 71.7% 93.1%, 67.1% 97.0%, 61.1% 97.0%, 55.2% 94.5%, 50.0% 93.0%, 44.8% 94.5%, 38.9% 97.0%, 32.9% 97.0%, 28.3% 93.1%, 25.4% 87.4%, 22.3% 83.0%, 17.4% 80.7%, 11.3% 78.8%, 6.7% 75.0%, 5.7% 69.1%, 7.1% 62.8%, 7.6% 57.5%, 5.3% 52.6%, 1.8% 47.2%, 0.8% 41.3%, 3.8% 36.2%, 8.9% 32.3%, 12.7% 28.5%, 14.1% 23.3%, 14.9% 16.9%, 17.9% 11.7%, 23.5% 9.7%, 29.9% 10.0%, 35.3% 9.6%, 39.7% 6.4%, 44.4% 2.1%); transform: rotate(0deg); }
@@ -196,10 +194,28 @@ html:root[data-style="material"] .spinner { width: 26px; height: 26px; border: 0
 html:root[data-style="material"] #app .float-bar:not([hidden]) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 32px; box-shadow: var(--hig-shadow-pop); }
 html:root[data-style="material"] #app .float-bar .btn.quiet { color: var(--m3-on-primary-container); }
 
-/* Cartões, janelas, menus e avisos */
-html:root[data-style="material"] :is(.card, .list, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); box-shadow: 0 0 0 1px var(--m3-outline-variant); }
-html:root[data-style="material"] :is(.card, dialog) :is(.card, .list, .tile, .mini-tile) { background: var(--m3-surface-container); box-shadow: none; }
-html:root[data-style="material"] :is(.home-recent .list, .mini-tile) { border-radius: 16px; }
+/* Cartões claros sobre o fundo colorido, com cantos grandes e um contorno que quase não aparece.
+   A mistura de cor fica numa variável: até o Chrome 113, dentro de box-shadow ou border ela sairia na cor do texto. */
+html:root[data-style="material"] :is(.card, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .phone-card, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); --edge: color-mix(in srgb, var(--hig-separator) 45%, transparent); box-shadow: 0 0 0 1px var(--edge); }
+html:root[data-style="material"][data-high-contrast] :is(.card, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .phone-card) { box-shadow: 0 0 0 1px var(--hig-separator); }
+/* Listas: cada linha é uma peça, com um respiro no lugar do traço. */
+html:root[data-style="material"] .list { background: transparent; box-shadow: none; display: grid; gap: 3px; }
+html:root[data-style="material"] .list > * { background: var(--m3-surface-low); border-radius: 4px; }
+html:root[data-style="material"] .list > * + *, html:root[data-style="material"] .list > button.list-row + button.list-row { border-top: 0; }
+html:root[data-style="material"] .list > :first-child { border-start-start-radius: 24px; border-start-end-radius: 24px; }
+html:root[data-style="material"] .list > :last-child { border-end-start-radius: 24px; border-end-end-radius: 24px; }
+html:root[data-style="material"] .list > .list-row.clickable:hover { background: color-mix(in srgb, var(--m3-surface-low) 95%, var(--m3-on-surface)); }
+html:root[data-style="material"] .list > .list-row.clickable:active { background: color-mix(in srgb, var(--m3-surface-low) 88%, var(--m3-primary)); }
+html:root[data-style="material"] #app .settings-group > .list { padding: 0; }
+html:root[data-style="material"] #app .settings-group > .list > * { padding: 14px 18px; border-top: 0; }
+/* com botões soltos no meio, o grupo é um cartão só */
+html:root[data-style="material"] #app .settings-group > .list:has(> .btn) { gap: 12px; padding: 16px 18px; border-radius: 24px; background: var(--m3-surface-low); justify-items: start; }
+html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > :not(.btn) { padding: 0; background: none; width: 100%; }
+html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > .btn { border-radius: 999px; margin: 0; padding: 0 22px; }
+html:root[data-style="material"] :is(.card, dialog) :is(.card, .tile, .mini-tile), html:root[data-style="material"] :is(.card, dialog) .list > * { background: var(--m3-surface-container); box-shadow: none; }
+html:root[data-style="material"] :is(.card, dialog) .list { background: transparent; }
+html:root[data-style="material"] #app .roster-card .list { border-radius: 24px; overflow: visible; }
+html:root[data-style="material"] #app .roster-card .list-row + .list-row { border-top: 0; }
 html:root[data-style="material"] dialog { border-radius: 28px; background: var(--m3-surface-high); }
 html:root[data-style="material"] #app .menu-list > .btn { color: var(--m3-on-surface); border-radius: 12px; padding-inline: 14px; }
 html:root[data-style="material"] #app .menu-list > .btn.danger { color: var(--m3-error); }
@@ -207,22 +223,43 @@ html:root[data-style="material"] :is(.menu-pop, .menu-list) { border-radius: 16p
 html:root[data-style="material"] .search-item[aria-selected="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] .search-item[aria-selected="true"] .search-kind { color: inherit; }
 html:root[data-style="material"] .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--m3-on-surface); color: var(--m3-surface); border-radius: 8px; }
-html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(14px * var(--font-scale, 1)); font-weight: 500; color: var(--m3-primary); }
-html:root[data-style="material"] #app .hero-card { border-radius: 28px; color: var(--m3-on-primary-container); }
-html:root[data-style="material"] #app .hero-card .btn.secondary { background: transparent; color: var(--m3-on-primary-container); border: 1px solid var(--m3-outline); }
-html:root[data-style="material"] #app #tab-turma .page-head .menu-btn { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
-html:root[data-style="material"] #app .hero-card .chip { background: color-mix(in srgb, var(--m3-surface-low) 70%, transparent); color: var(--m3-on-surface); }
+html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(15px * var(--font-scale, 1)); font-weight: 700; color: var(--m3-on-surface-variant); }
+html:root[data-style="material"] #app :is(#tab-turma .page-head .menu-btn, .menu > summary.more-btn) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+html:root[data-style="material"] .settings-home { gap: 26px; }
+html:root[data-style="material"] .settings-row { min-height: 68px; }
+html:root[data-style="material"] .settings-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: none; }
+
+/* Início: o próximo passo em cor cheia, com o ícone do Atlas sobre a flor, e os números em blocos coloridos. */
+html:root[data-style="material"] #app .hero-card { border-radius: 32px; color: var(--m3-on-primary-container); isolation: isolate; }
+html:root[data-style="material"] #app .hero-card:has(.hero-art)::after { content: ''; position: absolute; z-index: -1; top: -14px; right: -12px; width: 128px; height: 128px; background: var(--m3-tertiary-container); -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .hero-card .btn.secondary { background: var(--m3-surface-low); color: var(--m3-on-surface); }
+html:root[data-style="material"] #app .hero-card .chip { background: var(--m3-surface-low); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .hero-art { filter: none; }
-/* Configurações: ícones de uma cor só, no tom do tema */
-html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 0; clip-path: var(--m3-cookie); background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
+html:root[data-style="material"] #app .home .mini-tile { border-radius: 24px; padding: 16px; box-shadow: none; }
+html:root[data-style="material"] #app .home .mini-tile.tone-blue { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] #app .home .mini-tile.tone-yellow { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+html:root[data-style="material"] #app .home .mini-tile.tone-violet { background: var(--m3-surface-high); color: var(--m3-on-surface); }
+html:root[data-style="material"] #app .home .mini-tile :is(.mini-label, .mini-sub) { color: inherit; }
+html:root[data-style="material"] #app .home .mini-value { font-weight: 800; font-size: calc(32px * min(var(--font-scale, 1), 1.15)); }
+html:root[data-style="material"] #app .home-recent { gap: 12px; }
+html:root[data-style="material"] #app .home-recent .headline { font-size: calc(20px * var(--font-scale, 1)); font-weight: 800; }
+html:root[data-style="material"] .home-recent .list-row { min-height: 68px; }
+html:root[data-style="material"] #app .phone-card { border-radius: 32px; }
+html:root[data-style="material"] .phone-icon { width: 56px; height: 56px; border-radius: 0; background: var(--m3-primary-container); color: var(--m3-on-primary-container); clip-path: var(--m3-cookie); }
+html:root[data-style="material"] .phone-card.on .phone-icon { background: var(--m3-primary); color: var(--m3-on-primary); }
+html:root[data-style="material"] .phone-address { font-weight: 800; }
+
+/* O número da tela (alunos, provas, questões) numa flor, ao lado do título. */
+html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 76px; height: 76px; margin: -14px 0; background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); font-family: var(--hig-font-display); font-size: 20px; font-weight: 800; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .page-count.long { font-size: 15px; }
 
 /* Barra lateral (gaveta de navegação) */
 html:root[data-style="material"] #app .rail { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0 28px 28px 0; }
 html:root[data-style="material"] #app .rail .rail-tabs button, html:root[data-style="material"] #app .rail-item, html:root[data-style="material"] #app .droplet { border-radius: 999px; }
 html:root[data-style="material"] #app .rail svg { color: currentColor; }
 html:root[data-style="material"] #app .rail .rail-tabs button { color: var(--m3-on-surface-variant); }
-html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"], html:root[data-style="material"] #app .rail-item.active { color: var(--m3-on-secondary-container); }
-html:root[data-style="material"] #app .droplet { transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s, height 0.25s, opacity 0.15s; }
+html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"], html:root[data-style="material"] #app .rail-item.active { color: var(--m3-on-primary-container); font-weight: 700; }
+html:root[data-style="material"] #app .droplet { transition: transform 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), width 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.15s; }
 html:root[data-style="material"] #app .topbar::before { background: var(--m3-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-container); }
 
@@ -231,7 +268,7 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   html:root[data-style="material"] { --tabbar-h: 80px; }
   html:root[data-style="material"] #exam .q-nav { inset: auto 0 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; background: var(--m3-surface-container); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   html:root[data-style="material"] #exam #help-button { bottom: calc(8px + env(safe-area-inset-bottom)); }
-  html:root[data-style="material"] #app .rail { inset: auto 0 0; width: auto; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0; border-radius: 0; background: var(--m3-surface-container); pointer-events: auto; }
+  html:root[data-style="material"] #app .rail { inset: auto 0 0; width: auto; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0; border-radius: 0; background: var(--m3-surface-low); pointer-events: auto; }
   html:root[data-style="material"] #app .rail :is(.tabs-wrap, .rail-search) { background: none; box-shadow: none; border-radius: 0; }
   html:root[data-style="material"] #app .rail .tabs-wrap { flex: 4 1 0; padding: 0; }
   html:root[data-style="material"] #app .rail .rail-search { flex: 1 1 0; width: auto; }
@@ -240,10 +277,10 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   }
   html:root[data-style="material"] #app .rail .rail-search span { display: block; }
   html:root[data-style="material"] #app .rail svg { width: 24px; height: 24px; }
-  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-on-surface); }
-  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-secondary-container); }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] { color: var(--m3-primary); font-weight: 700; }
+  html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"] svg { color: var(--m3-on-primary-container); }
   html:root[data-style="material"] #app .droplet { background: none; box-shadow: none; border-radius: 0; }
-  html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 12px; width: 56px; height: 32px; margin-left: -28px; border-radius: 999px; background: var(--m3-secondary-container); }
+  html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 12px; width: 60px; height: 32px; margin-left: -30px; border-radius: 999px; background: var(--m3-primary-container); }
   html:root[data-style="material"] #app .round-btn { background: transparent; }
   html:root[data-style="material"] .split > .btn { padding-inline: 16px 14px; }
   html:root[data-style="material"] #app .split > .menu > summary.btn { min-width: 44px; }
@@ -252,12 +289,14 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   html:root[data-style="material"] #app .exam-actions.has-fab { display: none; }
   html:root[data-style="material"] #app .fab { display: block; position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); z-index: 35; }
   html:root[data-style="material"] #app :has(#bank-selection:not([hidden])) > .fab { display: none; }
-  html:root[data-style="material"] #app .fab-btn { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 16px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: var(--hig-shadow-pop) !important; transition: border-radius 0.35s var(--m3-spring), background 0.2s, color 0.2s; }
-  html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { border-radius: 28px; background: var(--m3-primary); color: var(--m3-on-primary); }
-  html:root[data-style="material"] .fab-plus { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat; transition: transform 0.35s var(--m3-spring); }
+  html:root[data-style="material"] #app .fab-btn { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 18px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: var(--hig-shadow-pop) !important; }
+  html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { background: var(--m3-primary); color: var(--m3-on-primary); }
+  html:root[data-style="material"] .fab-plus { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat; transition: transform 0.28s var(--m3-ease); }
   html:root[data-style="material"] .fab .menu[open] .fab-plus { transform: rotate(135deg); }
   html:root[data-style="material"] .fab .menu[open]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.4); }
   html:root[data-style="material"] #app .fab .menu-list { display: grid; justify-items: end; gap: 6px; padding: 0 0 12px; background: none; box-shadow: none; overflow: visible; }
-  html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 500; }
+  html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 700; }
+  html:root[data-style="material"] #app .page-title { font-size: calc(36px * var(--font-scale, 1)); }
+  html:root[data-style="material"] #app .topbar-inner { align-items: center; }
   html:root[data-style="material"] #app::after { content: none; }
 }

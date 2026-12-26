@@ -273,10 +273,15 @@ html:root .btn {
   color: var(--on-accent);
   box-shadow: none;
   transform: none;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
 html:root .btn:hover { background: var(--hig-tint-press-fill, var(--hig-tint-fill)); filter: brightness(0.94); transform: none; text-decoration: none; }
-html:root .btn:active { opacity: 0.7; filter: none; }
+html:root .btn:active { opacity: 0.8; filter: none; }
+/* Ao toque, a peça só afunda um pouco: a forma nunca muda (redondo continua redondo). */
+@media (prefers-reduced-motion: no-preference) {
+  html:root :is(.btn, .chip-toggle, .segmented button, .round-btn, .rail-search, button.mini-tile, button.tile):active:not(:disabled) { transform: scale(0.97); }
+  html:root :is(.chip-toggle, .segmented button, .round-btn, .rail-search, button.mini-tile, button.tile) { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, color 0.18s ease; }
+}
 html:root .btn:disabled, html:root .btn[aria-disabled="true"] { opacity: 0.35; }
 html:root .btn.secondary, html:root #app .btn.secondary { background: var(--hig-fill-3); color: var(--accent-ink); border: 0; }
 html:root .btn.secondary:hover, html:root #app .btn.secondary:hover { filter: none; background: var(--hig-fill-2); }
@@ -366,6 +371,18 @@ html:root .search-kind { color: var(--text-2); background: var(--hig-fill-3); }
   }
   html:root .search-dialog { margin-top: auto; }
 }
+
+/* Janelas chegam com calma: o alerta cresce de leve no centro, a folha sobe da beirada. A saída é imediata. */
+@media (prefers-reduced-motion: no-preference) {
+  html:root dialog[open] { animation: atlas-dialog 0.3s cubic-bezier(0.05, 0.7, 0.1, 1); }
+  html:root dialog[open]::backdrop { animation: atlas-fade 0.24s ease-out; }
+  @media (max-width: 720px) {
+    html:root dialog[open]:is(.welcome-dialog, .search-dialog, .atlas-bank-editor, .atlas-descriptor-editor, .action-dialog) { animation: atlas-sheet 0.42s cubic-bezier(0.32, 0.72, 0, 1); }
+  }
+}
+@keyframes atlas-dialog { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@keyframes atlas-sheet { from { transform: translateY(100%); } }
+@keyframes atlas-fade { from { opacity: 0; } }
 
 /* Menus "⋯" e "Mais ações": cartão flutuante com linhas de 44 px no toque. */
 html:root :is(.menu-pop, .menu-list) { background: var(--glass-pop); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 0; border-radius: 20px; box-shadow: var(--glass-shadow); padding: 8px; }
@@ -476,6 +493,7 @@ html:root :is(.style-choice, .icon-choice) button[aria-checked="true"] { border-
 #app .settings-group > .list > :is(.style-choice, .icon-choice) { padding: 12px; }
 #app .settings-group > .list > .segmented { padding: 4px; margin: 10px 12px; }
 #app .settings-group > .list > * + * { border-top: 0.5px solid var(--line); }
+#app .settings-group > .list > .btn { margin: 4px 0 14px; padding: 0 20px; border-top: 0; }
 #app .roster-card .list, #app .sge-job .list { border: 0; box-shadow: none; border-radius: 0; background: transparent; overflow: visible; }
 #app .roster-card .list-row + .list-row { border-top: 0.5px solid var(--line); }
 #app #tab-prova h1.title, #app #tab-descritores h1.title { display: none; }
@@ -514,7 +532,7 @@ html:root #app .rail .rail-tabs button, html:root #app .rail-item {
 html:root #app .droplet {
   position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 14px; opacity: 0; pointer-events: none;
   background: var(--glass-drop); box-shadow: var(--glass-drop-shadow);
-  transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.45, 1), width 0.3s ease, height 0.3s ease, opacity 0.15s;
+  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), width 0.42s cubic-bezier(0.32, 0.72, 0, 1), height 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s;
 }
 html:root #app .droplet.on { opacity: 1; }
 html:root #app .rail svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
@@ -651,6 +669,23 @@ html:root .qr { border: 0; border-radius: 12px; }
   html:root #app .hero-card:has(.hero-art) h2 { padding-right: 60px; }
   html:root #app .page-head { flex-wrap: nowrap; }
 }
+
+/* Aplicativo do celular: ligar o Atlas e atualizar, no alto do Início (src/professor/phone.js). */
+html:root #app .phone-card { display: grid; gap: 16px; padding: 20px; border-radius: 28px; background: var(--surface); }
+html:root .phone-head { display: flex; align-items: center; gap: 14px; }
+html:root .phone-head .grow { display: grid; gap: 2px; min-width: 0; }
+html:root .phone-icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--hig-tint-soft); color: var(--accent); transition: background-color 0.3s ease, color 0.3s ease; }
+html:root .phone-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+html:root .phone-card.on .phone-icon { background: var(--tone-green); color: var(--hig-green-ink); }
+html:root .phone-card.waiting .phone-icon { background: var(--tone-yellow); color: var(--hig-orange-ink); }
+html:root .phone-power { width: 100%; }
+html:root #app .phone-connect { justify-self: center; margin: -8px 0 -10px; }
+html:root .phone-address { font-family: var(--hig-font-rounded); font-size: calc(clamp(22px, 7.2vw, 30px) * min(var(--font-scale, 1), 1.15)); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; }
+html:root .phone-actions { gap: 8px; }
+html:root .phone-actions .btn { flex: 1 1 auto; }
+html:root .phone-update .progress { height: 6px; }
+/* O número da tela, ao lado do título: só no estilo Material 3 (material.css). */
+.page-count { display: none; }
 
 /* ---------- 6b. Telas de trabalho: Prova, Resultados e Banco ---------- */
 /* Cabeçalho comum: escolher a prova (ou buscar) à esquerda, ações à direita, uma só principal. */

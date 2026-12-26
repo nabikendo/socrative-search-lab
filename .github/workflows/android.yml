@@ -104,6 +104,10 @@ jobs:
           npm run build
           bash scripts/android-prepare.sh x86_64
           ATLAS_VERSION_NAME=$(node -p "require('./package.json').version") gradle -p android testDebugUnitTest assembleDebug --no-daemon
+          # uma versão mais nova, com a mesma assinatura, para o teste da atualização dentro do app
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/atlas.apk"
+          ATLAS_VERSION_NAME=99.0.0 ATLAS_VERSION_CODE=99 gradle -p android assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/atlas-novo.apk"
       - name: Ativar a aceleração do emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -116,9 +120,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            bash scripts/android-emulator-test.sh android/app/build/outputs/apk/debug/app-debug.apk
-            bash scripts/android-update-test.sh android/app/build/outputs/apk/debug/app-debug.apk
-            bash scripts/android-settings-test.sh android/app/build/outputs/apk/debug/app-debug.apk
+            falhou=0; for teste in emulator update settings; do echo "=== $teste"; bash "scripts/android-$teste-test.sh" "$RUNNER_TEMP/atlas.apk" "$RUNNER_TEMP/atlas-novo.apk" || falhou=1; done; exit $falhou
       - uses: actions/upload-artifact@v4
         if: always()
         with:

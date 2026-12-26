@@ -117,7 +117,7 @@ h1, h2, h3, .title, .title-m, .headline, .display { letter-spacing: -0.02em; }
 
 /* botões: pílulas suaves */
 .btn { border-radius: 999px; font-weight: 600; }
-.btn:not(.secondary):not(.quiet):not(.danger) { background: var(--hig-tint-fill, var(--accent)); color: var(--on-accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent); }
+.btn:not(.secondary):not(.quiet):not(.danger) { background: var(--hig-tint-fill, var(--accent)); color: var(--on-accent); --edge: color-mix(in srgb, var(--accent) 32%, transparent); box-shadow: 0 6px 18px var(--edge); }
 .btn:not(.secondary):not(.quiet):not(.danger):hover { background: var(--hig-tint-fill, var(--accent-press)); }
 .btn.secondary { background: var(--surface-solid); color: var(--text); border: 1px solid var(--line); }
 .btn.quiet { color: var(--accent); }
@@ -143,7 +143,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid color-mix(in srgb
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0;
 }
 #app .rail-brand { display: grid; place-items: center; text-decoration: none; margin-bottom: 8px; }
-#app .rail-brand .atlas-brand-icon { width: 42px; height: 42px; border-radius: 14px; font-size: 22px; background: linear-gradient(135deg, var(--accent), #4cc3ff); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
+#app .rail-brand .atlas-brand-icon { width: 42px; height: 42px; border-radius: 14px; font-size: 22px; background: linear-gradient(135deg, var(--accent), #4cc3ff); color: #fff; display: grid; place-items: center; --edge: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 8px 20px var(--edge); }
 #app .rail .tabs-wrap { flex: 1; width: 100%; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 #app .rail .rail-tabs { display: flex; flex-direction: column; gap: 6px; background: none; border: 0; padding: 0 8px; }
 #app .rail .rail-tabs button, #app .rail-item {
@@ -239,7 +239,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid color-mix(in srgb
 .hero-actions { gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--accent); background: color-mix(in srgb, var(--surface-solid) 80%, transparent); }
 .hero-card.live .chip { color: var(--ok); }
-.hero-art { flex: none; width: 120px; height: 120px; border-radius: 40px; display: grid; place-items: center; font-size: 60px; color: #fff; background: radial-gradient(circle at 35% 30%, #b9adff, var(--accent) 60%, #4c3be0); box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.14), 0 18px 40px color-mix(in srgb, var(--accent) 38%, transparent); transform: rotate(-8deg); }
+.hero-art { flex: none; width: 120px; height: 120px; border-radius: 40px; display: grid; place-items: center; font-size: 60px; color: #fff; background: radial-gradient(circle at 35% 30%, #b9adff, var(--accent) 60%, #4c3be0); --edge: color-mix(in srgb, var(--accent) 38%, transparent); box-shadow: inset 0 -10px 24px rgba(0, 0, 0, 0.14), 0 18px 40px var(--edge); transform: rotate(-8deg); }
 @media (max-width: 560px) { .hero-art { width: 76px; height: 76px; font-size: 38px; border-radius: 26px; } .hero-card { padding: 20px; } }
 
 .ring { position: relative; width: 128px; height: 128px; flex: none; display: grid; place-items: center; }
@@ -412,7 +412,7 @@ button:disabled { cursor: not-allowed; }
 .enem-booklet { flex-wrap: wrap; }
 .enem-booklet .stack-xs { white-space: nowrap; }
 .enem-booklet .badge { margin-left: auto; }
-.enem-dot { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
+.enem-dot { width: 22px; height: 22px; border-radius: 50%; flex: none; --edge: color-mix(in srgb, var(--text) 22%, transparent); border: 1px solid var(--edge); }
 .dot-azul { background: #2f6fe4; } .dot-amarelo { background: #f2c230; } .dot-branco { background: #fff; } .dot-rosa { background: #ef7fae; } .dot-cinza { background: #9aa0a6; } .dot-verde { background: #2fa866; }
 .enem-theme { font-size: 18px; font-weight: 650; line-height: 1.4; margin: 0; }
 .enem-toolbar { flex-wrap: wrap; gap: 12px; }

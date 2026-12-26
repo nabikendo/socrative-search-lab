@@ -2,7 +2,9 @@
 // Uso: node scripts/android-pagina.mjs <porta do adb forward> '<expressão>'
 const [port, expression] = process.argv.slice(2);
 const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-const page = pages.find((item) => item.type === 'page' && item.url.startsWith('http'));
+const open = pages.filter((item) => item.type === 'page' && item.url.startsWith('http'));
+// com duas telas abertas (o Início e, por cima, o Atlas de outro aparelho), vale a que está à vista
+const page = open.find((item) => /"visible":true/.test(item.description)) ?? open[0];
 if (!page) throw new Error('nenhuma página aberta no app');
 const socket = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('sem conexão com a página')); });
