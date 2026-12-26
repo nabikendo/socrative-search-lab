@@ -168,3 +168,15 @@ test('borda do vidro é uma sombra interna, sem degradê recortado em cápsula',
   for (const rim of rims) assert.match(rim, /^--glass-rim: inset 0 0 0 1px /);
   assert.doesNotMatch(css, /mask-composite|background: var\(--glass-rim\)/);
 });
+
+test('as cores do Material 3 no app Android são as mesmas da página, no claro e no escuro', () => {
+  const css = fs.readFileSync(new URL('../src/styles/material.css', import.meta.url), 'utf8');
+  const java = fs.readFileSync(new URL('../android/app/src/main/java/br/com/atlas/provas/Palette.java', import.meta.url), 'utf8');
+  const roles = [...java.match(/ROLES = \{([^}]+)\}/)[1].matchAll(/"([a-z-]+)"/g)].map((match) => match[1]);
+  for (const [name, selector] of [['LIGHT', 'html:root[data-style="material"] {'], ['DARK', 'html:root[data-style="material"][data-theme="dark"] {']]) {
+    const colors = [...java.match(new RegExp(`${name} = \\{([^}]+)\\}`))[1].matchAll(/0xFF([0-9A-F]{6})/g)].map((match) => `#${match[1].toLowerCase()}`);
+    const start = css.indexOf(selector); const block = css.slice(start, css.indexOf('}', start));
+    assert.equal(colors.length, roles.length);
+    roles.forEach((role, i) => assert.equal(block.match(new RegExp(`--m3-${role}: (#[0-9a-f]{6});`))?.[1], colors[i], `${name} ${role}`));
+  }
+});

@@ -10,8 +10,8 @@ public class PaletteTest {
     @Test public void coresEmJson() throws Exception {
         JSONObject roles = Palette.roles(Palette.LIGHT);
         assertEquals(Palette.ROLES.length, roles.length());
-        assertEquals("#005cbb", roles.getString("primary"));
-        assertEquals("#c4c6d0", roles.getString("outline-variant"));
+        assertEquals("#1159ad", roles.getString("primary"));
+        assertEquals("#b9cbe2", roles.getString("outline-variant"));
     }
 
     @Test public void mistura() {

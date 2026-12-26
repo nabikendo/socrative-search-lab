@@ -44,6 +44,15 @@ print("escuro" if sum(d[o:o+3])<200 else "claro")')
   done
   echo "FALHOU: a tela está no $got, devia estar no $1"; shot falha; return 1
 }
+# Por que o app fechou, segundo o próprio Android. Dá certo só num caso: o navegador embutido usa as fontes do Google
+# Play Services e, quando esse serviço reinicia (o emulador faz isso logo depois de ligar), o Android fecha o app junto.
+closed_by_play_services() {
+  adb shell pidof "$PKG" >/dev/null && return 1 # aberto
+  local why; why=$(adb shell dumpsys activity exit-info "$PKG" | grep -A3 "process=$PKG " | head -4 || true)
+  echo "--- o app está fechado. Motivo dado pelo Android:"; echo "${why:-nenhum}"
+  grep -q 'depends on provider com.google.android.gms/.fonts' <<< "$why" && { echo "aviso: o Android fechou o app porque o Google Play Services reiniciou"; return 0; }
+  adb logcat -d -b crash | tail -40; return 1
+}
 page() { # avalia JavaScript na página à vista no app
   local app; app=$(adb shell pidof "$PKG" | tr -d '\r')
   adb forward tcp:9333 "localabstract:webview_devtools_remote_$app" >/dev/null
