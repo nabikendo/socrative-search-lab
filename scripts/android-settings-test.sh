@@ -169,6 +169,17 @@ sleep 2
 shot ajustes-14-material-e-icone
 icon_is .IconeGlobo
 healthy && echo "ok: o Atlas continuou ligado" || { echo "FALHOU: trocar o ícone desligou o Atlas"; exit 1; }
+# o Android só fecha as telas da entrada desligada segundos depois: volta logo pelo ícone novo, e a tela tem de continuar lá
+open_icon() { adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$PKG/$ENTRY" >/dev/null; }
+open_icon
+wait_for "Ícone do app"
+sleep 15
+wait_for "Ícone do app"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+open_icon
+wait_for "Ícone do app"
+echo "ok: trocar o ícone não fechou o Atlas"
 home
 shot ajustes-15-inicio-material
 address 127.0.0.1:8080

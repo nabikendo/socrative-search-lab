@@ -27,11 +27,20 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Porta invisível dos ícones: abre a tela inicial na tarefa dela e some (EntryActivity.java). -->
+        <activity
+            android:name=".EntryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Uma entrada na lista de apps por ícone; só uma fica ligada (AppIcon.java). A primeira é a do ícone padrão
              e guarda o nome antigo da tela inicial, para os atalhos já criados continuarem abrindo o Atlas. -->
         <activity-alias
             android:name=".MainActivity"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
@@ -43,7 +52,7 @@
         </activity-alias>
         <activity-alias
             android:name=".IconeGlobo"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_globo"
@@ -55,7 +64,7 @@
         </activity-alias>
         <activity-alias
             android:name=".IconeAurora"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_aurora"
@@ -67,7 +76,7 @@
         </activity-alias>
         <activity-alias
             android:name=".IconeLupa"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_lupa"
@@ -79,7 +88,7 @@
         </activity-alias>
         <activity-alias
             android:name=".IconeCoruja"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_coruja"
@@ -91,7 +100,7 @@
         </activity-alias>
         <activity-alias
             android:name=".IconeTsuru"
-            android:targetActivity=".AppActivity"
+            android:targetActivity=".EntryActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_tsuru"

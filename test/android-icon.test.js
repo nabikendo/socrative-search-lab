@@ -48,10 +48,14 @@ test('Android: uma entrada por ícone na lista de apps, e só a do padrão come�
     assert.equal(index === 0, id === DEFAULT_ICON, 'o padrão vem primeiro');
     assert.equal(entry.on, String(id === DEFAULT_ICON), id);
     assert.equal(entry.icon, id === DEFAULT_ICON ? 'ic_launcher' : `ic_${id}`);
-    assert.match(entry.tag, /android:targetActivity="\.AppActivity"/);
+    // aberta direto pela entrada, a tela do Atlas se fechava segundos depois de trocar o ícone
+    assert.match(entry.tag, /android:targetActivity="\.EntryActivity"/);
     assert.match(entry.body, /android\.intent\.category\.LAUNCHER/);
   }
   assert.equal(manifest.match(/category\.LAUNCHER/g).length, APP_ICONS.length, 'nenhuma outra tela aparece na lista de apps');
+  const door = manifest.match(/<activity\s+android:name="\.EntryActivity"[^>]*>/)[0];
+  for (const rule of ['taskAffinity=""', 'noHistory="true"', 'excludeFromRecents="true"']) assert.ok(door.includes(`android:${rule}`), rule);
+  assert.match(java('EntryActivity'), /new Intent\(this, AppActivity\.class\)[\s\S]*FLAG_ACTIVITY_NEW_TASK[\s\S]*finish\(\);/);
   // a entrada padrão pode estar desligada: o app abre a própria tela inicial pela classe de verdade
   for (const name of ['AtlasServer', 'SettingsActivity', 'WebActivity', 'Updater', 'HigActivity']) assert.doesNotMatch(java(name), /MainActivity\.class/, name);
   const list = (source, field) => [...source.split(`String[] ${field} = {`)[1].split('}')[0].matchAll(/"(\w+)"/g)].map((match) => match[1]);

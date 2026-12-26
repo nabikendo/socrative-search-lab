@@ -6,7 +6,8 @@ import android.content.pm.PackageManager;
 
 /**
  * Ícone do Atlas na tela inicial do aparelho. Cada ícone é uma entrada do manifesto; só a escolhida fica ligada.
- * Desligar a entrada por onde o app foi aberto fecha a tela dele, então a troca só acontece quando a pessoa sai do app.
+ * A troca acontece quando a pessoa sai do app, porque alguns aparelhos refazem a tela inicial na hora. As entradas passam
+ * por EntryActivity, então desligar a antiga não fecha o Atlas.
  */
 final class AppIcon {
     /** Os mesmos de shared/app-icons.js, na mesma ordem; o primeiro é o padrão. */
