@@ -1,6 +1,9 @@
 // Movimento do painel: a tela que chega desliza pouco e aparece; a anterior só dá lugar. Curvas e tempos do Material 3
 // ("emphasized decelerate"), usados nos dois estilos. Quem pede menos movimento no aparelho não vê nada disto.
 export const ARRIVE = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
+// No estilo Material 3, o que muda de lugar passa um pouco do ponto e volta, como uma mola.
+const SPRING = 'cubic-bezier(0.38, 1.21, 0.22, 1)';
+const springy = () => document.documentElement.dataset.style === 'material';
 const DURATION = 340;
 const STEP = 32; // atraso entre um bloco e o seguinte
 const STAGGERED = 7; // do oitavo em diante, entram juntos
@@ -57,6 +60,11 @@ export function swapText(el, text, { x = 0 } = {}) {
   if (!still()) el.animate([{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: ARRIVE });
 }
 
+/** O número da tela aparece girando de leve, com uma mola: o único momento de festa do estilo Material 3. */
+export function bloom(el) {
+  if (!still() && springy()) el.animate([{ opacity: 0, transform: 'scale(0.6) rotate(-45deg)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: SPRING });
+}
+
 /** Menus crescem a partir do botão, e o que estava recolhido aparece descendo. Só ao toque: refazer a tela não repete. */
 export function revealDetails() {
   document.addEventListener('click', (event) => {
@@ -66,13 +74,13 @@ export function revealDetails() {
       if (!details.open) return;
       const [, ...content] = details.children;
       if (details.closest('.fab')) {
-        [...(content[0]?.children ?? [])].reverse().forEach((el, index) => el.animate([{ opacity: 0, transform: 'translateY(16px) scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: index * 28, easing: ARRIVE, fill: 'backwards' }));
+        [...(content[0]?.children ?? [])].reverse().forEach((el, index) => el.animate([{ opacity: 0, transform: 'translateY(16px) scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: springy() ? 460 : 260, delay: index * 28, easing: springy() ? SPRING : ARRIVE, fill: 'backwards' }));
         return;
       }
       const isMenu = details.matches('.menu, .kebab');
       for (const el of content) {
         if (isMenu) el.style.transformOrigin = el.getBoundingClientRect().top < details.getBoundingClientRect().top ? 'bottom center' : 'top center';
-        el.animate([{ opacity: 0, transform: isMenu ? 'scale(0.92)' : 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: isMenu ? 200 : 260, easing: ARRIVE });
+        el.animate([{ opacity: 0, transform: isMenu ? 'scale(0.92)' : 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: isMenu ? (springy() ? 340 : 200) : 260, easing: isMenu && springy() ? SPRING : ARRIVE });
       }
     });
   });

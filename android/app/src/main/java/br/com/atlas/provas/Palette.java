@@ -20,8 +20,8 @@ final class Palette {
         "tertiary-container", "on-tertiary-container", "surface", "surface-low", "surface-container", "surface-high",
         "on-surface", "on-surface-variant", "outline", "outline-variant"};
     private static final int PRIMARY = 0, ON_PRIMARY = 1, SURFACE = 8, SURFACE_LOW = 9, ON_SURFACE = 12, ON_SURFACE_VARIANT = 13, OUTLINE = 14, OUTLINE_VARIANT = 15;
-    static final int[] LIGHT = {0xFF005CBB, 0xFFFFFFFF, 0xFFCFE3FF, 0xFF001B3F, 0xFFD6E4F5, 0xFF131C2B, 0xFFFAD8FD, 0xFF28132E, 0xFFEBF1FA, 0xFFFCFDFF, 0xFFF2F5FA, 0xFFDEE6F1, 0xFF1A1B1F, 0xFF44474E, 0xFF74777F, 0xFFC4C6D0};
-    static final int[] DARK = {0xFFABC7FF, 0xFF002F65, 0xFF24395C, 0xFFD7E3FF, 0xFF3E4759, 0xFFDAE2F9, 0xFF573E5C, 0xFFFAD8FD, 0xFF0D1017, 0xFF191C24, 0xFF20242D, 0xFF2C313C, 0xFFE3E2E6, 0xFFC4C6D0, 0xFF8E9099, 0xFF44474E};
+    static final int[] LIGHT = {0xFF1159AD, 0xFFFFFFFF, 0xFFD1E5FE, 0xFF001B3F, 0xFFBAD7FF, 0xFF00254F, 0xFFFAD8FD, 0xFF28132E, 0xFFE6F0FC, 0xFFFCFDFF, 0xFFEFF5FD, 0xFFD2E1F4, 0xFF171C22, 0xFF3F4854, 0xFF6D7784, 0xFFB9CBE2};
+    static final int[] DARK = {0xFFA5CAFF, 0xFF00305F, 0xFF1D4373, 0xFFD5E6FF, 0xFF28548C, 0xFFDBE9FF, 0xFF573E5C, 0xFFFAD8FD, 0xFF0B131E, 0xFF152131, 0xFF1B2A3D, 0xFF24374F, 0xFFE2E7EE, 0xFFBDC8D6, 0xFF8794A4, 0xFF33475F};
 
     private Palette() { }
 
@@ -30,6 +30,7 @@ final class Palette {
     }
 
     static int[] of(Context context, boolean dark) {
+        if (Build.VERSION.SDK_INT >= 34) return system(context, dark);
         if (Build.VERSION.SDK_INT >= 31) return wallpaper(context, dark);
         return dark ? DARK : LIGHT;
     }
@@ -75,6 +76,35 @@ final class Palette {
         return out;
     }
 
+    /**
+     * Do Android 14 em diante o aparelho dá os papéis prontos: são os mesmos que o EducLib usa, e os dois apps ficam
+     * iguais no mesmo celular. Botões usam o tom claro ("secondary"), destaques e ícones o mais forte ("primary").
+     */
+    @TargetApi(34)
+    private static int[] system(Context c, boolean dark) {
+        int[] ids = dark ? new int[] {
+            android.R.color.system_primary_dark, android.R.color.system_on_primary_dark,
+            android.R.color.system_secondary_container_dark, android.R.color.system_on_secondary_container_dark,
+            android.R.color.system_primary_container_dark, android.R.color.system_on_primary_container_dark,
+            android.R.color.system_tertiary_container_dark, android.R.color.system_on_tertiary_container_dark,
+            android.R.color.system_surface_container_lowest_dark, android.R.color.system_surface_container_dark,
+            android.R.color.system_surface_container_high_dark, android.R.color.system_surface_container_highest_dark,
+            android.R.color.system_on_surface_dark, android.R.color.system_on_surface_variant_dark,
+            android.R.color.system_outline_dark, android.R.color.system_outline_variant_dark
+        } : new int[] {
+            android.R.color.system_primary_light, android.R.color.system_on_primary_light,
+            android.R.color.system_secondary_container_light, android.R.color.system_on_secondary_container_light,
+            android.R.color.system_primary_container_light, android.R.color.system_on_primary_container_light,
+            android.R.color.system_tertiary_container_light, android.R.color.system_on_tertiary_container_light,
+            android.R.color.system_surface_container_light, android.R.color.system_surface_container_lowest_light,
+            android.R.color.system_surface_container_low_light, android.R.color.system_surface_container_highest_light,
+            android.R.color.system_on_surface_light, android.R.color.system_on_surface_variant_light,
+            android.R.color.system_outline_light, android.R.color.system_outline_variant_light};
+        int[] colors = new int[ids.length];
+        for (int i = 0; i < ids.length; i++) colors[i] = c.getColor(ids[i]);
+        return colors;
+    }
+
     @TargetApi(31)
     private static int[] wallpaper(Context c, boolean dark) {
         if (dark) {
@@ -85,7 +115,7 @@ final class Palette {
             return new int[] {
                 c.getColor(android.R.color.system_accent1_200), c.getColor(android.R.color.system_accent1_800),
                 c.getColor(android.R.color.system_accent1_700), c.getColor(android.R.color.system_accent1_100),
-                c.getColor(android.R.color.system_accent2_700), c.getColor(android.R.color.system_accent2_100),
+                mix(c.getColor(android.R.color.system_accent1_700), c.getColor(android.R.color.system_accent1_600), 0.5f), c.getColor(android.R.color.system_accent1_100),
                 c.getColor(android.R.color.system_accent3_700), c.getColor(android.R.color.system_accent3_100),
                 mix(mix(base, c.getColor(android.R.color.system_neutral1_1000), 0.55f), tint, 0.08f), mix(base, tint, 0.1f), mix(mix(base, above, 0.35f), tint, 0.1f), mix(above, tint, 0.15f),
                 c.getColor(android.R.color.system_neutral1_100), c.getColor(android.R.color.system_neutral2_200),
@@ -98,7 +128,7 @@ final class Palette {
         return new int[] {
             c.getColor(android.R.color.system_accent1_600), c.getColor(android.R.color.system_accent1_0),
             c.getColor(android.R.color.system_accent1_100), c.getColor(android.R.color.system_accent1_900),
-            c.getColor(android.R.color.system_accent2_100), c.getColor(android.R.color.system_accent2_900),
+            mix(tint, c.getColor(android.R.color.system_accent1_200), 0.4f), c.getColor(android.R.color.system_accent1_900),
             c.getColor(android.R.color.system_accent3_100), c.getColor(android.R.color.system_accent3_900),
             mix(base, tint, 0.25f), mix(top, c.getColor(android.R.color.system_neutral1_0), 0.5f), mix(top, base, 0.6f), mix(c.getColor(android.R.color.system_neutral1_100), tint, 0.35f),
             c.getColor(android.R.color.system_neutral1_900), c.getColor(android.R.color.system_neutral2_700),

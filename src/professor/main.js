@@ -13,7 +13,8 @@ import * as home from './home.js';
 import { maybeWelcome, showWelcome } from './welcome.js';
 import { selectSection } from './settings.js';
 import { initSearch } from './search.js';
-import { arrive, revealDetails, swapText } from '../lib/motion.js';
+import { arrive, bloom, revealDetails, swapText } from '../lib/motion.js';
+import { lens } from '../lib/lens.js';
 import { onPhone, pageReady } from './phone.js';
 
 // Chegou aqui = todos os módulos carregaram: tira o aviso "Carregando…" (se um módulo falhar, ele permanece visível).
@@ -108,6 +109,7 @@ function moveDroplet() {
   Object.assign(droplet.style, { width: `${on.offsetWidth}px`, height: `${on.offsetHeight}px`, transform: `translate(${on.offsetLeft}px, ${on.offsetTop}px)` });
 }
 new ResizeObserver(moveDroplet).observe($('.rail-tabs'));
+lens($('.rail .tabs-wrap'));
 phone.addEventListener('change', () => { if (current) { markTabs(current); drawHeader(current, shown.options); } });
 window.addEventListener('atlas:appearance-changed', moveDroplet);
 
@@ -199,7 +201,9 @@ window.addEventListener('atlas:goto', (event) => openTab(event.detail));
 window.addEventListener('atlas:count', ({ detail: { tab, value, label } }) => {
   if (tab !== current) return;
   const badge = $('#page-count');
+  const isNew = badge.hidden && value;
   badge.hidden = !value;
+  if (isNew) bloom(badge);
   badge.textContent = value > 9999 ? '9999+' : String(value);
   badge.classList.toggle('long', value > 999);
   badge.setAttribute('aria-label', label);

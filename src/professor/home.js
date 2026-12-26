@@ -26,12 +26,14 @@ export async function activate() {
   timer = setInterval(() => render().catch(() => {}), 8000);
 }
 
+// O mesmo anel, em onda: doze voltas em torno do círculo (só aparece no estilo Material 3).
+const WAVE = `M${Array.from({ length: 144 }, (_, i) => { const a = (i / 144) * 2 * Math.PI; const r = 34 + 1.9 * Math.sin(12 * a); return `${(40 + r * Math.cos(a)).toFixed(2)} ${(40 + r * Math.sin(a)).toFixed(2)}`; }).join('L')}Z`;
 function ring(value, total) {
   const pct = total ? Math.min(1, value / total) : 0;
   const r = 34; const c = 2 * Math.PI * r;
   const el = h('div', { class: 'ring', role: 'img', 'aria-label': `${value} de ${total} alunos entraram` });
   // SVG precisa do namespace próprio: montado por marcação com números calculados aqui (sem dados do usuário).
-  el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="ring-track"/><circle cx="40" cy="40" r="${r}" class="ring-value" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+  el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="ring-track"/><circle cx="40" cy="40" r="${r}" class="ring-value" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}"/><path d="${WAVE}" pathLength="100" class="ring-wave" stroke-dasharray="${pct ? Math.max(pct * 100, 0.1).toFixed(1) : 0} 200"${pct ? '' : ' visibility="hidden"'}/></svg>`;
   el.append(h('span', { class: 'ring-label' }, h('strong', {}, String(value)), h('small', {}, `de ${total}`)));
   return el;
 }

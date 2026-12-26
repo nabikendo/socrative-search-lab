@@ -4,64 +4,69 @@
  * nomes recebem as cores do papel de parede (theme.js › applyWallpaperColors). Sem vidro, sem desfoque. */
 
 html:root[data-style="material"] {
-  --m3-primary: #005cbb;             /* 5,7:1 na superfície */
+  --m3-primary: #1159ad;             /* 5,7:1 na superfície */
   --m3-on-primary: #ffffff;
-  --m3-primary-container: #cfe3ff;
+  --m3-primary-container: #d1e5fe;
   --m3-on-primary-container: #001b3f;
-  --m3-secondary-container: #d6e4f5;
-  --m3-on-secondary-container: #131c2b;
+  --m3-secondary-container: #bad7ff;
+  --m3-on-secondary-container: #00254f;
   --m3-tertiary-container: #fad8fd;
   --m3-on-tertiary-container: #28132e;
-  --m3-surface: #ebf1fa;
+  --m3-surface: #e6f0fc;
   --m3-surface-low: #fcfdff;
-  --m3-surface-container: #f2f5fa;
-  --m3-surface-high: #dee6f1;
-  --m3-on-surface: #1a1b1f;
-  --m3-on-surface-variant: #44474e;
-  --m3-outline: #74777f;
-  --m3-outline-variant: #c4c6d0;
+  --m3-surface-container: #eff5fd;
+  --m3-surface-high: #d2e1f4;
+  --m3-on-surface: #171c22;
+  --m3-on-surface-variant: #3f4854;
+  --m3-outline: #6d7784;
+  --m3-outline-variant: #b9cbe2;
   --m3-error: #ba1a1a;
 }
 html:root[data-style="material"][data-theme="dark"] {
-  --m3-primary: #abc7ff;
-  --m3-on-primary: #002f65;
-  --m3-primary-container: #24395c;
-  --m3-on-primary-container: #d7e3ff;
-  --m3-secondary-container: #3e4759;
-  --m3-on-secondary-container: #dae2f9;
+  --m3-primary: #a5caff;
+  --m3-on-primary: #00305f;
+  --m3-primary-container: #1d4373;
+  --m3-on-primary-container: #d5e6ff;
+  --m3-secondary-container: #28548c;
+  --m3-on-secondary-container: #dbe9ff;
   --m3-tertiary-container: #573e5c;
   --m3-on-tertiary-container: #fad8fd;
-  --m3-surface: #0d1017;
-  --m3-surface-low: #191c24;
-  --m3-surface-container: #20242d;
-  --m3-surface-high: #2c313c;
-  --m3-on-surface: #e3e2e6;
-  --m3-on-surface-variant: #c4c6d0;
-  --m3-outline: #8e9099;
-  --m3-outline-variant: #44474e;
+  --m3-surface: #0b131e;
+  --m3-surface-low: #152131;
+  --m3-surface-container: #1b2a3d;
+  --m3-surface-high: #24374f;
+  --m3-on-surface: #e2e7ee;
+  --m3-on-surface-variant: #bdc8d6;
+  --m3-outline: #8794a4;
+  --m3-outline-variant: #33475f;
   --m3-error: #ffb4ab;
 }
 @media (prefers-color-scheme: dark) {
   html:root[data-style="material"]:not([data-theme]) {
-    --m3-primary: #abc7ff;
-    --m3-on-primary: #002f65;
-    --m3-primary-container: #24395c;
-    --m3-on-primary-container: #d7e3ff;
-    --m3-secondary-container: #3e4759;
-    --m3-on-secondary-container: #dae2f9;
+    --m3-primary: #a5caff;
+    --m3-on-primary: #00305f;
+    --m3-primary-container: #1d4373;
+    --m3-on-primary-container: #d5e6ff;
+    --m3-secondary-container: #28548c;
+    --m3-on-secondary-container: #dbe9ff;
     --m3-tertiary-container: #573e5c;
     --m3-on-tertiary-container: #fad8fd;
-    --m3-surface: #0d1017;
-    --m3-surface-low: #191c24;
-    --m3-surface-container: #20242d;
-    --m3-surface-high: #2c313c;
-    --m3-on-surface: #e3e2e6;
-    --m3-on-surface-variant: #c4c6d0;
-    --m3-outline: #8e9099;
-    --m3-outline-variant: #44474e;
+    --m3-surface: #0b131e;
+    --m3-surface-low: #152131;
+    --m3-surface-container: #1b2a3d;
+    --m3-surface-high: #24374f;
+    --m3-on-surface: #e2e7ee;
+    --m3-on-surface-variant: #bdc8d6;
+    --m3-outline: #8794a4;
+    --m3-outline-variant: #33475f;
     --m3-error: #ffb4ab;
   }
 }
+
+/* Cartão principal do Início: a cor cheia do aplicativo. No escuro, o tom fechado, que não ofusca. */
+html:root[data-style="material"] { --m3-hero: var(--m3-primary); --m3-on-hero: var(--m3-on-primary); --m3-hero-button: var(--m3-surface-low); --m3-on-hero-button: var(--m3-primary); }
+html:root[data-style="material"][data-theme="dark"] { --m3-hero: var(--m3-primary-container); --m3-on-hero: var(--m3-on-primary-container); --m3-hero-button: var(--m3-primary); --m3-on-hero-button: var(--m3-on-primary); }
+@media (prefers-color-scheme: dark) { html:root[data-style="material"]:not([data-theme]) { --m3-hero: var(--m3-primary-container); --m3-on-hero: var(--m3-on-primary-container); --m3-hero-button: var(--m3-primary); --m3-on-hero-button: var(--m3-on-primary); } }
 
 /* Os nomes usados pelas telas passam a apontar para os papéis do Material. */
 html:root[data-style="material"]:not([data-presentation]) {
@@ -88,8 +93,8 @@ html:root[data-style="material"]:not([data-presentation]) {
   --hig-bar: var(--m3-surface-low);
   --hig-bar-solid: var(--m3-surface-low);
   --hig-thumb: var(--m3-secondary-container);
-  --hig-hero: var(--m3-primary-container);
-  --hig-hero-sub: var(--m3-on-primary-container);
+  --hig-hero: var(--m3-hero);
+  --hig-hero-sub: var(--m3-on-hero);
   --glass: var(--m3-surface-low);
   --glass-pop: var(--m3-surface-container);
   --glass-solid: var(--m3-surface-container);
@@ -98,6 +103,9 @@ html:root[data-style="material"]:not([data-presentation]) {
   --glass-shadow: 0 0 transparent;
   --glass-drop: var(--m3-primary-container);
   --glass-drop-shadow: none;
+  --fab-rim: 0 0 transparent; --tab-on: initial;
+  --btn-rim: none;
+  --btn-rim-soft: none;
   --hig-shadow-pop: 0 2px 6px 2px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.3);
   --hig-radius-card: 28px;
   --hig-radius-cell: 24px;
@@ -129,6 +137,11 @@ html:root[data-style="material"] .btn.quiet:is(:hover, :active), html:root[data-
 html:root[data-style="material"] .btn.danger, html:root[data-style="material"] #app .btn.danger:not(.quiet) { background: color-mix(in srgb, var(--m3-error) 12%, transparent); color: var(--hig-red-ink); }
 html:root[data-style="material"] .btn.danger:is(:hover, :active), html:root[data-style="material"] #app .btn.danger:not(.quiet):is(:hover, :active) { background: color-mix(in srgb, var(--m3-error) 20%, transparent); }
 html:root[data-style="material"] .btn.big { min-height: 56px; }
+/* Ao toque a peça afunda e volta com uma mola curta. A forma é sempre a mesma. */
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-style="material"] :is(.btn, .chip-toggle, .filter-chip, .filter-open, .segmented button, .round-btn, button.mini-tile, button.tile) { transition: transform 0.35s var(--m3-spring-fast), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
+  html:root[data-style="material"] :is(.btn, .chip-toggle, .filter-chip, .filter-open, .segmented button, .round-btn, button.mini-tile, button.tile):active:not(:disabled) { transform: scale(0.95); transition-duration: 0.12s; }
+}
 html:root[data-style="material"] .btn.sm { min-height: 36px; padding: 0 16px; }
 @media (pointer: coarse) { html:root[data-style="material"] .btn, html:root[data-style="material"] .btn.sm { min-height: 48px; } html:root[data-style="material"] .btn.big { min-height: 56px; } }
 
@@ -150,6 +163,8 @@ html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .swi
 /* Peças do Material 3 Expressive. Entram no lugar de controles que já existiam; o Liquid Glass não muda. */
 html:root[data-style="material"] {
   --m3-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m3-spring: cubic-bezier(0.38, 1.21, 0.22, 1); /* mola do Material 3 Expressive para o que muda de lugar */
+  --m3-spring-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9); /* e para o que responde ao toque */
   --m3-flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cellipse rx='14.5' ry='50' transform='rotate(0)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(45)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(90)'/%3E%3Cellipse rx='14.5' ry='50' transform='rotate(135)'/%3E%3Ccircle r='25'/%3E%3C/svg%3E");
   --m3-cookie: polygon(50.0% 0.0%, 55.6% 2.1%, 60.3% 6.4%, 64.7% 9.6%, 70.1% 10.0%, 76.5% 9.7%, 82.1% 11.7%, 85.1% 16.9%, 85.9% 23.3%, 87.3% 28.5%, 91.1% 32.3%, 96.2% 36.2%, 99.2% 41.3%, 98.2% 47.2%, 94.7% 52.6%, 92.4% 57.5%, 92.9% 62.8%, 94.3% 69.1%, 93.3% 75.0%, 88.7% 78.8%, 82.6% 80.7%, 77.7% 83.0%, 74.6% 87.4%, 71.7% 93.1%, 67.1% 97.0%, 61.1% 97.0%, 55.2% 94.5%, 50.0% 93.0%, 44.8% 94.5%, 38.9% 97.0%, 32.9% 97.0%, 28.3% 93.1%, 25.4% 87.4%, 22.3% 83.0%, 17.4% 80.7%, 11.3% 78.8%, 6.7% 75.0%, 5.7% 69.1%, 7.1% 62.8%, 7.6% 57.5%, 5.3% 52.6%, 1.8% 47.2%, 0.8% 41.3%, 3.8% 36.2%, 8.9% 32.3%, 12.7% 28.5%, 14.1% 23.3%, 14.9% 16.9%, 17.9% 11.7%, 23.5% 9.7%, 29.9% 10.0%, 35.3% 9.6%, 39.7% 6.4%, 44.4% 2.1%);
   --m3-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M-10 6Q-5 -.5 0 6T10 6T20 6T30 6T40 6T50 6' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E");
@@ -225,18 +240,26 @@ html:root[data-style="material"] .settings-home .list > * + * { border-top: 0; }
 html:root[data-style="material"] .settings-row { min-height: 60px; padding: 10px 16px; gap: 14px; }
 html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
 
-/* Início: o próximo passo em cor cheia, com o ícone do Atlas sobre a flor, e os números em blocos coloridos. */
-html:root[data-style="material"] #app .hero-card { border-radius: 32px; color: var(--m3-on-primary-container); isolation: isolate; }
-html:root[data-style="material"] #app .hero-card:has(.hero-art)::after { content: ''; position: absolute; z-index: -1; top: -14px; right: -12px; width: 128px; height: 128px; background: var(--m3-surface-low); -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
-html:root[data-style="material"] #app .hero-card .btn.secondary { background: var(--m3-surface-low); color: var(--m3-on-surface); }
-html:root[data-style="material"] #app .hero-card .chip { background: var(--m3-surface-low); color: var(--m3-on-surface); }
+/* Início: o próximo passo em cor cheia, com uma flor grande ao fundo, e os números em blocos coloridos. */
+html:root[data-style="material"] #app .hero-card { border-radius: 32px; color: var(--m3-on-hero); isolation: isolate; overflow: hidden; }
+html:root[data-style="material"] #app .hero-card::after { content: ''; position: absolute; z-index: -1; top: -52px; right: -48px; width: 228px; height: 228px; background: var(--m3-on-hero); opacity: 0.13; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .hero-card .btn { background: var(--m3-hero-button); color: var(--m3-on-hero-button); }
+html:root[data-style="material"] #app .hero-card .btn.secondary { background: color-mix(in srgb, var(--m3-on-hero) 18%, transparent); color: var(--m3-on-hero); }
+html:root[data-style="material"] #app .hero-card .chip { background: color-mix(in srgb, var(--m3-on-hero) 18%, transparent); color: var(--m3-on-hero); }
+html:root[data-style="material"] #app .hero-card.live .chip::before { background: var(--m3-on-hero); }
+@media (min-width: 721px) { html:root[data-style="material"] #app .hero-card::after { top: 50%; right: -26px; margin-top: -114px; } }
+/* Quem já entrou na prova: anel em onda, como o andamento do Material 3 Expressive. */
+html:root[data-style="material"] .hero-card .ring-track { stroke: color-mix(in srgb, var(--m3-on-hero) 28%, transparent); stroke-width: 4; }
+html:root[data-style="material"] .hero-card .ring-value { display: none; }
+html:root[data-style="material"] .hero-card .ring-wave { display: inline; fill: none; stroke: var(--m3-on-hero); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+html:root[data-style="material"] .hero-card .ring-label small { color: inherit; }
 html:root[data-style="material"] #app .hero-art { filter: none; }
-html:root[data-style="material"] #app .home .mini-tile { border-radius: 24px; padding: 16px; box-shadow: none; }
+html:root[data-style="material"] #app .home .mini-tile { border-radius: 28px; padding: 16px 10px 16px 16px; box-shadow: none; }
 html:root[data-style="material"] #app .home .mini-tile.tone-blue { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] #app .home .mini-tile.tone-yellow { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
 html:root[data-style="material"] #app .home .mini-tile.tone-teal { background: var(--m3-surface-high); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .home .mini-tile :is(.mini-label, .mini-sub) { color: inherit; }
-html:root[data-style="material"] #app .home .mini-value { font-weight: 600; font-size: calc(32px * min(var(--font-scale, 1), 1.15)); }
+html:root[data-style="material"] #app .home .mini-value { font-weight: 600; font-size: calc(40px * min(var(--font-scale, 1), 1.15)); }
 html:root[data-style="material"] #app .home-recent { gap: 12px; }
 html:root[data-style="material"] #app .home-recent .headline { font-size: calc(20px * var(--font-scale, 1)); font-weight: 600; }
 html:root[data-style="material"] .home-recent .list-row { min-height: 68px; }
@@ -246,7 +269,7 @@ html:root[data-style="material"] .phone-card.on .phone-icon { background: var(--
 html:root[data-style="material"] .phone-address { font-weight: 800; }
 
 /* O número da tela (alunos, provas, questões) numa flor, ao lado do título. */
-html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 500; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
+html:root[data-style="material"] #app .page-count:not([hidden]) { display: grid; place-items: center; flex: none; width: 86px; height: 86px; margin: -12px 0; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); font-family: var(--hig-font-display); font-size: 26px; font-weight: 500; -webkit-mask: var(--m3-flower) 50% / contain no-repeat; mask: var(--m3-flower) 50% / contain no-repeat; }
 html:root[data-style="material"] #app .page-count.long { font-size: 17px; }
 
 /* Alto da tela e listas, com as medidas do EducLib. O círculo dos ícones e o destaque da barra têm um tom mais forte que o dos botões. */
@@ -265,7 +288,7 @@ html:root[data-style="material"] .filter-chip[aria-pressed="true"] { background:
 html:root[data-style="material"] dialog :is(.filter-chip, .filter-open):not([aria-pressed="true"]) { background: var(--m3-surface); }
 html:root[data-style="material"] #app .exam-card { border-radius: 28px; }
 html:root[data-style="material"] #app :is(.exam-card, .atlas-bank-question) { box-shadow: 0 0 0 1px var(--m3-outline-variant); }
-html:root[data-style="material"] #app #tab-turma .roster .list-row .num, html:root[data-style="material"] #app #tab-resultados .presence-row .num { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] #app #tab-turma .roster .list-row .num, html:root[data-style="material"] #app #tab-resultados .presence-row .num { width: 46px; min-width: 46px; height: 46px; border-radius: 0; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); clip-path: var(--m3-cookie); }
 html:root[data-style="material"] .list-row.go::after { width: 7px; height: 7px; border-color: var(--m3-outline); }
 html:root[data-style="material"] .exam-card-status { font-weight: 500; }
 html:root[data-style="material"] .settings-row .tile-title { font-weight: 400; font-size: calc(17px * var(--font-scale, 1)); }
@@ -276,7 +299,7 @@ html:root[data-style="material"] #app .rail .rail-tabs button, html:root[data-st
 html:root[data-style="material"] #app .rail svg { color: currentColor; }
 html:root[data-style="material"] #app .rail .rail-tabs button { color: var(--m3-on-surface-variant); }
 html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"], html:root[data-style="material"] #app .rail-item.active { color: var(--m3-on-primary-container); font-weight: 700; }
-html:root[data-style="material"] #app .droplet { transition: transform 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), width 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), height 0.36s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.15s; }
+html:root[data-style="material"] #app .droplet { transition: transform 0.5s var(--m3-spring), width 0.5s var(--m3-spring), height 0.5s var(--m3-spring), opacity 0.15s; }
 html:root[data-style="material"] #app .topbar::before { background: var(--m3-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-container); }
 
@@ -304,11 +327,10 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   html:root[data-style="material"] #app .fab { right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
   html:root[data-style="material"] #app .fab-btn { border-radius: 18px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important; }
   html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { background: var(--m3-primary); color: var(--m3-on-primary); }
-  html:root[data-style="material"] .fab-plus { width: 15px; height: 15px; transition-timing-function: var(--m3-ease); }
+  html:root[data-style="material"] .fab-plus { width: 15px; height: 15px; transition: transform 0.4s var(--m3-spring); }
   html:root[data-style="material"] .fab .menu[open]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.4); }
   html:root[data-style="material"] #app .fab .menu-list { display: grid; justify-items: end; gap: 6px; padding: 0 0 12px; background: none; box-shadow: none; overflow: visible; }
   html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 500; }
   html:root[data-style="material"] #app .page-title { font-size: calc(36px * var(--font-scale, 1)); }
   html:root[data-style="material"] #app .topbar-inner { align-items: center; }
-  html:root[data-style="material"] #app::after { content: none; }
 }
