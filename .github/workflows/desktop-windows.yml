@@ -202,14 +202,14 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Prova de recuperação com as questões que a turma menos acertou
-          - Notas na planilha Google da turma, com conferência antes de gravar, ou copiando a coluna pronta
-          - 42 questões prontas de Química da 2ª série, com gabarito e resolução
-          - Prova adaptada: letra maior, alto contraste e tempo extra por aluno
-          - Simulado do ENEM com tempo contado e acertos por área (acertos, não a nota do ENEM)
-          - Celular Android: aviso de versão nova e ajustes (aparência, atualização) na tela inicial, sem ligar o Atlas
+          - Senha nas cópias de segurança, em Configurações › Backup e privacidade: o backup baixado e a cópia de cada prova saem cifrados. Se você esquecer a senha, a cópia não abre mais
+          - Padrões das provas novas (tempo, embaralhar, gabarito após o envio e som de entrega): antes eram guardados e não tinham efeito
+          - Bibliotecas do aplicativo atualizadas, para corrigir falhas de segurança conhecidas
+
+          Uma cópia com senha só abre da 1.9.0 em diante. Atualize todos os aparelhos.
 
           Ainda sem teste em uso real:
+          - A senha das cópias e os padrões das provas foram conferidos só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
           - O envio direto das notas para a planilha Google pode ser recusado pelo Google; copiar e colar funciona sem ele. Teste primeiro numa cópia da planilha
           - O aplicativo Android foi testado num celular virtual. Num dos testes, ele apareceu fechado depois de desligar o Atlas, sem causa encontrada
 

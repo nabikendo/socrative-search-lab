@@ -186,7 +186,12 @@ function getPin(dataDir) {
 async function start() {
   const requested = process.argv.find((arg) => arg.startsWith('--atlas-profile='))?.slice('--atlas-profile='.length);
   let buildMenu = () => {};
+  // Chaves de API e a senha das cópias ficam protegidas com o cofre do sistema (DPAPI no Windows) quando disponível.
+  const secretBox = safeStorage.isEncryptionAvailable()
+    ? { encrypt: (text) => safeStorage.encryptString(text).toString('base64'), decrypt: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')) }
+    : undefined;
   const manager = createProfileManager({
+    secretBox,
     userDataDir: app.getPath('userData'), documentsDir: app.getPath('documents'),
     activeId: requested, onChange: () => { buildMenu(); },
   });
@@ -211,10 +216,6 @@ async function start() {
     app.quit();
   }
   const exportDir = path.join(app.getPath('documents'), 'Atlas', 'Copias');
-  // Chaves de API ficam criptografadas com o cofre do sistema (DPAPI no Windows) quando disponível.
-  const secretBox = safeStorage.isEncryptionAvailable()
-    ? { encrypt: (text) => safeStorage.encryptString(text).toString('base64'), decrypt: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')) }
-    : undefined;
   // Janela do SGE (SEDUC-TO) para importar turmas: o professor faz o login no próprio site.
   const sge = createSgeWindow();
   atlas = createApp({ dataDir, pin, exportDir, secretBox, clearAppCache: clearWebCache, sge, desktopProfiles: {

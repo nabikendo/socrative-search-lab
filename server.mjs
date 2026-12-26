@@ -27,6 +27,7 @@ import { registerMaintenanceRoutes } from './lib/maintenance-routes.mjs';
 import { createSafetyBackup } from './lib/maintenance.mjs';
 import { createTestMode } from './lib/test-mode.mjs';
 import { openSecuritySettings, cleanDeviceId, clientIp, deviceLabel, isLoopback } from './lib/security.mjs';
+import { openBackupLock, BackupLockError } from './lib/backup-lock.mjs';
 import { ensureCertificate } from './lib/tls.mjs';
 import { createPresenceHub } from './lib/presence.mjs';
 import { registerClassroomRoutes } from './lib/classroom.mjs';
@@ -73,6 +74,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   const devices = new Map(); // aparelhos de alunos que abriram a página (para o diagnóstico de rede)
   // Presença e segurança (Sprints 2 e 5): tudo em memória, sem escrita em disco a cada batimento.
   const security = openSecuritySettings(dataDir);
+  const backupLock = openBackupLock(dataDir, { secretBox }); // senha das cópias .atlas
   const secure = { server: null, port: null, cert: null, error: null }; // servidor HTTPS da rede (Sprint 5)
   const presenceState = new Map(); // sessionId -> 'online' | 'left' (para registrar entrada e saída uma vez só)
   const explicitlyLeft = new Set(); // aluno fechou a página (aviso do navegador): sai na hora, sem esperar 30 s
@@ -262,7 +264,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}`;
   }
 
-  // cópia automática ao encerrar: planilha de notas + backup completo, numa pasta que pode ficar no OneDrive ou pendrive
+  // cópia automática ao encerrar: planilha de notas (só sem senha nas cópias) + backup completo, numa pasta que pode ficar no OneDrive ou pendrive
   function saveCopy(exam) {
     if (!exportDir || testMode.isActive()) return;
     try {
@@ -270,11 +272,15 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
       const stamp = localStamp();
       const safe = String(exam.title || 'prova').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'prova';
       const name = `${safe}-${stamp}`;
-      fs.writeFileSync(path.join(exportDir, `${name}.csv`), examCsv(exam), 'utf8');
-      fs.writeFileSync(path.join(exportDir, `${name}.atlas`), JSON.stringify(store.exportBackup()));
+      // Com senha nas cópias, a planilha não é gravada: ela sairia com nomes e notas abertos ao lado da cópia protegida.
+      if (!backupLock.status().enabled) fs.writeFileSync(path.join(exportDir, `${name}.csv`), examCsv(exam), 'utf8');
+      fs.writeFileSync(path.join(exportDir, `${name}.atlas`), backupLock.pack(store.exportBackup()));
       store.addAudit('exam_copy_saved', exam.id, name);
       pruneCopies();
-    } catch (error) { console.error('Não foi possível salvar a cópia automática:', error.message); }
+    } catch (error) {
+      console.error('Não foi possível salvar a cópia automática:', error.message);
+      if (error instanceof BackupLockError) store.addAudit('exam_copy_failed', exam.id, error.message);
+    }
   }
 
   // guarda só as últimas 40 cópias para a pasta não crescer sem fim
@@ -718,10 +724,14 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   // Teacher preferences are private to the server and never exposed to student routes.
   const preferencesFile = path.join(dataDir, 'teacher-settings.json');
   const defaults = { theme:'auto', fontSize:'medium', highContrast:false, compact:false, presentation:false, requirePinLocal:false, welcomeSeen:false,
-    defaultMinutes:50, shuffle:false, showAnswerKey:false, submissionSound:true };
+    examMinutes:0, shuffle:false, showAnswerKey:false, deliverySound:false }; // examMinutes 0 = sem tempo contado
   function readPreferences() {
-    try { return { ...defaults, ...JSON.parse(fs.readFileSync(preferencesFile,'utf8')) }; }
-    catch { return { ...defaults }; }
+    let saved;
+    try { saved=JSON.parse(fs.readFileSync(preferencesFile,'utf8')) || {}; } catch { saved={}; }
+    // Até a 1.8.0, o tempo padrão (50) e o som eram gravados junto com qualquer outra preferência, sem o professor
+    // escolher e sem efeito. Só o tempo que foi mesmo trocado passa a valer.
+    if(saved.examMinutes===undefined && Number.isInteger(saved.defaultMinutes) && saved.defaultMinutes!==50) saved.examMinutes=saved.defaultMinutes;
+    return Object.fromEntries(Object.keys(defaults).map(k=>[k,saved[k]??defaults[k]]));
   }
   route('GET','/api/teacher-settings',{admin:true},()=>readPreferences());
   route('PUT','/api/teacher-settings',{admin:true},async({req})=>{
@@ -731,8 +741,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     for(const [k,v] of Object.entries(input)){
       if(k==='theme' && !['auto','light','dark'].includes(v))throw new HttpError(400,'invalid_settings');
       if(k==='fontSize' && !['small','medium','large'].includes(v))throw new HttpError(400,'invalid_settings');
-      if(k==='defaultMinutes' && (!Number.isInteger(v)||v<1||v>480))throw new HttpError(400,'invalid_settings');
-      if(!['theme','fontSize','defaultMinutes'].includes(k)&&typeof v!=='boolean')throw new HttpError(400,'invalid_settings');
+      if(k==='examMinutes' && (!Number.isInteger(v)||v<0||v>480))throw new HttpError(400,'invalid_settings');
+      if(!['theme','fontSize','examMinutes'].includes(k)&&typeof v!=='boolean')throw new HttpError(400,'invalid_settings');
     }
     const settings={...readPreferences(),...input};
     fs.mkdirSync(dataDir,{recursive:true});
@@ -874,7 +884,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   });
   // Limpeza e redefinição, backups de segurança e modo de teste (lib/maintenance-routes.mjs).
   registerMaintenanceRoutes({
-    route, readJson, HttpError, limit, store, aiSettings, dataDir, testMode, version: appVersion,
+    route, readJson, HttpError, limit, store, aiSettings, dataDir, testMode, version: appVersion, packBackup: (backup) => withLock(() => backupLock.pack(backup)),
     hooks: { forgetPresence: (ids) => { for (const id of ids) forgetSession(id); }, clearAppCache },
   });
   // Presença em tempo real, pedido de ajuda e segurança da rede (lib/classroom.mjs).
@@ -1246,26 +1256,56 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   route('POST','/api/privacy/anonymization',{admin:true},async({req})=>{const input=await readJson(req);const before=String(input.before||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(before)||Date.parse(`${before}T00:00:00Z`)>=Date.now())throw new HttpError(400,'invalid_retention_date','Escolha uma data passada.');const result=store.anonymizeBefore(`${before}T00:00:00.000Z`);store.addAudit('student_data_anonymized','privacy',`${result.students} estudantes e ${result.sessions} sessões anteriores a ${before}.`);return {ok:true,...result};});
   route('GET', '/api/backup', { admin: true }, ({ res }) => {
     realOnly();
+    const text = withLock(() => backupLock.pack(store.exportBackup()));
     const day = new Date().toISOString().slice(0, 10);
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="atlas-backup-${day}.atlas"`, 'cache-control': 'no-store' });
-    res.end(JSON.stringify(store.exportBackup()));
+    res.end(text);
     return null;
   });
-  route('POST', '/api/restore', { admin: true }, async ({ req }) => {
+
+  // senha das cópias: vale para as baixadas, a de cada prova e a de perfil excluído
+  function lockError(error) { return error instanceof BackupLockError ? new HttpError(error.code === 'backup_password_locked' ? 409 : 422, error.code, error.message) : error; }
+  function withLock(action) { try { return action(); } catch (error) { throw lockError(error); } }
+  route('GET', '/api/backups/password', { admin: true }, () => backupLock.status());
+  route('POST', '/api/backups/password', { admin: true }, async ({ req }) => {
     realOnly();
+    limit(req, 'backup-password', 20);
+    const { password } = await readJson(req);
+    try { await backupLock.set(password); } catch (error) { throw lockError(error); }
+    store.addAudit('backup_password_set', 'backup', 'As cópias passam a sair com senha.');
+    return { ok: true, ...backupLock.status() };
+  });
+  route('DELETE', '/api/backups/password', { admin: true }, () => {
+    realOnly();
+    backupLock.clear();
+    store.addAudit('backup_password_removed', 'backup', 'As cópias voltam a sair sem senha.');
+    return { ok: true, ...backupLock.status() };
+  });
+
+  // O arquivo vai no corpo; a senha dele, quando há, num cabeçalho em base64url (cabeçalhos não aceitam acentos).
+  async function readBackupFile(req) {
     const raw = await readBody(req, 400_000_000);
     let input;
     try { input = JSON.parse(raw.toString('utf8')); } catch { throw new HttpError(422, 'invalid_backup', 'Este arquivo não é um backup válido do Atlas.'); }
-    try { return { ok: true, ...store.restoreBackup(input) }; }
-    catch (error) { if (error instanceof BackupError) throw new HttpError(422, 'invalid_backup', error.message); throw error; }
+    const sent = req.headers['x-atlas-senha'];
+    if (sent) limit(req, 'backup-open', 30);
+    try { return await backupLock.unpack(input, sent ? Buffer.from(String(sent), 'base64url').toString('utf8') : ''); } catch (error) { throw lockError(error); }
+  }
+  const restoring = (action) => { try { return action(); } catch (error) { if (error instanceof BackupError) throw new HttpError(422, 'invalid_backup', error.message); throw error; } };
+  route('POST', '/api/restore', { admin: true }, async ({ req }) => {
+    realOnly();
+    const input = await readBackupFile(req);
+    return restoring(() => ({ ok: true, ...store.restoreBackup(input) }));
   });
-  route('POST','/api/restore/verify',{admin:true},async({req})=>{realOnly();
-    const raw=await readBody(req,400_000_000);let input;try{input=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(422,'invalid_backup','Este arquivo não é um backup válido do Atlas.');}
-    try{return store.verifyBackup(input);}catch(error){if(error instanceof BackupError)throw new HttpError(422,'invalid_backup',error.message);throw error;}
+  route('POST', '/api/restore/verify', { admin: true }, async ({ req }) => {
+    realOnly();
+    const input = await readBackupFile(req);
+    return restoring(() => store.verifyBackup(input));
   });
-  route('POST','/api/restore/selective',{admin:true},async({req,url})=>{realOnly();
-    const raw=await readBody(req,400_000_000);let input;try{input=JSON.parse(raw.toString('utf8'));}catch{throw new HttpError(422,'invalid_backup','Este arquivo não é um backup válido do Atlas.');}
-    try{return {ok:true,...store.restoreSelected(input,{classIds:url.searchParams.getAll('class'),examIds:url.searchParams.getAll('exam')})};}catch(error){if(error instanceof BackupError)throw new HttpError(422,'invalid_backup',error.message);throw error;}
+  route('POST', '/api/restore/selective', { admin: true }, async ({ req, url }) => {
+    realOnly();
+    const input = await readBackupFile(req);
+    return restoring(() => ({ ok: true, ...store.restoreSelected(input, { classIds: url.searchParams.getAll('class'), examIds: url.searchParams.getAll('exam') }) }));
   });
 
   // ---------- arquivos estáticos

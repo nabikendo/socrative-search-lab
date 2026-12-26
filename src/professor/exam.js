@@ -10,6 +10,7 @@ import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/e
 import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
 import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich } from '../lib/rich-text.js';
+import { loadExamDefaults, examDefaults, noteDeliveries } from './exam-defaults.js';
 
 let root;
 let timer;
@@ -17,7 +18,7 @@ const state = { exams: [], classes: [], model: null, dirty: false, urls: [], liv
 
 export function mount(el) { root = el; }
 export async function activate() {
-  const network=await api('/api/network').catch(() => ({ urls: [] }));
+  const [network] = await Promise.all([api('/api/network').catch(() => ({ urls: [] })), loadExamDefaults()]);
   state.urls = network.urls;
   state.classes = (await api('/api/classes')).classes;
   await loadList();
@@ -65,8 +66,8 @@ window.addEventListener('atlas:add-bank-question', async (event) => {
   catch (error) { toast(error.message); }
 });
 
-const blank = () => ({ id: null, title: '', status: 'draft', accessCode: null, document: null, locked: false, shuffle: false,
-  pdfOnly: false, classId: state.classes[0]?.id || null, feedback: false, simulado: false, durationMinutes: null, questions: [newQuestion('choice')] });
+const blank = () => ({ id: null, title: '', status: 'draft', accessCode: null, document: null, locked: false,
+  pdfOnly: false, classId: state.classes[0]?.id || null, simulado: false, ...examDefaults(), questions: [newQuestion('choice')] });
 function newQuestion(type) {
   return { id: questionId(), type, text: '', options: ['choice','multi'].includes(type) ? ['', ''] : [], correctIndex: null, correctIndexes:[], numericAnswer:'', tolerance:0, image:'', imageAlt:'', topic:'',difficulty:'',rubric:[],weight: 1 };
 }
@@ -135,6 +136,7 @@ async function pollLive() {
   try {
     const { results } = await api(`/api/exams/${m.id}/results`);
     state.live = { online: results.filter((r) => r.online).length, submitted: results.filter((r) => r.status === 'submitted').length, total: results.length };
+    noteDeliveries(m.id, state.live.submitted);
     const el = root.querySelector('#live'); if (el) el.textContent = liveText();
   } catch { /* ignora */ }
 }

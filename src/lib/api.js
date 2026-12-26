@@ -2,8 +2,8 @@ export class ApiError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
 
-export async function api(path, { method = 'GET', body, raw } = {}) {
-  const options = { method, credentials: 'same-origin', headers: {} };
+export async function api(path, { method = 'GET', body, raw, headers = {} } = {}) {
+  const options = { method, credentials: 'same-origin', headers: { ...headers } };
   if (raw !== undefined) { options.body = raw; options.headers['content-type'] = 'application/octet-stream'; }
   else if (body !== undefined) { options.body = JSON.stringify(body); options.headers['content-type'] = 'application/json'; }
 

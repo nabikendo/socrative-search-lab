@@ -65,7 +65,7 @@ export async function render(panel, { status }) {
     if (!confirmed) return;
     const result = await api(`/api/desktop/profiles/${profile.id}`, { method: 'DELETE', body: { confirm: profile.name, backup } });
     refresh(result);
-    toast(result.backupFile ? 'Perfil excluído. Cópia salva em Documentos › Atlas › PerfisExcluidos.' : 'Perfil excluído.');
+    toast(result.backupFile ? `Perfil excluído. Cópia${result.backupProtected ? ', com a senha das cópias dele,' : ''} salva em Documentos › Atlas › PerfisExcluidos.` : 'Perfil excluído.');
   }
 
   function row(profile) {

@@ -1,30 +1,38 @@
 # Plano de evolução
 
+Revisto em dezembro de 2026, conferindo cada item no código.
+
 ## Feito
-Servidor local, importação de lista (PDF, XLSX, CSV, texto), provas por editor ou PDF/DOCX, código de acesso, sessões protegidas, fila offline no navegador, correção automática e manual com pesos, planilha para Excel, PIN do professor, SQLite, backups automáticos, CSP.
 
-## Próximos passos sugeridos
-1. **Tempo de prova** controlado pelo servidor (início, fim e tempo extra individual).
-2. **Backup e restauração pela interface**, incluindo anexos, em um único arquivo `.zip`.
-3. **Banco de questões** com busca, tags e reutilização entre provas (a ideia original do projeto).
-4. **Relatórios**: acerto por questão e por habilidade, para ver o que a turma não aprendeu.
-5. **Embaralhar** questões e alternativas por aluno.
-6. **Cartões de acesso** em PDF com QR Code por aluno (substitui o código geral).
-7. **Exportar XLSX** nativo e envio para o diário/planilha Google quando houver Internet.
-8. **HTTPS local** e logs de auditoria.
-9. **Acessibilidade**: validação com leitor de tela, modo de leitura ampliada.
-10. **Teste em Chromebooks reais** com a turma completa.
+| Item do plano antigo | Como ficou |
+| --- | --- |
+| Tempo de prova controlado pelo servidor | Tempo por prova, com tempo extra por aluno |
+| Backup e restauração pela interface | Arquivo único `.atlas`, com anexos, restauração total ou de turmas e provas escolhidas. Senha das cópias |
+| Banco de questões | Busca, conteúdo e reaproveitamento entre provas |
+| Relatórios por questão e por habilidade | Aba Resultados e aba Descritores |
+| Embaralhar questões e alternativas | Por aluno, igual em cada aparelho |
+| Cartões de acesso com QR por aluno | Impressos pela aba Prova |
+| Exportar XLSX e planilha Google | XLSX nativo e envio das notas para a planilha |
+| HTTPS local e auditoria | Modos `http`, `auto` e `https`; histórico de ações em Backup e privacidade |
+| Padrões das provas novas | Tempo, embaralhar, gabarito após o envio e som de entrega |
+| Novo código de acesso | Reiniciar prova, em Configurações › Dados |
+| Limpeza com prévia, cópia e confirmação | Configurações › Dados |
 
+O backup em ZIP foi descartado: o `.atlas` já leva os anexos e é conferido antes de restaurar.
 
-## Sprint 1 — Configurações (branch feature/sprint-1-settings)
-- [x] Tela de configurações do professor e engrenagem no topo
-- [x] Preferências visuais no navegador e persistência do professor no servidor
-- [x] Tema automático com CSS `prefers-color-scheme`; fonte, contraste, compacto e apresentação
-- [x] Preferências de prova armazenadas; IP da rede; integração com backup .atlas existente
-- [x] Testes unitários do módulo de aparência
-- [ ] Conectar padrões ao editor de prova e ao aviso sonoro de envio
-- [ ] Implementar política segura para exibir gabarito após entrega
-- [ ] Backup ZIP validado (formato nativo .atlas mantido enquanto isso)
-- [ ] Regeneração autenticada do código curto com tratamento de sessões ativas
-- [ ] Limpeza de provas antigas com prévia, backup e confirmação
-- [ ] Executar CI e testes manuais em Windows e Chromebook gerenciado antes de promover
+## Falta, e depende da escola
+
+- [ ] Prova completa com a turma em Chromebooks gerenciados, com queda de Wi‑Fi no meio.
+- [ ] Modos `https` e `auto` nesses Chromebooks (diagnóstico em `/diag/https`).
+- [ ] Envio das notas para uma planilha Google de verdade.
+- [ ] Leitor de tela na prova do aluno (TalkBack ou ChromeVox).
+
+## Próximas funções
+
+Ideias, ainda sem data:
+
+- [ ] Versões A, B, C e D da prova impressa, com o gabarito de cada uma e correção pela câmera.
+- [ ] Montar a prova a partir do Banco, por habilidade, dificuldade e quantidade.
+- [ ] Análise das questões: quais separam quem aprendeu de quem chutou.
+- [ ] Quiz ao vivo no projetor.
+- [ ] Mais questões prontas, além de Química da 2ª série e do ENEM 2023.

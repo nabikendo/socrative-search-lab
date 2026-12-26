@@ -33,6 +33,11 @@ export function askText(message, value = '', { title, okLabel = 'OK', inputMode 
   return open({ title, message, field, okLabel });
 }
 
+export function askPassword(message, { title, okLabel = 'OK' } = {}) {
+  const field = h('input', { type: 'password', autocomplete: 'off', 'aria-label': 'Senha' });
+  return open({ title, message, field, okLabel });
+}
+
 // Escolha entre dois caminhos: devolve o `value` do botão tocado, ou null em Cancelar/Esc.
 export function askChoice(message, choices, { title } = {}) {
   return new Promise((resolve) => {

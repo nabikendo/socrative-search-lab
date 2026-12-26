@@ -28,8 +28,8 @@ Revisão completa do código, com os problemas reproduzidos no servidor antigo a
 
 1. **Rede local sem HTTPS.** Um aluno com conhecimento técnico pode observar tráfego do Wi‑Fi. Tratado na Sprint 5 (abaixo): HTTPS opcional e mitigações obrigatórias em HTTP. A rede controlada passou a ser **requisito**.
 2. **Código de 4 dígitos.** Há limite de tentativas por endereço, mas não é uma barreira contra um ataque deliberado.
-3. **Sem controle de tempo** de prova no servidor.
-4. **Backups só do banco**; os anexos precisam de cópia manual da pasta `data/`.
+3. **Cópias sem senha, se o professor não criar uma.** O `.atlas` leva nomes, notas e respostas. Com a senha das cópias (Configurações › Backup e privacidade), ele sai cifrado (AES-256-GCM, chave derivada por scrypt). Sem a senha, não há como abrir.
+4. **Banco local sem cifra.** `atlas.sqlite` e as cópias automáticas em `backups/` ficam abertos na pasta de dados, protegidos só pela conta do computador.
 5. **Leitura de PDF da lista** é heurística e depende do layout do diário.
 6. **Interface testada em simulação de DOM**, não em Chromebooks reais.
 

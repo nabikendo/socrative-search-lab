@@ -1,4 +1,5 @@
 import { api, downloadFile } from '../lib/api.js';
+import { backupSender } from '../lib/backup-file.js';
 import { h, clear, toast } from '../lib/dom.js';
 import { confirmAction } from '../lib/confirm.js';
 import { card, field, button, badge, notice } from './settings-kit.js';
@@ -26,16 +27,17 @@ function backupSection(status) {
       try {
         const file = picker.files?.[0]; if (!file) return;
         const raw = await file.arrayBuffer();
-        const verified = await api('/api/restore/verify', { method: 'POST', raw });
+        const send = backupSender(raw);
+        const verified = await send('/api/restore/verify'); if (!verified) return;
         const { confirmed } = await confirmAction({ title: 'Importar backup?', lead: `Os dados atuais serão substituídos por ${verified.exams} prova(s) do backup.`, phrase: 'SUBSTITUIR', danger: true, confirmLabel: 'Importar' });
         if (!confirmed) return;
-        await api('/api/restore', { method: 'POST', raw });
+        if (!await send('/api/restore')) return;
         toast('Backup restaurado.'); setTimeout(() => location.reload(), 900);
       } catch (error) { status(error.message); } finally { picker.remove(); }
     }, { once: true });
     picker.click();
   };
-  return card('Backup', 'Cópia completa no formato .atlas, com provas, turmas, resultados e anexos. Backup automático, restauração seletiva e privacidade ficam em Ajuda.',
+  return card('Backup', 'Cópia completa no formato .atlas, com provas, turmas, resultados e anexos. Senha das cópias, backup automático, restauração seletiva e privacidade ficam em Backup e privacidade.',
     h('div', { class: 'settings-actions' },
       button('Exportar backup', async () => { const name = await downloadFile('/api/backup'); status?.(`Backup salvo: ${name}`); }, { status }),
       button('Importar backup', pick, { status })));

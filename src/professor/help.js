@@ -53,7 +53,7 @@ function render() {
       faq('Como uso ChatGPT, Gemini, Claude ou outra IA?', 'Em Configurações › Inteligência artificial, cole a chave de API do provedor, clique em “Testar conexão”, escolha o modelo e salve. Depois escolha qual IA elabora e qual analisa as questões.'),
       faq('Quero testar o Atlas sem mexer nos meus dados', 'Em Configurações › Modo de teste, ative os dados fictícios. Uma faixa amarela avisa que o modo está ativo; ao sair, seus dados reais voltam intactos.'),
       faq('Apaguei algo por engano', 'Antes de cada limpeza e de cada importação do SGE o Atlas guarda uma cópia de segurança. Em Configurações › Limpeza, baixe a cópia em “Backups de segurança” e restaure em Configurações › Backup e privacidade.'),
-      faq('Onde ficam backup, histórico e privacidade?', 'Em Configurações › Backup e privacidade.'),
+      faq('Onde ficam backup, histórico e privacidade?', 'Em Configurações › Backup e privacidade. Ali você também cria uma senha para as cópias.'),
       faq('Um aluno enviou sem querer', 'Em Resultados, abra o aluno e clique em “Reabrir para o aluno”.'),
       faq('Como importar as turmas do SGE?', 'No Atlas instalado, aba Turma › Importar do SGE. Entre com seu usuário e senha na janela do SGE (o Atlas não vê nem guarda a senha). Depois do login, o Atlas lê todas as suas turmas, uma por uma, e salva sozinho: turmas com o mesmo nome são atualizadas e as novas são criadas. Antes, ele guarda uma cópia de segurança. No fim, a janela do SGE fecha e o login é apagado.'),
       faq('Onde estão as provas e os gabaritos do ENEM?', 'Na aba ENEM: escolha o ano e o caderno pela cor da capa. Você vê o gabarito oficial (de 2020 a 2025, todas as cores), as questões completas de 2023 com as figuras originais, confere as respostas de um aluno e consulta os temas e as 5 competências da redação.'),
@@ -94,7 +94,7 @@ function checks(d) {
   const bad = d.interfaces.filter((i) => i.virtual || i.linkLocal);
   if (bad.length && d.interfaces.length > bad.length) out.push(row('warn', 'Há redes virtuais neste computador', `Ignore endereços de ${bad.map((i) => i.name).join(', ')}. Use o que começa com 192.168 ou 10.`));
   if (d.port !== 80) out.push(row('warn', `O Atlas está usando a porta ${d.port}`, 'A porta 80 estava ocupada. Os endereços e o QR Code já incluem a porta; se os alunos digitarem à mão, precisam escrever o endereço completo com “:' + d.port + '”.'));
-  if (d.exportDir) out.push(row('ok', 'Cópia automática ao encerrar a prova', `Planilha e backup são salvos em ${d.exportDir}. Se essa pasta sincroniza com a nuvem, a cópia já fica fora do computador.`));
+  if (d.exportDir) out.push(row('ok', 'Cópia automática ao encerrar a prova', `A cópia de cada prova é salva em ${d.exportDir}. Se essa pasta sincroniza com a nuvem, a cópia já fica fora do computador.`));
   out.push(d.examOpen ? row('ok', 'Há uma prova aberta') : row('warn', 'Nenhuma prova está aberta', 'Os alunos verão “Aguarde”. Abra a prova na aba Prova.'));
   out.push(d.students ? row('ok', plural(d.students, 'aluno na lista', 'alunos na lista')) : row('warn', 'A lista de alunos está vazia', 'Importe a turma na aba Turma (ou crie alunos de teste acima).'));
   const first = reachable[0]?.url || d.urls[0]?.url;

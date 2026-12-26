@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.8.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.8.0](#novidades-da-versão-180): prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada, simulado do ENEM e, no celular, aviso de versão nova e ajustes sem ligar o Atlas.
+**Versão atual: 1.9.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.9.0](#novidades-da-versão-190): senha nas cópias de segurança, padrões das provas funcionando e bibliotecas atualizadas.
 
 ---
 
@@ -35,13 +35,14 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-13. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-14. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-15. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-16. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-17. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-18. [Licença](#licença)
+12. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+13. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+14. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+15. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+16. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+17. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+18. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+19. [Licença](#licença)
 
 ---
 
@@ -345,7 +346,7 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 - Cada aluno envia a prova **uma única vez**; só o professor reabre.
 - Textos dos alunos e documentos DOCX são exibidos com proteção contra código malicioso, e os arquivos enviados são validados pelo conteúdo.
 - Nenhuma fonte, script ou imagem vem da Internet.
-- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, cuide de quem tem acesso à sua conta.
+- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, crie a **senha das cópias** em **Configurações › Backup e privacidade**. O banco `atlas.sqlite`, dentro da pasta `data/`, não é cifrado: proteja o computador com senha.
 - O aluno é avisado de que o professor vê quando ele sai da página da prova; só o horário, a contagem e a duração ficam guardados.
 - No modo padrão (`http`) a rede da sala não usa criptografia: use um Wi‑Fi com senha própria e não compartilhe o código da prova fora da turma. Os modos `https` e `auto` fazem cada aparelho aceitar um aviso de certificado; teste nos Chromebooks da escola antes de usar.
 - Tentativas repetidas de adivinhar números de alunos são barradas, sem travar a sala: até 40 alunos podem entrar ao mesmo tempo, mesmo que a rede os mostre com um único endereço.
@@ -355,8 +356,9 @@ As questões ficam travadas. Use **Mais ações › Duplicar** para criar uma c�
 No pacote ZIP, tudo fica na pasta `data/`. No Atlas instalado, fica na pasta de dados do seu usuário: `%APPDATA%\Atlas\data` no Windows e `~/.config/Atlas/data` no Linux (cada perfil extra tem a sua pasta ao lado). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
 
 - **Backup pelo painel (recomendado):** **Configurações › Backup e privacidade › Baixar backup agora**. Para voltar, **Restaurar…**.
+- **Senha das cópias (recomendada):** na mesma tela, crie uma senha. O backup baixado, a cópia de cada prova e a de perfil excluído passam a sair cifrados. Anote a senha: sem ela, ninguém abre a cópia, nem o Atlas. As cópias antigas, sem senha, continuam abrindo. Uma cópia com senha só abre no Atlas que já tem essa função.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
-- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas.
+- **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas. Com senha nas cópias, vai só o backup, porque a planilha sairia aberta.
 - **Atualizar o Atlas:** na versão instalada (Windows, `.deb` ou AppImage no Linux), o Atlas procura atualizações sozinho (sem incomodar quando não há Internet); use **Atlas → Buscar atualizações** ou `Alt+U` para buscar na hora. O programa pergunta antes de baixar (no Linux, pede a sua senha para instalar). Em **Atlas → Canal de atualizações** você escolhe entre *Somente versões estáveis* (padrão da versão estável) e *Pré-lançamentos beta*. Em versões portáteis, baixe o ZIP novo, extraia e copie sua pasta `data/` antiga para dentro da nova antes de iniciar.
 - **Desinstalar:** no Windows, **Configurações › Aplicativos › Atlas › Desinstalar**; no Linux, remova o Atlas pela loja de programas (ou apague o arquivo AppImage); no pacote ZIP, apague a pasta. Os dados das turmas e provas **não** são apagados ao desinstalar: para removê-los, apague também a pasta de dados indicada acima (faça um backup antes).
 
@@ -435,6 +437,14 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.9.0
+
+> **Ainda sem teste em uso real:** a senha das cópias e os padrões das provas foram conferidos só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre.
+
+- **Senha nas cópias de segurança:** crie em **Configurações › Backup e privacidade**. O backup baixado e a cópia de cada prova passam a sair cifrados, e a planilha de notas deixa de ser gravada junto, porque sairia aberta. **Se você esquecer a senha, a cópia não abre mais**, nem no Atlas. As cópias antigas continuam abrindo, e uma cópia com senha só abre da 1.9.0 em diante.
+- **Padrões das provas novas:** tempo, embaralhar, mostrar o gabarito após o envio e som de entrega, em **Configurações**. Antes, o Atlas guardava essas escolhas e não as usava.
+- **Bibliotecas atualizadas:** as partes de terceiros que vão no aplicativo foram atualizadas para corrigir falhas de segurança conhecidas.
 
 ## Novidades da versão 1.8.0
 

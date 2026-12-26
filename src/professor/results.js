@@ -9,6 +9,7 @@ import { createPresencePanel } from './presence.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
 import { openSheetDialog } from './sheet.js';
+import { loadExamDefaults, noteDeliveries } from './exam-defaults.js';
 
 let root;
 let timer;
@@ -18,6 +19,7 @@ const state = { exams: [], examId: null, data: null, sig: '', open: new Set(), a
 export function mount(el) { root = el; }
 export async function activate() {
   state.exams = (await api('/api/exams')).exams;
+  await loadExamDefaults();
   try { const jump = sessionStorage.getItem('atlas.resultsExam'); if (jump) { sessionStorage.removeItem('atlas.resultsExam'); state.examId = jump; } } catch { /* sem armazenamento */ }
   state.examId = state.exams.some((e) => e.id === state.examId) ? state.examId : (state.exams.find((e) => e.status === 'open') || state.exams[0])?.id ?? null;
   presence.setExam(state.examId);
@@ -40,6 +42,7 @@ async function refresh(force) {
       new Notification('Prova entregue',{body:`${latest.name} (nº ${latest.number}) enviou ${next.exam.title}.`});
     }
     state.submittedCounts.set(state.examId,submitted.length);
+    noteDeliveries(state.examId,submitted.length);
     const sig = JSON.stringify(next);
     if (!force && sig === state.sig) return;
     state.sig = sig; state.data = next; render();
