@@ -1,6 +1,8 @@
 import { api } from '../lib/api.js';
 import { h, clear, plural } from '../lib/dom.js';
 import { getAppearance, iconUrl } from '../lib/theme.js';
+import { goto } from '../lib/screen.js';
+import { showOnly } from './exam-list.js';
 import { onPhone, phoneState, powerCard, updateCard } from './phone.js';
 
 // Aba Início: o próximo passo, os números da turma e as provas recentes.
@@ -9,10 +11,6 @@ let timer;
 // No aplicativo do celular, os cartões de ligar e de atualizar vêm antes e não são refeitos junto com o resto.
 let phoneCards = [];
 let content;
-const goto = (tab, examId) => {
-  if (examId) { try { sessionStorage.setItem(tab === 'resultados' ? 'atlas.resultsExam' : 'atlas.jumpExam', examId); } catch { /* sem armazenamento */ } }
-  window.dispatchEvent(new CustomEvent('atlas:goto', { detail: tab }));
-};
 const STATUS = { open: ['Aberta', 'ok'], paused: ['Pausada', 'warn'], closed: ['Encerrada', ''], draft: ['Rascunho', ''], scheduled: ['Agendada', 'info'] };
 export const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'; };
 
@@ -28,12 +26,14 @@ export async function activate() {
   timer = setInterval(() => render().catch(() => {}), 8000);
 }
 
+// O mesmo anel, em onda: doze voltas em torno do círculo (só aparece no estilo Material 3).
+const WAVE = `M${Array.from({ length: 144 }, (_, i) => { const a = (i / 144) * 2 * Math.PI; const r = 34 + 1.9 * Math.sin(12 * a); return `${(40 + r * Math.cos(a)).toFixed(2)} ${(40 + r * Math.sin(a)).toFixed(2)}`; }).join('L')}Z`;
 function ring(value, total) {
   const pct = total ? Math.min(1, value / total) : 0;
   const r = 34; const c = 2 * Math.PI * r;
   const el = h('div', { class: 'ring', role: 'img', 'aria-label': `${value} de ${total} alunos entraram` });
   // SVG precisa do namespace próprio: montado por marcação com números calculados aqui (sem dados do usuário).
-  el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="ring-track"/><circle cx="40" cy="40" r="${r}" class="ring-value" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+  el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="ring-track"/><circle cx="40" cy="40" r="${r}" class="ring-value" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}"/><path d="${WAVE}" pathLength="100" class="ring-wave" stroke-dasharray="${pct ? Math.max(pct * 100, 0.1).toFixed(1) : 0} 200"${pct ? '' : ' visibility="hidden"'}/></svg>`;
   el.append(h('span', { class: 'ring-label' }, h('strong', {}, String(value)), h('small', {}, `de ${total}`)));
   return el;
 }
@@ -58,12 +58,12 @@ function nextStep(exams, presence) {
   }
   const draft = latest(exams.filter((e) => e.status === 'draft'))[0];
   if (draft) return card('', 'Continue de onde parou', draft.title, `Rascunho com ${plural(draft.questionCount, 'questão', 'questões')}.`, button('Continuar', () => goto('prova', draft.id)), mascot());
-  return card('', 'Tudo em dia', 'Crie a próxima prova', 'Monte as questões, abra para a turma e acompanhe ao vivo.', button('Criar prova', () => goto('prova')), mascot());
+  return card('', 'Tudo em dia', 'Crie a próxima prova', 'Monte as questões, abra para a turma e acompanhe ao vivo.', button('Criar prova', () => goto('prova', 'nova')), mascot());
 }
 const latest = (exams) => [...exams].sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
 
-function tile(label, value, sub, tone, tab) {
-  return h('button', { class: `mini-tile tone-${tone}`, type: 'button', onclick: () => goto(tab) },
+function tile(label, value, sub, tone, tab, only) {
+  return h('button', { class: `mini-tile tone-${tone}`, type: 'button', onclick: () => { if (only) showOnly(tab, only); goto(tab); } },
     h('span', { class: 'mini-label' }, label), h('strong', { class: 'mini-value' }, String(value)), h('span', { class: 'mini-sub' }, sub));
 }
 
@@ -79,10 +79,10 @@ async function render() {
     nextStep(exams, presence),
     h('div', { class: 'mini-grid', role: 'group', 'aria-label': 'Resumo' },
       tile('Turmas', classes.length, plural(students, 'aluno', 'alunos'), 'blue', 'turma'),
-      tile('Rascunhos', count('draft'), 'para terminar', 'yellow', 'prova'),
-      tile('Encerradas', count('closed'), 'com notas', 'violet', 'resultados')),
+      tile('Rascunhos', count('draft'), 'para terminar', 'yellow', 'prova', 'draft'),
+      tile('Encerradas', count('closed'), 'com notas', 'teal', 'resultados', 'closed')),
     recent.length > 0 && h('section', { class: 'home-recent' },
-      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Provas recentes'), h('button', { class: 'btn quiet sm', type: 'button', onclick: () => goto('prova') }, 'Ver todas')),
+      h('div', { class: 'row between' }, h('h2', { class: 'headline' }, 'Provas recentes'), h('button', { class: 'btn quiet sm', type: 'button', onclick: () => { showOnly('prova', 'all'); goto('prova'); } }, 'Ver todas')),
       h('div', { class: 'list' }, recent.map((exam) => {
         const [label, tone] = STATUS[exam.status] ?? [exam.status, ''];
         return h('button', { class: 'list-row clickable go', type: 'button', onclick: () => goto(['draft', 'scheduled'].includes(exam.status) ? 'prova' : 'resultados', exam.id) },

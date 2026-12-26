@@ -202,14 +202,16 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Celular: o Atlas abre direto no Início, com o botão Ligar o Atlas. Antes de ligar, só o próprio celular entra, e você prepara tudo com calma
-          - Celular: o Atlas se atualiza por dentro, sem passar pelo navegador. Vale a partir desta versão: ela mesma ainda precisa ser baixada aqui
-          - Celular: Conectar ao computador fica no Início
-          - Estilo Material 3 mais bonito, em Configurações › Aparência
-          - Transições mais suaves, e botões que não mudam de forma ao toque
+          - Telas no mesmo desenho do EducLib: Provas e Resultados em cartões, com busca e filtros
+          - Celular: barra com Início, Turma, Provas, Resultados e Ajustes (o novo nome de Configurações). Banco, ENEM e Descritores abrem pelo ícone no alto de Provas
+          - Sair de uma prova com alterações pergunta se você quer salvar, e questões do Banco perguntam em qual rascunho entram
+          - Fundo liso, sem degradê e sem roxo, também na prova do aluno
+          - Liquid Glass mais visível e Material 3 mais forte, em Ajustes › Aparência. No Android 12 ou mais novo, as cores do Material 3 vêm do papel de parede
+
+          Quem já tem a 1.13.0 no celular pode atualizar pelo próprio Atlas, no aviso do Início.
 
           Ainda sem teste em uso real:
-          - Abrir, ligar, desligar e atualizar por dentro foram testados num celular virtual, não em aparelhos de verdade. O visual novo e a troca do ícone também
+          - Abrir, ligar, desligar e atualizar por dentro foram testados num celular virtual, não em aparelhos de verdade. O visual novo, o vidro ao rolar a tela e a troca do ícone também
           - As folhas das versões A a D não foram lidas por uma câmera de verdade. Antes de uma prova que vale nota, imprima duas, preencha e corrija
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre

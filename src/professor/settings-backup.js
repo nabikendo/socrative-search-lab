@@ -1,4 +1,4 @@
-// Configurações › Backup e privacidade: backup e restauração, cópias automáticas, histórico de ações e
+// Ajustes › Backup e privacidade: backup e restauração, cópias automáticas, histórico de ações e
 // anonimização de registros antigos. (Antes ficava na aba Ajuda.)
 import { api, downloadFile } from '../lib/api.js';
 import { backupSender } from '../lib/backup-file.js';

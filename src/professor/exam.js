@@ -12,53 +12,115 @@ import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/e
 import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
 import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich, richText } from '../lib/rich-text.js';
-import { menu, menuItem, moreMenu, splitMenu } from '../lib/menu.js';
+import { fabMenu, menu, menuItem, moreMenu, splitMenu } from '../lib/menu.js';
+import { arrive } from '../lib/motion.js';
+import { goto, icon, setHeader, take } from '../lib/screen.js';
+import { examList, isLive } from './exam-list.js';
 import { openRoom, turnOn } from './phone.js';
 import { loadExamDefaults, examDefaults, noteDeliveries } from './exam-defaults.js';
 
 let root;
 let timer;
-const state = { exams: [], classes: [], model: null, dirty: false, urls: [], live: null, error: '', scheduleStart: '', scheduleEnd: '', openMore: new Set(), openQuestions: new Set() };
+// view: a lista de provas ou uma prova aberta. scroll: onde a lista estava quando a prova foi aberta.
+const state = { view: 'list', scroll: 0, exams: [], allClasses: [], classes: [], model: null, dirty: false, urls: [], live: null, error: '', scheduleStart: '', scheduleEnd: '', openMore: new Set(), openQuestions: new Set() };
 
 export function mount(el) { root = el; }
 export async function activate() {
-  const [network] = await Promise.all([api('/api/network').catch(() => ({ urls: [] })), loadExamDefaults()]);
+  const [network, , { classes }] = await Promise.all([api('/api/network').catch(() => ({ urls: [] })), loadExamDefaults(), api('/api/classes?all=1'), loadList()]);
   state.urls = network.urls;
-  state.classes = (await api('/api/classes')).classes;
-  await loadList();
-  const open = state.exams.find((e) => e.status === 'open');
-  const jumpId = sessionStorage.getItem('atlas.jumpExam');
-  if (jumpId) sessionStorage.removeItem('atlas.jumpExam');
-  const initialId = jumpId && state.exams.some((entry) => entry.id === jumpId) ? jumpId :
-    (state.model?.id && state.exams.some((entry) => entry.id === state.model.id) ? state.model.id : (open || state.exams[0])?.id);
-  await select(initialId);
-  const pendingBankQuestion = sessionStorage.getItem('atlas.bank.pending');
-  if (pendingBankQuestion) {
-    sessionStorage.removeItem('atlas.bank.pending');
-    try {
-      const questions = [JSON.parse(pendingBankQuestion)].flat(); // uma questão ou várias
-      if (state.model.locked || ['open','paused'].includes(state.model.status)) {
-        state.model = blank();
-        state.model.title = 'Nova avaliação — ' + (questions[0].topic || 'questões do banco');
-        toast('A prova anterior está bloqueada. Uma nova avaliação foi criada para receber a questão.');
-      }
-      const m = state.model;
-      {
-        m.pdfOnly = false;
-        if (!m.id && m.questions.length === 1 && !m.questions[0].text) m.questions = [];
-        for (const question of questions) m.questions.push({ ...question, id: questionId(),
-          correctIndex: typeof question.correct === 'string' && question.options ? question.options.indexOf(question.correct) : null,
-          correctIndexes: Array.isArray(question.correct) ? question.correct.map((answer) => question.options.indexOf(answer)).filter((index) => index >= 0) : [],
-          numericAnswer: question.type === 'numeric' ? question.correct : '' });
-        state.dirty = true;
-        render();
-        toast(questions.length > 1 ? `${questions.length} questões incluídas no editor. Revise e salve a prova.` : 'Questão incluída no editor. Revise e salve a prova.');
-      }
-    } catch { toast('Não foi possível transferir a questão do banco.'); }
-  }
-  timer = setInterval(pollLive, 5000);
+  state.allClasses = classes;
+  state.classes = classes.filter((item) => !item.archived);
+  const wanted = take('atlas.jumpExam');
+  const pending = take('atlas.bank.pending');
+  if (pending) await receiveQuestions(pending);
+  else if (wanted === 'importar') { if (await mayLeave()) importNew(); else render(); }
+  else if (wanted === 'nova') { if (await mayLeave()) startNew(); else render(); }
+  else if (wanted && wanted !== state.model?.id && state.exams.some((entry) => entry.id === wanted)) { if (await mayLeave()) await select(wanted); else render(); }
+  else if (wanted && wanted === state.model?.id && !state.dirty) await select(wanted);
+  else { if (!state.dirty) state.view = 'list'; render(); } // alterações não salvas: a prova continua aberta
+  clearInterval(timer);
+  timer = setInterval(() => (state.view === 'list' ? pollList() : pollLive()), 5000);
 }
-export function deactivate() { clearInterval(timer); }
+export function deactivate() {
+  clearInterval(timer);
+  if (state.dirty) return;
+  state.view = 'list';
+  state.scroll = 0;
+  clear(root);
+}
+/** Antes de deixar uma prova com alterações: salvar, descartar ou continuar nela. Devolve true se pode sair. */
+async function mayLeave() {
+  if (!state.dirty) return true;
+  const answer = await askChoice(`“${state.model.title || 'Prova sem título'}” tem alterações que ainda não foram salvas.`, [
+    { label: 'Salvar', value: 'save' }, { label: 'Sair sem salvar', value: 'drop', danger: true }], { title: 'Salvar antes de sair?' });
+  if (!answer) return false;
+  if (answer === 'save') {
+    try { await save(); toast('Prova salva'); } catch (error) { state.error = error.message; render(); return false; }
+  }
+  state.dirty = false;
+  return true;
+}
+function showList() {
+  state.view = 'list';
+  state.error = '';
+  if (!state.dirty) state.model = null; // na lista, nenhuma prova está aberta
+  render();
+  window.scrollTo(0, state.scroll);
+  arrive(root, { x: -28 });
+}
+async function openFromList(id) {
+  state.scroll = window.scrollY;
+  await select(id);
+  window.scrollTo(0, 0);
+  arrive(root, { x: 28 });
+}
+function startNew() {
+  if (state.view === 'list') state.scroll = window.scrollY;
+  Object.assign(state, { view: 'exam', model: blank(), dirty: false, error: '', live: null });
+  state.openQuestions.clear();
+  state.openMore.clear();
+  render();
+  window.scrollTo(0, 0);
+}
+function importNew() {
+  startNew();
+  state.openMore.add('import');
+  render();
+  root.querySelector('.exam-import')?.scrollIntoView({ block: 'center' });
+}
+// Questões que vieram do Banco, dos Descritores ou da redação: entram na prova que estava aberta ou na que a pessoa escolher.
+async function receiveQuestions(pending) {
+  let questions;
+  try { questions = [JSON.parse(pending)].flat(); } catch { toast('Não foi possível transferir a questão do banco.'); render(); return; } // uma questão ou várias
+  // A última prova vista recebe a questão, a não ser que já tenha respostas ou esteja acontecendo.
+  const last = state.model && (state.dirty || state.exams.some((entry) => entry.id === state.model.id)) ? state.model : null;
+  const blocked = !!last && (last.locked || isLive(last));
+  if (blocked && !await mayLeave()) { render(); return; }
+  const drafts = state.exams.filter((entry) => entry.status === 'draft' && !entry.sessions).slice(0, 5);
+  if (last && !blocked) {
+    if (!state.dirty) await select(last.id);
+  } else if (drafts.length) {
+    const target = await askChoice(`Em qual prova ${questions.length > 1 ? 'entram as questões' : 'entra a questão'}?`, [
+      { label: 'Nova prova', value: 'nova' }, ...drafts.map((entry) => ({ label: entry.title, value: entry.id }))], { title: 'Adicionar à prova' });
+    if (!target) { render(); return; }
+    if (target === 'nova') startNew(); else await select(target);
+  } else {
+    startNew();
+    if (blocked) toast('A prova anterior está bloqueada. Uma nova avaliação foi criada para receber a questão.');
+  }
+  const m = state.model;
+  if (!m.id && !m.title) m.title = 'Nova avaliação — ' + (questions[0].topic || 'questões do banco');
+  m.pdfOnly = false;
+  if (!m.id && m.questions.length === 1 && !m.questions[0].text) m.questions = [];
+  for (const question of questions) m.questions.push({ ...question, id: questionId(),
+    correctIndex: typeof question.correct === 'string' && question.options ? question.options.indexOf(question.correct) : null,
+    correctIndexes: Array.isArray(question.correct) ? question.correct.map((answer) => question.options.indexOf(answer)).filter((index) => index >= 0) : [],
+    numericAnswer: question.type === 'numeric' ? question.correct : '' });
+  state.view = 'exam';
+  state.dirty = true;
+  render();
+  toast(questions.length > 1 ? `${questions.length} questões incluídas no editor. Revise e salve a prova.` : 'Questão incluída no editor. Revise e salve a prova.');
+}
 window.addEventListener('atlas:add-bank-question', async (event) => {
   const m = state.model;
   if (!m?.id) { toast('Salve a prova primeiro para adicionar questões do banco.'); return; }
@@ -125,6 +187,7 @@ function payload() {
 
 async function loadList() { state.exams = (await api('/api/exams')).exams; }
 async function select(id) {
+  state.view = 'exam';
   state.error = '';
   state.dirty = false;
   state.live = null;
@@ -138,6 +201,13 @@ async function select(id) {
   } else state.model = blank();
   render();
   pollLive();
+}
+// Com uma prova acontecendo, os números do cartão acompanham as entregas.
+async function pollList() {
+  if (root.hidden || !state.exams.some(isLive) || root.querySelector('details[open]')) return;
+  const before = JSON.stringify(state.exams);
+  try { await loadList(); } catch { return; }
+  if (state.view === 'list' && JSON.stringify(state.exams) !== before && !document.activeElement?.matches('input')) render();
 }
 async function pollLive() {
   const m = state.model;
@@ -168,25 +238,65 @@ const guard = (fn) => async (ev) => { try { state.error = ''; await fn(ev); } ca
 const touch = () => { state.dirty = true; const bar = root.querySelector('.save-bar'); if (bar) bar.hidden = false; };
 const remember = (key) => ({ open: state.openMore.has(key), ontoggle: (event) => { if (event.target.open) state.openMore.add(key); else state.openMore.delete(key); } });
 
-function render() {
+const STATUSES = [['all', 'Todas', () => true], ['live', 'Acontecendo', isLive], ['draft', 'Rascunhos', (e) => e.status === 'draft'],
+  ['scheduled', 'Agendadas', (e) => e.status === 'scheduled'], ['closed', 'Encerradas', (e) => e.status === 'closed']];
+const STATUS_NAME = { draft: 'Rascunho', scheduled: 'Agendada', open: 'Aberta', paused: 'Pausada', closed: 'Encerrada' };
+const className = (id) => state.allClasses.find((item) => item.id === id)?.name || 'Lista geral';
+
+function render() { if (state.view === 'list') renderList(); else renderExam(); }
+
+// O que o cartão faz de mais comum, conforme a situação da prova.
+function cardAction(exam) {
+  if (isLive(exam)) return { label: 'Acompanhar', run: () => goto('resultados', exam.id) };
+  if (exam.status === 'closed') return { label: 'Ver resultados', run: () => goto('resultados', exam.id) };
+  return { label: exam.status === 'draft' ? 'Continuar' : 'Ver prova', run: () => openCard(exam) };
+}
+const openCard = (exam) => openFromList(exam.id).catch((error) => toast(error.message));
+function renderList() {
+  showCount('prova', state.exams.length, plural(state.exams.length, 'prova', 'provas'));
+  setHeader('prova', { actions: [h('div', { class: 'phone-only' }, menu(icon('questions'), [
+    'Questões',
+    menuItem('Banco de questões', () => goto('banco')),
+    menuItem('ENEM', () => goto('enem')),
+    menuItem('Descritores', () => goto('descritores')),
+  ], { className: 'round-btn', icon: true, aria: 'Questões: Banco, ENEM e Descritores' }))] });
+  const fromBank = () => goto('banco');
+  clear(root, h('div', { class: 'stack list-screen' },
+    state.error && h('p', { class: 'error', role: 'alert' }, state.error),
+    examList('prova', {
+      exams: state.exams, classes: state.allClasses, label: 'Título ou turma', statuses: STATUSES, action: cardAction, open: openCard,
+      menuOf: (exam) => [
+        menuItem('Abrir', () => openCard(exam)),
+        exam.sessions > 0 && menuItem('Ver resultados', () => goto('resultados', exam.id)),
+        menuItem('Duplicar', guard(async () => { await openFromList(exam.id); duplicate(state.model); })),
+        !isLive(exam) && menuItem('Excluir', guard(() => deleteExam(exam)), { danger: true }),
+      ],
+      tools: h('div', { class: 'row desk-only' }, h('button', { class: 'btn', type: 'button', onclick: startNew }, 'Nova prova'),
+        moreMenu([menuItem('Montar pelo Banco', fromBank), menuItem('Importar de arquivo ou texto', importNew)])),
+      empty: h('div', { class: 'card empty-hero stack-s' }, h('h2', { class: 'title-m' }, 'Suas provas aparecem aqui'),
+        h('p', { class: 'sub' }, 'Crie a primeira prova, monte pelo Banco ou traga de um PDF ou Word.'),
+        h('div', {}, h('button', { class: 'btn', type: 'button', onclick: startNew }, 'Nova prova'))),
+    }),
+    fabMenu([menuItem('Importar de arquivo', importNew), menuItem('Montar pelo Banco', fromBank), menuItem('Nova prova', startNew)], 'Criar prova')));
+}
+
+function renderExam() {
   const m = state.model;
   const isOpen = m.status === 'open';
   const isPaused = m.status === 'paused';
   const isScheduled = m.status === 'scheduled';
-  showCount('prova', state.exams.length, plural(state.exams.length, 'prova', 'provas'));
+  setHeader('prova', {
+    detail: true, title: m.id ? m.title || 'Prova sem título' : 'Nova prova',
+    note: m.id ? `${STATUS_NAME[m.status] ?? m.status} · ${className(m.classId)}` : 'Ainda não salva',
+    back: async () => { if (await mayLeave()) showList(); }, actions: [moreActions(m)],
+  });
   clear(root, h('div', { class: 'stack' },
-    h('div', { class: 'exam-head' },
-      h('h1', { class: 'title' }, 'Provas e avaliações'),
-      h('select', { 'aria-label': 'Escolher prova', onchange: guard(async (ev) => { await select(ev.target.value || null); }) },
-        state.exams.map((e) => h('option', { value: e.id, selected: e.id === m.id }, e.title + (e.status === 'open' ? ' ●' : ''))),
-        !m.id && h('option', { value: '', selected: true }, 'Nova prova')),
-      m.id && h('button', { class: 'btn secondary new-exam', type: 'button', onclick: () => { state.model = blank(); state.dirty = false; render(); } }, 'Nova prova'),
-      h('div', { class: 'row exam-actions' }, mainActions(m), moreActions(m))),
+    h('div', { class: 'exam-actions' }, mainActions(m)),
     state.error && h('p', { class: 'error', role: 'alert' }, state.error),
 
     isOpen && openBanner(m),
     m.original && h('p', { class: 'notice' }, `${m.original.kind === 'second-call' ? 'Segunda chamada' : 'Versão de'} · ${m.original.title}`),
-    isPaused && h('div',{class:'card stack-s'},h('div',{class:'row between'},h('strong',{},'Prova pausada'),h('span',{class:'hero-code'},m.accessCode)),h('p',{class:'sub'},'Os alunos conectados estão impedidos de responder. Retome quando estiver pronto.'),h('button',{class:'btn secondary',onclick:()=>window.open(`/projetor?exam=${encodeURIComponent(m.id)}`,'_blank','noopener')},'Abrir acompanhamento no projetor')),
+    isPaused && h('div',{class:'card stack-s'},h('div',{class:'row between'},h('strong',{},'Prova pausada'),h('span',{class:'hero-code'},m.accessCode)),h('p',{class:'sub'},'Os alunos conectados estão impedidos de responder. Retome quando estiver pronto.'),h('button',{class:'btn secondary',onclick:()=>window.open(`/projetor?exam=${encodeURIComponent(m.id)}`,'_blank','noopener')},'Acompanhar no projetor')),
     isScheduled && h('div', { class:'notice' }, `Esta prova abrirá automaticamente em ${new Date(m.scheduledStart).toLocaleString('pt-BR')}${m.scheduledEnd ? ` e encerrará em ${new Date(m.scheduledEnd).toLocaleString('pt-BR')}` : ''}.`),
     m.locked && h('div', { class: 'notice' }, 'Esta prova já tem respostas, então as questões estão travadas. Para mudar algo, duplique a prova.'),
 
@@ -254,6 +364,14 @@ async function openForStudents(m) {
   if (banner) { banner.scrollIntoView({ behavior: 'smooth', block: 'start' }); banner.focus({ preventScroll: true }); }
 }
 
+// A cópia começa como prova nova, com as mesmas questões, e só existe depois de salva.
+function duplicate(m) {
+  state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, simulado: !!m.simulado, durationMinutes: m.durationMinutes || null, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct === 'string' ? q.options.indexOf(q.correct) : null, correctIndexes: Array.isArray(q.correct) ? q.correct.map((value) => q.options.indexOf(value)).filter((i) => i >= 0) : [], numericAnswer: q.type === 'numeric' ? q.correct : '' })) };
+  state.dirty = true;
+  state.view = 'exam';
+  render();
+  window.scrollTo(0, 0);
+}
 // O que é usado de vez em quando: ensaio, quiz, papel, cópias e excluir.
 function moreActions(m) {
   if (!m.id) return null;
@@ -264,7 +382,7 @@ function moreActions(m) {
     editable && menuItem('Quiz ao vivo no telão', guard(async () => openQuiz(await savedExam(m))), { title: 'Uma pergunta por vez no telão, e a turma responde pelo celular' }),
     editable && menuItem('Prova no papel…', () => openPaper(m)),
     'Copiar',
-    menuItem('Duplicar', guard(async () => { state.model = { ...blank(), title: `${m.title} (cópia)`, pdfOnly: !!m.pdfOnly, shuffle: !!m.shuffle, feedback: !!m.feedback, simulado: !!m.simulado, durationMinutes: m.durationMinutes || null, classId: m.classId ?? blank().classId, questions: payloadQuestions(m).map((q) => ({ ...q, correctIndex: typeof q.correct === 'string' ? q.options.indexOf(q.correct) : null, correctIndexes: Array.isArray(q.correct) ? q.correct.map((value) => q.options.indexOf(value)).filter((i) => i >= 0) : [], numericAnswer: q.type === 'numeric' ? q.correct : '' })) }; state.dirty = true; })),
+    menuItem('Duplicar', guard(async () => duplicate(m))),
     menuItem('Duplicar como nova versão', guard(() => createVersion(m, 'version'))),
     menuItem('Criar segunda chamada', guard(() => createVersion(m, 'second-call'))),
     !['open', 'paused'].includes(m.status) && menuItem('Excluir', guard(() => deleteExam(m)), { danger: true }),
@@ -344,16 +462,18 @@ async function deleteExam(m) {
       title: `Excluir “${m.title}”?`,
       lead: 'Esta prova já tem respostas de alunos. Excluir apaga a prova, as respostas e as notas — isso não pode ser desfeito.',
       rows: [{ label: 'Alunos que participaram', count: sessions }, { label: 'Provas enviadas', count: info?.submitted ?? 0 }],
-      notes: ['A cópia de segurança fica em Configurações › Backup e privacidade e pode ser restaurada em “Importar backup”.'],
+      notes: ['A cópia de segurança fica em Ajustes › Backup e privacidade e pode ser restaurada em “Importar backup”.'],
       phrase: 'EXCLUIR', confirmLabel: 'Excluir prova e respostas', danger: true, backup: true, backupLabel: 'Fazer uma cópia de segurança antes (recomendado)',
     });
     if (!confirmed) return;
     query = `?confirm=1${backup ? '&backup=1' : ''}`;
-  } else if (!await askYesNo('Excluir esta prova?')) return;
+  } else if (!await askYesNo(`Excluir “${m.title || 'Prova sem título'}”? Ela sai da lista e não dá para desfazer.`, { title: 'Excluir prova', okLabel: 'Excluir', danger: true })) return;
   await api(`/api/exams/${m.id}${query}`, { method: 'DELETE' });
   toast('Prova excluída.');
   await loadList();
-  await select(state.exams[0]?.id);
+  state.dirty = false;
+  if (state.model?.id === m.id) state.model = null;
+  showList();
 }
 const payloadQuestions = (m) => payload().questions.map((q) => ({ ...q, id: questionId() }));
 
@@ -393,8 +513,8 @@ function openBanner(m) {
       m.scheduledEnd && h('p', {}, 'O tempo termina às ', h('strong', {}, new Date(m.scheduledEnd).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })), '.'),
       state.urls.length > 1 && h('p', { class: 'caption' }, 'Outros endereços deste computador: ', state.urls.slice(1).map((u) => `${u}/prova`).join(' · ')),
       h('div', { class: 'row' },
-        h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Abrir acompanhamento no projetor'),
-        h('button', { class:'btn secondary', type:'button', title:'Um cartão por aluno: o aluno aponta a câmera e entra sem digitar código nem número', onclick: () => printCards(m, url).catch((error) => toast(error.message)) }, 'Imprimir cartões com QR por aluno')),
+        h('button', { class:'btn secondary', type:'button', onclick:() => window.open(`/projetor?exam=${encodeURIComponent(m.id)}`, '_blank', 'noopener') }, 'Acompanhar no projetor'),
+        h('button', { class:'btn secondary', type:'button', title:'Um cartão por aluno: o aluno aponta a câmera e entra sem digitar código nem número', onclick: () => printCards(m, url).catch((error) => toast(error.message)) }, 'Cartões com QR por aluno')),
       h('span', { id: 'live', class: 'badge ok' }, liveText())));
 }
 

@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.13.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.13.0](#novidades-da-versão-1130): no celular, o Atlas abre direto no Início, com o botão Ligar o Atlas, e se atualiza por dentro.
+**Versão atual: 1.14.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.14.0](#novidades-da-versão-1140): telas no mesmo desenho do EducLib, com busca, filtros e cores mais limpas.
 
 ---
 
@@ -35,18 +35,19 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
-13. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
-14. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-15. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-16. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-17. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-18. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-19. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-20. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-21. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-22. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-23. [Licença](#licença)
+12. [Novidades da versão 1.14.0](#novidades-da-versão-1140)
+13. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
+14. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+15. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+16. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+17. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+18. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+19. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+20. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+21. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+22. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+23. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+24. [Licença](#licença)
 
 ---
 
@@ -66,7 +67,7 @@ Você não precisa usar terminal, comandos nem saber programar.
 1. Abra a página **[Releases](../../releases/latest)** e baixe **`Atlas-Setup-…-x64.exe`** (a versão estável mais recente).
 2. Dê dois cliques no instalador. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
 3. Abra o **Atlas** pelo menu Iniciar. Na primeira vez ele pergunta se deve **liberar a rede para os alunos** (Firewall do Windows): clique em **Liberar agora** e aceite o aviso do administrador. Para refazer depois: menu **Atlas › Liberar no Firewall do Windows**.
-4. O painel do professor abre na própria janela do Atlas, sem navegador e **sem janela preta**, e **sem pedir PIN neste computador**. Na primeira vez aparecem as **boas-vindas** com dicas (reveja em **Ajuda › Rever boas-vindas**). O **PIN** só é pedido quando o painel é aberto de outro aparelho da rede; ele está em **Atlas › Mostrar PIN do perfil principal**. Para exigir o PIN também neste computador: **Configurações › Segurança**.
+4. O painel do professor abre na própria janela do Atlas, sem navegador e **sem janela preta**, e **sem pedir PIN neste computador**. Na primeira vez aparecem as **boas-vindas** com dicas (reveja em **Ajuda › Rever boas-vindas**). O **PIN** só é pedido quando o painel é aberto de outro aparelho da rede; ele está em **Atlas › Mostrar PIN do perfil principal**. Para exigir o PIN também neste computador: **Ajustes › Segurança**.
 
 O instalador já inclui tudo e funciona **sem Internet**. Para atualizar, veja a seção 8.
 
@@ -110,9 +111,9 @@ Na página **[Releases](../../releases/latest)**, baixe **`Atlas-Android-…apk`
 
 A tela fica acesa durante a prova, e o aviso de saída da página funciona normalmente (sair do aplicativo conta como sair da prova). Requer Android 8 ou mais novo.
 
-**Aparência:** em **Configurações › Aparência** ficam o estilo (Liquid Glass ou Material 3), o ícone do app, o tema, o tamanho da letra e o alto contraste. A escolha vale neste celular, também na prova e no painel do computador abertos pelo aplicativo.
+**Aparência:** em **Ajustes › Aparência** ficam o estilo (Liquid Glass ou Material 3), o ícone do app, o tema, o tamanho da letra e o alto contraste. A escolha vale neste celular, também na prova e no painel do computador abertos pelo aplicativo.
 
-**Versão nova:** com Internet, o aplicativo procura uma vez por dia e mostra **Atlas … disponível** no Início. Toque em **Atualizar**: ele baixa ali mesmo, confere o arquivo e abre a confirmação do Android. Na primeira vez, o Android também pede para você permitir que o Atlas instale a própria atualização. Provas, turmas e respostas continuam no celular. Para procurar na hora, use **Configurações › Rede e sobre › Buscar atualização**. Com o Atlas ligado para os alunos, ele não atualiza, para não derrubar a prova.
+**Versão nova:** com Internet, o aplicativo procura uma vez por dia e mostra **Atlas … disponível** no Início. Toque em **Atualizar**: ele baixa ali mesmo, confere o arquivo e abre a confirmação do Android. Na primeira vez, o Android também pede para você permitir que o Atlas instale a própria atualização. Provas, turmas e respostas continuam no celular. Para procurar na hora, use **Ajustes › Rede e sobre › Buscar atualização**. Com o Atlas ligado para os alunos, ele não atualiza, para não derrubar a prova.
 
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto
 
@@ -159,7 +160,7 @@ Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**
 
 - Turmas que já existem no Atlas com o mesmo nome (ou o mesmo código, como `13.01`) são atualizadas; as outras são criadas com o código curto. O histórico das provas é mantido.
 - Transferidos e remanejados ficam de fora. Listas paginadas são lidas inteiras.
-- Antes da primeira gravação, o Atlas guarda uma **cópia de segurança** (Configurações › Limpeza › Backups de segurança).
+- Antes da primeira gravação, o Atlas guarda uma **cópia de segurança** (Ajustes › Limpeza › Backups de segurança).
 - No fim, a janela do SGE fecha e o login é apagado. Não use a janela do SGE enquanto a leitura acontece.
 - Se alguma turma não for lida, use **Ler uma turma manualmente** no resumo (abra a turma no SGE e clique em **Ler a turma aberta**: aí você confere antes de salvar).
 
@@ -167,7 +168,9 @@ Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**
 
 ### Passo 2: Prova
 
-Na aba **Prova**:
+A aba **Provas** mostra uma lista de cartões, com busca e filtros (Todas, Acontecendo, Rascunhos e Encerradas). Toque num cartão para abrir a prova; a seta **←** volta para a lista e pergunta antes, se houver algo sem salvar.
+
+Para criar uma, toque em **Nova prova** (no celular, no botão **+**):
 
 1. Dê um **título** e escolha a **turma** da prova.
 2. Escreva as questões. Em **múltipla escolha**, marque o círculo ao lado da alternativa correta para a correção ser automática. Use **Questão aberta** para respostas escritas.
@@ -179,7 +182,7 @@ Na aba **Prova**:
 8. *(Opcional)* Em **Opções**, marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Questões com “todas as anteriores” ou “apenas A e B” mantêm a ordem das alternativas.
 9. Clique em **Salvar**. Ensaiar, imprimir (**Prova no papel…**), duplicar, criar segunda chamada e excluir ficam no botão **⋯**, no alto da prova. Cada questão salva aparece resumida: toque nela para editar.
 
-Questões podem ser guardadas e reutilizadas em **Prova › Banco**. Em **Banco › ⋯ › Questões prontas**, copie para o seu Banco questões de Química da 1ª, da 2ª e da 3ª série, com gabarito e resolução. **Montar prova** sorteia do Banco as questões que você pedir: escolha os conteúdos, a habilidade e quantas fáceis, médias e difíceis. Dá para trocar ou tirar cada uma antes de levar para a prova, e o Atlas pode evitar as que você já usou. Em **Filtrar**, escolha o assunto; marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
+Questões podem ser guardadas e reutilizadas em **Provas › Banco**. Em **Banco › ⋯ › Questões prontas** (no celular, no botão **+**), copie para o seu Banco questões de Química da 1ª, da 2ª e da 3ª série, com gabarito e resolução. **Montar prova** sorteia do Banco as questões que você pedir: escolha os conteúdos, a habilidade e quantas fáceis, médias e difíceis. Dá para trocar ou tirar cada uma antes de levar para a prova, e o Atlas pode evitar as que você já usou. Em **Filtrar**, escolha o assunto; marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
 **Atalho para colar várias questões de uma vez**, uma por linha, em "Colar várias questões em texto":
 
@@ -194,7 +197,7 @@ A alternativa com `*` é a correta. `|| peso=2` define o peso (padrão 1).
 
 ### Passo 3: Abrir para os alunos
 
-Clique em **Abrir para os alunos**. O Atlas mostra um resumo para revisar e, ao confirmar, leva a tela até o **código de 4 números**, o **endereço** e o **QR Code**. **Abrir acompanhamento no projetor** abre uma janela própria com o código e os contadores, para mostrar à turma. Peça aos alunos que:
+Clique em **Abrir para os alunos**. O Atlas mostra um resumo para revisar e, ao confirmar, leva a tela até o **código de 4 números**, o **endereço** e o **QR Code**. **Acompanhar no projetor** abre uma janela própria com o código e os contadores, para mostrar à turma. Peça aos alunos que:
 
 1. Conectem o aparelho ao Wi‑Fi da sala.
 2. Abram o **QR Code** com a câmera (ou digitem o endereço mostrado, algo como `http://192.168.0.25:8080/prova`).
@@ -219,23 +222,23 @@ Na aba **Resultados**, em tempo real, há três partes: **Alunos** (notas e resp
 - **Reabrir para o aluno**, caso alguém envie sem querer: em poucos segundos a tela do aluno volta sozinha para a prova, com as respostas mantidas;
 - **Exportar › Planilha (CSV)** ou **Planilha (XLSX)**, que abrem direto no Excel, com acentos, vírgulas decimais e data e hora do seu computador (incluem as colunas de saídas da página);
 - **Exportar › Notas na planilha:** leva a nota de cada aluno para a sua planilha Google, na aba da turma. Antes de gravar, o Atlas mostra o que vai mudar e não troca uma nota que já existe sem você marcar. Na primeira vez, siga os passos da janela para colar um código na planilha (o Atlas não pede sua senha do Google). Se preferir não ligar nada, a mesma janela devolve a coluna de notas pronta para colar;
-- **Imprimir prova** e **Imprimir gabarito** (aba Prova › **⋯** › **Prova no papel…**), para aplicar no papel se a rede falhar.
+- **Imprimir prova** e **Imprimir gabarito** (na prova aberta, **⋯** › **Prova no papel…**), para aplicar no papel se a rede falhar.
 
 ### Versões A, B, C e D no papel
 
-Em **Prova › ⋯ › Prova no papel… › Versões A, B, C e D**, o Atlas imprime a mesma prova com a ordem das questões e das alternativas trocada:
+Na prova aberta, em **⋯ › Prova no papel… › Versões A, B, C e D**, o Atlas imprime a mesma prova com a ordem das questões e das alternativas trocada:
 
 1. **Provas:** uma por aluno, com o nome e a versão, em rodízio pela lista. Ou uma de cada, para tirar cópia.
 2. **Folhas de resposta:** cada folha já traz o aluno e a versão. Entregue a prova e a folha com a mesma letra.
 3. **Gabaritos:** uma tabela com o gabarito de cada versão, para corrigir à mão.
 
-Em **Resultados › ⋯ › Corrigir folhas pela câmera**, o Atlas reconhece a versão de cada folha. Não mude as questões depois de imprimir.
+Em **Resultados**, abra a prova e, em **⋯ › Corrigir folhas pela câmera**, o Atlas reconhece a versão de cada folha. Não mude as questões depois de imprimir.
 
 ### Quiz ao vivo no telão
 
-Em **Prova › ⋯ › Quiz ao vivo no telão**, as questões objetivas da prova viram uma disputa rápida. O telão mostra o código, o QR Code e uma pergunta por vez; cada aluno responde no próprio celular. Quem acerta mais rápido ganha mais pontos. O quiz **não vale nota**: não vai para Resultados e some quando você fecha. A prova usada no quiz não pode estar aberta para os alunos.
+Na prova aberta, em **⋯ › Quiz ao vivo no telão**, as questões objetivas da prova viram uma disputa rápida. O telão mostra o código, o QR Code e uma pergunta por vez; cada aluno responde no próprio celular. Quem acerta mais rápido ganha mais pontos. O quiz **não vale nota**: não vai para Resultados e some quando você fecha. A prova usada no quiz não pode estar aberta para os alunos.
 
-Para encerrar, volte à aba **Prova** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
+Para encerrar, abra a prova na aba **Provas** e clique em **Encerrar prova** (ou deixe o horário de encerramento programado). Respostas já salvas são mantidas e uma cópia é guardada automaticamente (seção 5).
 
 ### Antes da primeira aula de verdade
 
@@ -243,7 +246,7 @@ Faça um teste com Internet desligada e alguns alunos fictícios: abra a prova e
 
 ### A aba Turma
 
-As turmas aparecem numa **grade de cartões**; toque numa turma para ver a lista. Cada aluno tem um menu **⋯** com *Editar nome ou número*, *Histórico de provas*, *Adaptações* e *Transferir de turma*. O **⋯** do cartão da turma tem *Atualizar lista por arquivo*, *Arquivar* e *Excluir*; o **⋯** do topo tem *Importar de um arquivo (nova turma)*, *Criar turma vazia* e *Mostrar turmas arquivadas*. A busca procura o aluno em todas as turmas.
+Os alunos aparecem **numa lista só**. Com mais de uma turma, escolha qual ver nas cápsulas abaixo da busca. Cada aluno tem um menu **⋯** com *Editar nome ou número*, *Histórico de provas*, *Adaptações* e *Transferir de turma*. O **⋯** ao lado do nome da turma tem *Atualizar lista por arquivo*, *Arquivar* e *Excluir*; o **⋯** do topo tem *Importar de um arquivo (nova turma)*, *Criar turma vazia* e *Mostrar turmas arquivadas*. A busca procura o aluno em todas as turmas.
 
 ### Prova adaptada (letra maior e tempo extra)
 
@@ -268,7 +271,7 @@ Em **Resultados**, o cartão **Acertos por área** mostra a média da turma e um
 
 > São acertos, não a nota do ENEM. A nota oficial usa a Teoria de Resposta ao Item (TRI), que o Atlas não calcula. Redação, questões abertas e questões sem gabarito não entram nos acertos.
 
-### Ajuda (em Configurações)
+### Ajuda (em Ajustes)
 
 - **Primeiros passos:** o guia rápido, **Rever boas-vindas** e os botões **Criar prova de exemplo** e **Criar alunos de teste** (só funciona se a lista de alunos estiver vazia), para você ensaiar sem alunos de verdade.
 - **Testar a conexão:** uma lista de verificação que se atualiza sozinha: o Atlas está funcionando, qual endereço os alunos devem usar (e se ele responde), se a porta é a padrão, se há prova aberta, se a turma foi importada, onde ficam as cópias automáticas e **quantos aparelhos de alunos já conectaram**. Se nenhum conectou, ela explica o que conferir (Wi‑Fi, Firewall).
@@ -280,9 +283,9 @@ Em **Resultados › Presença**, o painel mostra **“X de Y alunos entraram”*
 
 Na prova, o aluno tem o botão **Pedir ajuda** (a mão, no celular), avisos aos 5 e a 1 minuto do fim e, antes de enviar, a lista das questões em branco e marcadas para revisar.
 
-### Configurações (ícone de engrenagem)
+### Ajustes (última aba, com a engrenagem)
 
-As configurações abrem numa **lista agrupada**, como os Ajustes do celular. Toque numa linha para abrir; **‹ Configurações** volta para a lista.
+As configurações abrem numa **lista agrupada**, como os Ajustes do celular. A escolha atual aparece ao lado do nome, e **Som de entrega** liga e desliga ali mesmo. Toque numa linha para abrir; a seta **←** volta para a lista.
 
 | Grupo | Itens |
 | --- | --- |
@@ -321,13 +324,13 @@ O Atlas funciona sem Internet; o que costuma falhar é a rede da sala (e os Chro
 - **Saiu da página:** o aluno é avisado de que o professor sabe quando ele sai da prova. Em **Resultados** aparece “Fora da prova” em tempo real, quantas vezes saiu e por quanto tempo. Ao abrir o aluno, a lista mostra o horário de cada saída; os números também vão para a planilha e para o relatório individual. Nada é bloqueado no aparelho do aluno, e o Atlas só registra o fato de a página ter perdido o foco (nunca o que o aluno viu). É um sinal para conversar, não prova de colagem: abrir o PDF em outra aba também conta. Saídas muito curtas e saídas durante uma pausa não entram na conta.
 - **Tempo restante:** quando a prova tem horário de encerramento, o aluno vê o tempo restante pelo relógio do computador do professor.
 - **Cópia automática:** ao encerrar a prova (pelo botão ou pelo horário programado), planilha e backup vão para a pasta **Documentos › Atlas › Copias** (menu **Atlas › Abrir pasta das cópias de provas**). Se a pasta Documentos sincroniza com a nuvem, a cópia já sai do computador. O Atlas guarda as 40 cópias mais recentes e apaga as mais antigas.
-- **Plano B no papel:** na aba **Prova**, **⋯ › Prova no papel…**, use **Imprimir prova** e **Imprimir gabarito**.
+- **Plano B no papel:** abra a prova e, em **⋯ › Prova no papel…**, use **Imprimir prova** e **Imprimir gabarito**.
 - **Antes de confiar numa prova valendo nota:** teste com um Chromebook da escola de verdade, desligando o Wi‑Fi por um minuto no meio da prova.
 
 ## 6. Problemas comuns
 
 **Os alunos não conseguem abrir a página.**
-Abra **Configurações › Ajuda › Testar a conexão** e, se precisar, confira nesta ordem: (1) o computador e os aparelhos estão no **mesmo Wi‑Fi**? (2) os alunos estão usando o endereço com números mostrado no painel, e não `localhost`? (3) o Atlas continua aberto no computador (no pacote ZIP, a janela preta precisa ficar aberta)? (4) no Windows, use **Atlas › Liberar no Firewall do Windows** (no pacote ZIP: Painel de Controle → Firewall do Windows → *Permitir um aplicativo*, marque Node.js); no Linux, use **Atlas › Liberar no firewall do Linux**. (5) algumas redes de escola bloqueiam a comunicação entre aparelhos: use um roteador próprio ou o "ponto de acesso" do celular.
+Abra **Ajustes › Ajuda › Testar a conexão** e, se precisar, confira nesta ordem: (1) o computador e os aparelhos estão no **mesmo Wi‑Fi**? (2) os alunos estão usando o endereço com números mostrado no painel, e não `localhost`? (3) o Atlas continua aberto no computador (no pacote ZIP, a janela preta precisa ficar aberta)? (4) no Windows, use **Atlas › Liberar no Firewall do Windows** (no pacote ZIP: Painel de Controle → Firewall do Windows → *Permitir um aplicativo*, marque Node.js); no Linux, use **Atlas › Liberar no firewall do Linux**. (5) algumas redes de escola bloqueiam a comunicação entre aparelhos: use um roteador próprio ou o "ponto de acesso" do celular.
 
 **Esqueci o PIN.**
 No instalador (Windows ou Linux): menu **Atlas › Mostrar PIN do perfil principal**. No pacote ZIP: abra o arquivo `data/pin.txt` com o Bloco de Notas; o PIN também aparece na janela preta ao iniciar.
@@ -351,7 +354,7 @@ O número fica vinculado ao primeiro aparelho que entrou. Se o aluno trocou de a
 Em **Resultados**, abra o aluno e clique em **Reabrir para o aluno** (o Atlas pede o motivo, que fica no histórico). A tela do aluno volta sozinha para a prova em alguns segundos. Se ele já fechou a página, basta entrar de novo com o código e o número.
 
 **A IA não gera a questão ou diz que o modelo foi desativado.**
-Em **Configurações › Inteligência artificial**, use **Testar conexão**. Se o provedor tiver desativado o modelo, o Atlas mostra o substituto e o botão **Usar … e salvar**. Modelos "flash-lite" respondem em poucos segundos; modelos maiores podem demorar mais de um minuto.
+Em **Ajustes › Inteligência artificial**, use **Testar conexão**. Se o provedor tiver desativado o modelo, o Atlas mostra o substituto e o botão **Usar … e salvar**. Modelos "flash-lite" respondem em poucos segundos; modelos maiores podem demorar mais de um minuto.
 
 **O PDF anexado não aparece no celular.**
 O Atlas desenha o PDF dentro da prova, então deve aparecer (botão **Ver documento**). Se uma página falhar, o aluno pode tocar em **Abrir em outra aba**. Um **DOCX** também funciona.
@@ -366,12 +369,12 @@ As questões ficam travadas. Use **⋯ › Duplicar** para criar uma cópia e al
 
 - O painel do professor exige **PIN** (sessão de 12 h, com limite de tentativas).
 - O aluno precisa do **código da prova**. O número fica **vinculado ao primeiro aparelho** que entrar; outro aparelho só entra depois que o professor toca em **Liberar dispositivo** (aba Resultados › Presença). Ao recarregar a página, o mesmo aparelho continua de onde parou.
-- **Rede controlada é obrigatória** (hotspot do professor ou Wi‑Fi só da turma, com senha). Em Configurações › Segurança você escolhe o modo `http` (padrão), `auto` ou `https`, e usa o diagnóstico `/diag/https` para testar os Chromebooks. Detalhes e riscos em [docs/AUDIT.md](docs/AUDIT.md).
+- **Rede controlada é obrigatória** (hotspot do professor ou Wi‑Fi só da turma, com senha). Em Ajustes › Segurança você escolhe o modo `http` (padrão), `auto` ou `https`, e usa o diagnóstico `/diag/https` para testar os Chromebooks. Detalhes e riscos em [docs/AUDIT.md](docs/AUDIT.md).
 - O acesso do aluno vence após **10 minutos sem sinal** (ajustável); o mesmo aparelho renova sozinho.
 - Cada aluno envia a prova **uma única vez**; só o professor reabre.
 - Textos dos alunos e documentos DOCX são exibidos com proteção contra código malicioso, e os arquivos enviados são validados pelo conteúdo.
 - Nenhuma fonte, script ou imagem vem da Internet.
-- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, crie a **senha das cópias** em **Configurações › Backup e privacidade**. O banco `atlas.sqlite`, dentro da pasta `data/`, não é cifrado: proteja o computador com senha.
+- Os dados dos alunos ficam **só neste computador**. **Nunca publique a pasta `data/`.** A cópia automática (**Documentos › Atlas › Copias**) contém nomes e respostas: se essa pasta sincroniza com a nuvem, crie a **senha das cópias** em **Ajustes › Backup e privacidade**. O banco `atlas.sqlite`, dentro da pasta `data/`, não é cifrado: proteja o computador com senha.
 - O aluno é avisado de que o professor vê quando ele sai da página da prova; só o horário, a contagem e a duração ficam guardados.
 - No modo padrão (`http`) a rede da sala não usa criptografia: use um Wi‑Fi com senha própria e não compartilhe o código da prova fora da turma. Os modos `https` e `auto` fazem cada aparelho aceitar um aviso de certificado; teste nos Chromebooks da escola antes de usar.
 - Tentativas repetidas de adivinhar números de alunos são barradas, sem travar a sala: até 40 alunos podem entrar ao mesmo tempo, mesmo que a rede os mostre com um único endereço.
@@ -380,7 +383,7 @@ As questões ficam travadas. Use **⋯ › Duplicar** para criar uma cópia e al
 
 No pacote ZIP, tudo fica na pasta `data/`. No Atlas instalado, fica na pasta de dados do seu usuário: `%APPDATA%\Atlas\data` no Windows e `~/.config/Atlas/data` no Linux (cada perfil extra tem a sua pasta ao lado). Dentro dela: banco `atlas.sqlite`, anexos em `documents/`, o PIN em `pin.txt` e cópias automáticas em `backups/` (a cada 5 minutos, quando há mudanças, mantendo as 20 mais recentes).
 
-- **Backup pelo painel (recomendado):** **Configurações › Backup e privacidade › Baixar backup agora**. Para voltar, **Restaurar…**.
+- **Backup pelo painel (recomendado):** **Ajustes › Backup e privacidade › Baixar backup agora**. Para voltar, **Restaurar…**.
 - **Senha das cópias (recomendada):** na mesma tela, crie uma senha. O backup baixado, a cópia de cada prova e a de perfil excluído passam a sair cifrados. Anote a senha: sem ela, ninguém abre a cópia, nem o Atlas. As cópias antigas, sem senha, continuam abrindo. Uma cópia com senha só abre no Atlas que já tem essa função.
 - **Guardar uma aula inteira:** feche o Atlas e copie a pasta `data/` para um pendrive.
 - **Cópia de cada prova:** ao encerrar, planilha (`.csv`) e backup (`.atlas`) vão para **Documentos › Atlas › Copias**; as 40 mais recentes ficam guardadas. Com senha nas cópias, vai só o backup, porque a planilha sairia aberta.
@@ -406,7 +409,7 @@ Scripts úteis: `npm test`, `npm run test:coverage` (cobertura de testes), `npm 
 server.mjs        servidor HTTP, rotas e regras de acesso
 lib/              banco SQLite (node:sqlite), DOCX, IA em nuvem, presença, limpeza, modo de teste, SGE (sge-import.mjs lê todas as turmas) e dados do ENEM (lib/enem-data)
 shared/           regras de prova, notas, embaralhamento, leitura de listas e matrizes ENEM/SAEB (usadas no servidor e no navegador)
-src/professor/    painel do professor (Turma, Prova, Banco, Descritores, ENEM, Resultados, Ajuda, Configurações em grade)
+src/professor/    painel do professor (Início, Turma, Provas, Banco, Descritores, ENEM, Resultados, Ajuda e Ajustes)
 src/prova.js      tela do aluno, com fila offline
 src/quiz*.js      quiz ao vivo: celular do aluno (quiz.js) e telão (quiz-telao.js); as regras ficam em lib/live-quiz.mjs
 src/styles/       sistema de design (claro e escuro, sem fontes externas): hig.css traz o Liquid Glass e material.css, o Material 3
@@ -463,6 +466,25 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.14.0
+
+> **Ainda sem teste em celular de verdade:** as telas foram conferidas num celular virtual e no navegador.
+
+**Telas no mesmo desenho do EducLib.** Nenhuma função saiu.
+- **Barra de baixo no celular:** Início, Turma, Provas, Resultados e **Ajustes**, o novo nome de Configurações. **Banco**, **ENEM** e **Descritores** abrem pelo ícone no alto de **Provas**. No computador, continuam na barra lateral.
+- **Provas e Resultados:** cartões com capa, situação, busca e filtros. Toque num cartão para abrir a prova.
+- **Botão +** no celular: reúne criar, montar pelo Banco e importar.
+
+**Mais seguro**
+- Sair de uma prova com alterações pergunta se você quer salvar.
+- Questões do Banco perguntam em qual rascunho entram.
+- Excluir uma prova mostra o nome dela.
+
+**Dois estilos, em Ajustes › Aparência**
+- **Fundo liso,** sem degradê e sem roxo, também na prova do aluno.
+- **Liquid Glass mais visível:** o conteúdo passa por baixo da barra de vidro.
+- **Material 3 mais forte:** cores mais marcantes, números maiores e movimento de mola. No Android 12 ou mais novo, as cores vêm do papel de parede.
 
 ## Novidades da versão 1.13.0
 

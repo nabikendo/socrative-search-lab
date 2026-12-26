@@ -1,4 +1,4 @@
-// Ícones do Atlas que o professor pode escolher em Configurações › Aparência.
+// Ícones do Atlas que o professor pode escolher em Ajustes › Aparência.
 // Os desenhos ficam em build/icones/<id>.svg; "node scripts/icones.mjs" gera os arquivos de cada sistema.
 export const APP_ICONS = [
   { id: 'prova', name: 'Prova' },

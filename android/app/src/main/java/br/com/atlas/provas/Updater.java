@@ -6,7 +6,7 @@ import android.graphics.Rect;
 import android.view.View;
 import android.widget.TextView;
 
-/** A atualização (AppUpdate) nas linhas dos Ajustes do app. No Início e nas Configurações, quem mostra é a página. */
+/** A atualização (AppUpdate) nas linhas dos Ajustes do app. No Início e nos Ajustes, quem mostra é a página. */
 final class Updater {
     private final Activity activity;
     private final View updateBox;

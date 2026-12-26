@@ -30,7 +30,7 @@ test('aceita resposta do modelo dentro de cerca de markdown', async () => {
 });
 
 test('exige IA configurada, texto-base em Língua Portuguesa e gabarito válido', async () => {
-  await assert.rejects(() => generateQuestion({ skillId: 'SAEB3-D16' }, {}), /Configurações/);
+  await assert.rejects(() => generateQuestion({ skillId: 'SAEB3-D16' }, {}), /Ajustes/);
   await assert.rejects(() => generateQuestion({ skillId: 'SAEBLP3-D16' }, { client: client(fake({})) }), /texto-base/);
   await assert.rejects(() => generateQuestion({ skillId: 'SAEB3-D16' }, { client: client(fake({ text: 'Q?', options: ['1', '2', '3', '4'], correct: '5', explanation: 'Erro.' })) }), /quatro alternativas/);
   await assert.rejects(() => generateQuestion({ skillId: 'SAEB3-D16' }, { client: client(fake('isto não é json')) }), /formato esperado/);

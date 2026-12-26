@@ -123,7 +123,7 @@ test('servidor: baixar, conferir e restaurar com senha', async () => {
   assert.ok((await call('/api/exams')).data.exams.some((e) => e.id === exam.id));
   assert.equal((await call('/api/backups/password')).data.enabled, true);
 
-  // A cópia de segurança baixada pelas Configurações também sai com senha.
+  // A cópia de segurança baixada pelos Ajustes também sai com senha.
   const safety = createSafetyBackup(app.store, 'teste');
   assert.equal((await call(`/api/maintenance/backups/${safety.name}`)).data.format, 'atlas-backup-protegido');
 

@@ -12,7 +12,6 @@ test('painel do professor contém todas as telas e o visual compartilhado', () =
   for (const tab of ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados']) assert.match(page, new RegExp('data-tab="'+tab+'"'));
   for (const tab of ['inicio', 'turma', 'prova', 'banco', 'enem', 'descritores', 'resultados', 'ajuda', 'configuracoes']) assert.match(page, new RegExp('id="tab-'+tab+'"'));
   assert.match(page, /reference-redesign\.css/);
-  assert.match(page, /id="settings-open"/);
 });
 
 test('tela do aluno conserva controles de prova e rascunho sem IDs duplicados', () => {
@@ -28,7 +27,6 @@ test('tela do aluno conserva controles de prova e rascunho sem IDs duplicados', 
 test('Banco mostra dados do sistema e não contém exemplos artificiais das referências', () => {
   const bank = read('src/professor/bank.js');
   assert.match(bank, /api\('\/api\/question-bank'\)/);
-  assert.match(bank, /api\('\/api\/exams'\)/);
   assert.match(bank, /atlas\.bank\.pending/);
   assert.match(bank, /richText\(question\.explanation/, 'a resolução com fórmulas não pode aparecer como LaTeX cru');
   assert.doesNotMatch(bank, /Prof\. Ricardo|148 questões|Q-2041|68\.4%/);
@@ -45,8 +43,7 @@ test('cada aba registrada no main.js tem botão e seção no HTML (aba sem seç�
   const registered = [...main.match(/const tabs = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map((match) => match[1]);
   assert.deepEqual(registered.sort(), ['ajuda', 'banco', 'configuracoes', 'descritores', 'inicio', 'prova', 'resultados', 'turma']);
   for (const tab of registered) {
-    if (tab === 'configuracoes') assert.match(page, /id="settings-open"/, 'engrenagem ausente');
-    else if (tab === 'ajuda') assert.match(read('src/professor/settings.js'), /'atlas:goto', \{ detail: 'ajuda' \}/, 'Ajuda abre pelas Configurações');
+    if (tab === 'ajuda') assert.match(read('src/professor/settings.js'), /'atlas:goto', \{ detail: 'ajuda' \}/, 'Ajuda abre pelos Ajustes');
     else assert.match(page, new RegExp('data-tab="' + tab + '"'), 'botão ausente: ' + tab);
     assert.match(page, new RegExp('<section id="tab-' + tab + '"'), 'seção ausente: ' + tab);
   }
@@ -83,6 +80,7 @@ test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima c
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /prefers-color-scheme: dark/);
   assert.doesNotMatch(css, /radial-gradient/i, 'sem os degradês de fundo do tema antigo');
+  assert.doesNotMatch(css, /--hig-(wash|hero|grouped):[^;]*gradient/i, 'fundo e cartão de destaque de uma cor só');
   assert.match(css, /--accent: var\(--hig-tint\)/, 'um só tom de destaque');
   // material.css só vale no estilo Material 3: nenhuma regra solta muda o estilo Liquid Glass
   const material = read('src/styles/material.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '');
@@ -92,11 +90,13 @@ test('todas as telas usam o visual no padrão Apple, com o Material 3 por cima c
 test('estilo Material 3: as peças novas entram no lugar das que existiam e o Liquid Glass não muda', () => {
   const hig = read('src/styles/hig.css');
   const material = read('src/styles/material.css');
+  assert.doesNotMatch(material, /var\(--m3-(on-)?tertiary-container\)/, 'o tom lilás do Material 3 não volta aos fundos');
   // no Liquid Glass: o menu "Exportar" de sempre, sem botão + e sem segundo botão de exportar
   assert.match(hig, /\.split \{ display: contents; \}/);
-  assert.match(hig, /\.split-more, \.fab, html:root \.btn\.m3-only \{ display: none; \}/);
-  // no Material 3 do celular, o botão + substitui a fileira de ações do Banco: nunca os dois juntos
-  assert.match(material, /\.exam-actions\.has-fab \{ display: none; \}/);
+  assert.match(hig, /\.split-more, html:root \.btn\.m3-only \{ display: none; \}/);
+  // o botão + é do celular; no computador, as mesmas ações ficam ao lado da busca: nunca os dois juntos
+  assert.match(hig, /\n\.fab \{ display: none; \}\n@media \(max-width: 720px\) \{\n  html:root #app \.fab \{ display: block;/);
+  assert.match(hig, /@media \(max-width: 720px\) \{ html:root \.desk-only \{ display: none !important; \} \}/);
   const bank = read('src/professor/bank.js');
   assert.match(bank, /moreMenu\(moreActions\(\)\)/);
   assert.match(bank, /fabMenu\(\[\.\.\.moreActions\(\), questions\.length > 0 && menuItem\('Montar prova'/);
@@ -113,16 +113,27 @@ test('menus: a lista aberta não é cortada pelo cartão, nem coberta pela barra
   assert.match(read('src/lib/menu.js'), /list\.style\.translate = shift/);
 });
 
-test('celular: quatro abas e a busca, sem aba "Mais"; Banco, ENEM e Descritores ficam dentro de Prova', () => {
+test('barra de baixo: Início, Turma, Provas, Resultados e Ajustes; Banco, ENEM e Descritores abrem por Provas', () => {
   const page = read('professor.html');
   const rail = page.split('class="rail-tabs"')[1].split('</nav>')[0];
   const buttons = [...rail.matchAll(/<button[^>]*>/g)].map((match) => match[0]);
-  assert.deepEqual(buttons.filter((button) => !button.includes('tab-secondary')).map((button) => button.match(/data-tab="(\w+)"/)[1]), ['inicio', 'turma', 'prova', 'resultados']);
-  assert.deepEqual(buttons.filter((button) => button.includes('tab-secondary')).map((button) => button.match(/data-tab="(\w+)"/)[1]), ['banco', 'enem', 'descritores']);
-  const group = page.split('class="subtabs"')[1].split('</nav>')[0];
-  for (const tab of ['prova', 'banco', 'enem', 'descritores']) assert.match(group, new RegExp(`data-tab="${tab}"`), tab);
-  assert.match(page, /id="search-orb"/);
+  const names = (list) => list.map((button) => button.match(/data-tab="(\w+)"/)[1]);
+  assert.deepEqual(names(buttons.filter((button) => !button.includes('tab-secondary'))), ['inicio', 'turma', 'prova', 'resultados', 'configuracoes']);
+  assert.deepEqual(names(buttons.filter((button) => button.includes('tab-secondary'))), ['banco', 'enem', 'descritores']);
+  const exam = read('src/professor/exam.js');
+  for (const tab of ['banco', 'enem', 'descritores']) assert.match(exam, new RegExp(`goto\\('${tab}'\\)`), `sem caminho para ${tab} no celular`);
+  assert.match(page, /id="search-open"/);
   assert.doesNotMatch(page, /more-open/);
+});
+
+test('cabeçalho único: voltar, título, número e ações ficam em professor.html, e cada tela só diz o que mostrar', () => {
+  const page = read('professor.html');
+  for (const id of ['page-back', 'page-title', 'page-count', 'page-actions']) assert.match(page, new RegExp(`id="${id}"`), id);
+  const main = read('src/professor/main.js');
+  assert.match(main, /window\.addEventListener\('atlas:header'/);
+  // o Voltar do Android faz o mesmo que a seta da tela
+  assert.match(main, /window\.atlasBack = /);
+  for (const file of ['exam', 'results', 'roster', 'enem', 'settings']) assert.match(read(`src/professor/${file}.js`), /setHeader\('/, file);
 });
 
 test('nada sumiu na limpeza: cada função continua num menu ou numa tela', () => {
@@ -156,4 +167,16 @@ test('borda do vidro é uma sombra interna, sem degradê recortado em cápsula',
   assert.equal(rims.length, 5);
   for (const rim of rims) assert.match(rim, /^--glass-rim: inset 0 0 0 1px /);
   assert.doesNotMatch(css, /mask-composite|background: var\(--glass-rim\)/);
+});
+
+test('as cores do Material 3 no app Android são as mesmas da página, no claro e no escuro', () => {
+  const css = fs.readFileSync(new URL('../src/styles/material.css', import.meta.url), 'utf8');
+  const java = fs.readFileSync(new URL('../android/app/src/main/java/br/com/atlas/provas/Palette.java', import.meta.url), 'utf8');
+  const roles = [...java.match(/ROLES = \{([^}]+)\}/)[1].matchAll(/"([a-z-]+)"/g)].map((match) => match[1]);
+  for (const [name, selector] of [['LIGHT', 'html:root[data-style="material"] {'], ['DARK', 'html:root[data-style="material"][data-theme="dark"] {']]) {
+    const colors = [...java.match(new RegExp(`${name} = \\{([^}]+)\\}`))[1].matchAll(/0xFF([0-9A-F]{6})/g)].map((match) => `#${match[1].toLowerCase()}`);
+    const start = css.indexOf(selector); const block = css.slice(start, css.indexOf('}', start));
+    assert.equal(colors.length, roles.length);
+    roles.forEach((role, i) => assert.equal(block.match(new RegExp(`--m3-${role}: (#[0-9a-f]{6});`))?.[1], colors[i], `${name} ${role}`));
+  }
 });

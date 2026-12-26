@@ -1,5 +1,5 @@
 import { api, downloadFile } from '../lib/api.js';
-import { h, clear, toast, plural, formatScore } from '../lib/dom.js';
+import { h, clear, toast, plural, formatScore, showCount } from '../lib/dom.js';
 import { richText } from '../lib/rich-text.js';
 import { AREA_ABBR, NOT_ENEM_SCORE, classAreas, leftOutCount, studentAreas } from '../../shared/simulado.js';
 import { finalAnswersForItem } from '../../shared/assessment-results.js';
@@ -13,31 +13,88 @@ import { openPaperScanner } from './paper.js';
 import { openSheetDialog } from './sheet.js';
 import { loadExamDefaults, noteDeliveries } from './exam-defaults.js';
 import { menuItem, moreMenu, splitMenu } from '../lib/menu.js';
+import { arrive } from '../lib/motion.js';
+import { goto, setHeader, take } from '../lib/screen.js';
+import { examList, isLive } from './exam-list.js';
 
 let root;
 let timer;
 const presence = createPresencePanel(); // componente com estado próprio (SSE, busca), reaproveitado entre redesenhos
-const state = { exams: [], examId: null, data: null, sig: '', open: new Set(), alertsEnabled:false, submittedCounts:new Map(), batchScores:new Map(), view: null, folded: new Set() };
+// screen: a lista de provas ou os resultados de uma. scroll: onde a lista estava quando a prova foi aberta.
+const state = { screen: 'list', scroll: 0, classes: [], exams: [], examId: null, data: null, sig: '', open: new Set(), alertsEnabled:false, submittedCounts:new Map(), batchScores:new Map(), view: null, folded: new Set() };
 
 export function mount(el) { root = el; }
 export async function activate() {
-  state.exams = (await api('/api/exams')).exams;
-  await loadExamDefaults();
-  try { const jump = sessionStorage.getItem('atlas.resultsExam'); if (jump) { sessionStorage.removeItem('atlas.resultsExam'); state.examId = jump; } } catch { /* sem armazenamento */ }
-  state.examId = state.exams.some((e) => e.id === state.examId) ? state.examId : (state.exams.find((e) => e.status === 'open') || state.exams[0])?.id ?? null;
-  presence.setExam(state.examId);
+  const [{ classes }] = await Promise.all([api('/api/classes?all=1'), loadExams(), loadExamDefaults()]);
+  state.classes = classes;
+  const wanted = take('atlas.resultsExam');
+  if (wanted && state.exams.some((exam) => exam.id === wanted)) await openExam(wanted);
+  else showList();
+  clearInterval(timer);
+  timer = setInterval(() => (state.screen === 'list' ? pollList() : refresh(false)), 4000);
+}
+export function deactivate() {
+  clearInterval(timer);
+  presence.stop();
+  Object.assign(state, { screen: 'list', scroll: 0 });
+  clear(root);
+}
+async function loadExams() { state.exams = (await api('/api/exams')).exams; }
+// Só entram na lista as provas que já foram aplicadas: rascunho e agendada ainda não têm o que mostrar.
+const applied = () => state.exams.filter((exam) => isLive(exam) || exam.status === 'closed' || exam.sessions > 0);
+
+function showList() {
+  state.screen = 'list';
+  presence.stop();
+  renderList();
+  window.scrollTo(0, state.scroll);
+}
+async function openExam(id) {
+  if (state.examId !== id) { state.open.clear(); state.view = null; }
+  Object.assign(state, { screen: 'exam', examId: id, data: null, sig: '' });
+  presence.setExam(id);
   presence.resume();
   await refresh(true);
-  timer = setInterval(() => refresh(false), 4000);
+  window.scrollTo(0, 0);
 }
-export function deactivate() { clearInterval(timer); presence.stop(); }
+async function pollList() {
+  if (root.hidden || !state.exams.some(isLive) || root.querySelector('details[open]')) return;
+  const before = JSON.stringify(state.exams);
+  try { await loadExams(); } catch { return; }
+  if (state.screen === 'list' && JSON.stringify(state.exams) !== before && !document.activeElement?.matches('input')) renderList();
+}
+function renderList() {
+  const exams = applied();
+  const open = async (exam) => {
+    state.scroll = window.scrollY;
+    await openExam(exam.id);
+    arrive(root, { x: 28 });
+  };
+  showCount('resultados', exams.length, `${plural(exams.length, 'prova aplicada', 'provas aplicadas')}`);
+  setHeader('resultados');
+  clear(root, h('div', { class: 'stack list-screen' }, examList('resultados', {
+    exams, classes: state.classes, label: 'Título ou turma', open,
+    statuses: [['all', 'Todas', () => true], ['live', 'Acontecendo', isLive], ['closed', 'Encerradas', (exam) => !isLive(exam)]],
+    action: (exam) => ({ label: isLive(exam) ? 'Acompanhar' : 'Ver notas', run: open }),
+    menuOf: (exam) => [
+      menuItem(isLive(exam) ? 'Acompanhar' : 'Ver notas', () => open(exam)),
+      menuItem('Abrir em Provas', () => goto('prova', exam.id)),
+      exam.sessions > 0 && h('a', { class: 'btn quiet', href: `/api/exams/${exam.id}/export.xlsx` }, 'Baixar a planilha (XLSX)'),
+    ],
+    empty: h('div', { class: 'card empty-hero stack-s' }, h('h2', { class: 'title-m' }, 'As notas aparecem aqui'),
+      h('p', { class: 'sub' }, 'Abra uma prova para os alunos e acompanhe as respostas ao vivo.'),
+      h('div', {}, h('button', { class: 'btn', type: 'button', onclick: () => goto('prova') }, 'Ver provas'))),
+  })));
+}
 
 async function refresh(force) {
-  if (!state.examId) { state.data = null; render(); return; }
+  if (state.screen === 'list' || !state.examId) return;
   // não redesenha enquanto o professor digita uma nota
   if (!force && root.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox])')) return;
   try {
-    const next = await api(`/api/exams/${state.examId}/results`);
+    const id = state.examId;
+    const next = await api(`/api/exams/${id}/results`);
+    if (state.screen === 'list' || state.examId !== id) return; // a pessoa já saiu desta prova
     const submitted=next.results.filter((r)=>r.status==='submitted');
     const previous=state.submittedCounts.get(state.examId);
     if(previous!==undefined && submitted.length>previous && state.alertsEnabled && 'Notification' in window && Notification.permission==='granted') {
@@ -61,24 +118,21 @@ const badge = (r) => r.paper ? h('span', { class: 'badge ok' }, 'Papel')
   : h('span', { class: 'badge warn' }, 'Desconectado');
 
 // Três partes, uma de cada vez: quem fez, o que a turma aprendeu e quem está na sala.
+const SITUATION = { open: 'Aberta', paused: 'Pausada', closed: 'Encerrada', scheduled: 'Agendada', draft: 'Rascunho' };
 const VIEWS = [['alunos', 'Alunos'], ['analise', 'Análise'], ['presenca', 'Presença']];
 function render() {
   const d = state.data;
-  const header = h('div', { class: 'exam-head' },
-    h('h1', { class: 'title' }, 'Resultados'),
-    state.exams.length > 0 && h('select', { 'aria-label': 'Escolher prova', onchange: (event) => {
-      state.examId = event.target.value; state.open.clear(); state.sig = ''; state.view = null; presence.setExam(state.examId); refresh(true);
-    } }, state.exams.map((exam) => h('option', { value: exam.id, selected: exam.id === state.examId }, exam.title))),
-    d && h('div', { class: 'row exam-actions' }, exportMenu(d), resultMenu(d)));
-  if (!d) {
-    clear(root, h('div', { class: 'stack' }, header, state.examId ? presence.el : null, h('p', { class: 'lead' }, 'Crie e abra uma prova para acompanhar as respostas aqui.')));
-    return;
-  }
+  if (!d) return;
   const live = ['open', 'paused'].includes(d.exam.status);
   const view = state.view ?? (live ? 'presenca' : 'alunos');
   const tabs = h('div', { class: 'segmented wide', role: 'tablist', 'aria-label': 'Partes de Resultados' }, VIEWS.map(([id, label]) =>
     h('button', { type: 'button', role: 'tab', id: `view-${id}`, 'aria-selected': String(id === view), 'aria-controls': 'results-view', onclick: () => { state.view = id; render(); root.querySelector(`#view-${id}`)?.focus(); } }, label)));
-  clear(root, h('div', { class: 'stack' }, header, presence.alertBox, awayNotice(d), tabs,
+  const info = state.exams.find((exam) => exam.id === d.exam.id);
+  setHeader('resultados', {
+    detail: true, title: d.exam.title, back: () => { showList(); arrive(root, { x: -28 }); }, actions: [resultMenu(d)],
+    note: [SITUATION[d.exam.status], state.classes.find((item) => item.id === info?.classId)?.name || 'Lista geral'].filter(Boolean).join(' · '),
+  });
+  clear(root, h('div', { class: 'stack' }, presence.alertBox, awayNotice(d), tabs,
     h('div', { id: 'results-view', class: 'stack', role: 'tabpanel', 'aria-labelledby': `view-${view}` },
       view === 'presenca' ? presence.el : !d.results.length ? emptyResults(d) : view === 'analise' ? analysisView(d) : studentsView(d))));
 }
@@ -89,12 +143,13 @@ function emptyResults(d) {
     h('h2', { class: 'headline' }, open ? 'Aguardando os alunos entrarem…' : 'Ainda não há respostas'),
     h('p', { class: 'sub' }, open
       ? `Os alunos entram com o código ${d.exam.accessCode || ''} e o número da lista. Esta tela se atualiza sozinha.`
-      : 'Abra a prova para os alunos em Prova. As respostas aparecem aqui ao vivo.'));
+      : 'Abra a prova para os alunos em Provas. As respostas aparecem aqui ao vivo.'));
 }
 function studentsView(d) {
   return [
     !d.exam.questions.length && h('div', { class: 'notice' }, 'Avaliação somente em PDF: o Atlas acompanha quem entregou, mas não calcula as notas desta prova.'),
     stats(d), batchCorrection(d),
+    h('div', { class: 'section-head' }, h('h2', { class: 'headline' }, 'Alunos'), exportMenu(d)),
     h('div', { class: 'list students' }, d.results.map((result) => row(result, d.exam))),
     pendingStudents(d)];
 }

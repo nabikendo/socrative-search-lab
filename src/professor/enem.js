@@ -1,6 +1,7 @@
 // Aba ENEM: provas e gabaritos oficiais (INEP), conferência de respostas e critérios da redação.
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
+import { setHeader } from '../lib/screen.js';
 import { ENEM_ESSAY } from '../../shared/enem.js';
 
 const AREAS = {
@@ -69,10 +70,10 @@ function back() {
 }
 const scrollTop = () => { root.scrollIntoView?.({ block: 'start' }); window.scrollTo(0, 0); };
 
+// Título e "voltar" ficam no alto da tela; aqui embaixo, só a explicação.
 function header(title, sub, { withBack = true } = {}) {
-  return h('div', { class: 'enem-head' },
-    withBack && h('button', { class: 'btn quiet enem-back', type: 'button', onclick: back }, '‹ Voltar'),
-    h('div', { class: 'stack-s' }, title && h('h1', { class: 'title' }, title), sub && h('p', { class: 'sub' }, sub)));
+  setHeader('enem', withBack ? { detail: true, title, back } : {});
+  return sub && h('p', { class: 'sub enem-head' }, sub);
 }
 
 function render() {

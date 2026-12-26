@@ -218,7 +218,7 @@ async function start() {
   const exportDir = path.join(app.getPath('documents'), 'Atlas', 'Copias');
   // Janela do SGE (SEDUC-TO) para importar turmas: o professor faz o login no próprio site.
   const sge = createSgeWindow();
-  // Ícone escolhido em Configurações › Aparência: na janela (Windows e Linux) ou no Dock (Mac). O atalho instalado não muda.
+  // Ícone escolhido em Ajustes › Aparência: na janela (Windows e Linux) ou no Dock (Mac). O atalho instalado não muda.
   let appIcon;
   const iconFile = (id) => path.join(app.getAppPath(), 'build', 'app-icons', `${id}.png`);
   const showAppIcon = (id) => {
@@ -262,7 +262,7 @@ async function start() {
     try { const u = new URL(url); return u.protocol === 'http:' && u.hostname === '127.0.0.1' && Number(u.port || 80) === port && u.pathname.startsWith(prefix); }
     catch { return false; }
   };
-  // Endereços para os alunos conforme o modo de segurança (Configurações › Segurança).
+  // Endereços para os alunos conforme o modo de segurança (Ajustes › Segurança).
   const studentUrls = () => atlas.studentUrls(port).map((url) => `${url}/prova`);
   window = new BrowserWindow({
     width: 1200, height: 800, minWidth: 820, minHeight: 600,

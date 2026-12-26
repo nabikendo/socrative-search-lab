@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Cores semânticas no padrão Apple (as mesmas de src/styles/hig.css). -->
-    <color name="atlas_grouped">#F2F2F7</color>
+    <color name="atlas_grouped">#F2F4F7</color>
     <color name="atlas_cell">#FFFFFF</color>
     <color name="atlas_bar">#F9F9F9</color>
     <color name="atlas_label">#000000</color>
@@ -16,8 +16,4 @@
     <color name="atlas_tint_press">#0057B3</color>
     <color name="atlas_green">#1E7B34</color>
     <color name="atlas_red">#D70015</color>
-    <!-- Fundo suave do estilo Liquid Glass, de cima para baixo. -->
-    <color name="atlas_wash_top">#E3EBFB</color>
-    <color name="atlas_wash_middle">#F5F0F8</color>
-    <color name="atlas_wash_bottom">#FAF5EA</color>
 </resources>

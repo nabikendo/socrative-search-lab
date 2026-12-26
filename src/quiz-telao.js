@@ -78,7 +78,7 @@ async function refresh() {
   if (state.busy) return;
   try { apply(await api(`/api/quiz/stage?have=${state.have}`)); }
   catch (error) {
-    if (error.code === 'quiz_closed') { state.signature = ''; state.data = null; clear($('#stage'), h('p', { class: 'lead' }, 'Não há quiz agora. Abra um pela aba Prova, em Mais ações › Quiz ao vivo.')); $('#next').hidden = true; $('#stop').hidden = true; $('#count').textContent = ''; }
+    if (error.code === 'quiz_closed') { state.signature = ''; state.data = null; clear($('#stage'), h('p', { class: 'lead' }, 'Não há quiz agora. Abra um pela aba Provas, em Mais ações › Quiz ao vivo.')); $('#next').hidden = true; $('#stop').hidden = true; $('#count').textContent = ''; }
     else $('#error').textContent = error.status === 401 ? 'Entre no painel do professor nesta janela para mostrar o quiz.' : 'Sem conexão com o Atlas. Tentando de novo…';
   }
 }

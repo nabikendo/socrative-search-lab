@@ -3,6 +3,7 @@ import { deviceAppearance, iconUrl, isDeviceAppearance, setAppearance } from '..
 import { APP_ICONS } from '../../shared/app-icons.js';
 import { h, clear } from '../lib/dom.js';
 import { arrive } from '../lib/motion.js';
+import { setHeader } from '../lib/screen.js';
 import { notice } from './settings-kit.js';
 import { onPhone, updateCard } from './phone.js';
 
@@ -20,8 +21,7 @@ const reading = [
 const examDefaults = [
   ['examMinutes', 'Tempo da prova, em minutos (vazio: sem tempo contado)', 'number'],
   ['shuffle', 'Embaralhar questões', 'checkbox'],
-  ['showAnswerKey', 'Mostrar gabarito após envio', 'checkbox'],
-  ['deliverySound', 'Som ao receber uma entrega, com a tela Prova ou Resultados aberta', 'checkbox']];
+  ['showAnswerKey', 'Mostrar gabarito após envio', 'checkbox']];
 
 // Ícones simples (traço), no estilo dos Ajustes do iPhone: um quadradinho colorido por seção.
 const ICONS = {
@@ -35,20 +35,21 @@ const ICONS = {
   data: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
   test: '<path d="M9 3h6M10 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  sound: '<path d="M6.5 17V11a5.5 5.5 0 0 1 11 0v6l1.5 1.5H5z"/><path d="M10.2 21h3.6"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8M12 17.2h.01"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
 };
-// [id, título, descrição curta, grupo, cor]
+// [id, título, descrição curta, grupo, cor, valor atual (no lugar da descrição)]
 const sections = [
-  ['appearance', 'Aparência', 'Estilo, ícone, tema e letra', 'Geral', 'blue'],
-  ['exams', 'Provas', 'Tempo, embaralhar e gabarito', 'Geral', 'violet'],
+  ['appearance', 'Aparência', 'Estilo, ícone, tema e letra', 'Geral', 'blue', () => (preferences.style === 'material' ? 'Material 3' : 'Liquid Glass')],
+  ['exams', 'Provas', 'Tempo, embaralhar e gabarito', 'Geral', 'yellow', () => (preferences.examMinutes ? `${preferences.examMinutes} min` : 'Sem tempo')],
   ['profiles', 'Perfis', 'Um perfil por professor', 'Conta', 'teal'],
   ['ai', 'Inteligência artificial', 'Provedores e modelos', 'Conta', 'pink'],
   ['security', 'Segurança', 'PIN, modo da rede e HTTPS', 'Rede e segurança', 'green'],
   ['about', 'Rede e sobre', 'Endereço dos alunos e versão', 'Rede e segurança', 'blue'],
   ['backup', 'Backup e privacidade', 'Cópias, restauração e histórico', 'Dados', 'teal'],
   ['data', 'Limpeza', 'Apagar ou redefinir dados', 'Dados', 'yellow'],
-  ['test', 'Modo de teste', 'Ensaiar com dados fictícios', 'Dados', 'violet'],
+  ['test', 'Modo de teste', 'Ensaiar com dados fictícios', 'Dados', 'gray'],
 ];
 const ALIASES = { general: 'appearance' };
 
@@ -142,27 +143,40 @@ const renderers = {
 };
 
 export function mount(el) { root = el; }
-// Permite que outras telas (ex.: Ajuda) abram as Configurações direto numa seção.
+// Permite que outras telas (ex.: Ajuda) abram os Ajustes direto numa seção.
 export function selectSection(id) { const key = ALIASES[id] || id; if (renderers[key]) current = key; }
 
 const iconOf = (id, tone) => { const box = h('span', { class: `settings-icon tone-${tone}`, 'aria-hidden': 'true' }); box.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[id]}</svg>`; return box; };
 
-const row = (id, label, desc, tone, run, last) => h('button', { type: 'button', class: 'list-row clickable go settings-row', dataset: last ? {} : { section: id }, onclick: run },
-  iconOf(id, tone), h('span', { class: 'grow' }, h('strong', { class: 'tile-title' }, label), h('span', { class: 'caption' }, desc)));
-// Página inicial: lista agrupada, como nos Ajustes do iPhone.
+const row = (id, label, desc, tone, run, { last = false, value } = {}) => h('button', { type: 'button', class: 'list-row clickable go settings-row', dataset: last ? {} : { section: id }, onclick: run },
+  iconOf(id, tone), h('span', { class: 'grow' }, h('strong', { class: 'tile-title' }, label), !value && h('span', { class: 'caption' }, desc)), value && h('span', { class: 'row-value' }, value));
+const switchRow = (key, icon, label, desc, tone) => h('label', { class: 'list-row settings-row' },
+  iconOf(icon, tone), h('span', { class: 'grow' }, h('strong', { class: 'tile-title' }, label), h('span', { class: 'caption' }, desc)),
+  h('input', { type: 'checkbox', class: 'switch', id: 'setting-' + key, checked: !!preferences[key], onchange: (event) => save(key, event.target.checked) }));
+// Página inicial: lista agrupada, como nos Ajustes do celular.
 function renderHome() {
   current = null;
+  setHeader('configuracoes');
   const groups = [...new Set(sections.map((s) => s[3]))];
   clear(root, h('div', { class: 'settings-home' },
     h('p', { id: 'settings-status', role: 'status', class: 'sr-only' }, ''),
     groups.map((name) => h('section', {},
       h('h2', { class: 'group-label' }, name),
-      h('div', { class: 'list' }, sections.filter((s) => s[3] === name).map(([id, label, desc, , tone]) => row(id, label, desc, tone, () => { showSection(id); arrive(root, { x: 28 }); }))))),
+      h('div', { class: 'list' },
+        sections.filter((s) => s[3] === name).map(([id, label, desc, , tone, value]) => row(id, label, desc, tone, () => { scroll = window.scrollY; showSection(id); arrive(root, { x: 28 }); }, { value: value?.() })),
+        name === 'Geral' && switchRow('deliverySound', 'sound', 'Som de entrega', 'Toca em Provas e em Resultados', 'pink')))),
     h('section', {},
       h('h2', { class: 'group-label' }, 'Suporte'),
       h('div', { class: 'list' },
-        row('help', 'Ajuda', 'Primeiros passos, conexão e dúvidas', 'blue', () => window.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'ajuda' })), true),
-        row('logout', 'Sair do painel', 'Pede para entrar de novo neste aparelho', 'gray', () => window.dispatchEvent(new CustomEvent('atlas:logout')), true)))));
+        row('help', 'Ajuda', 'Primeiros passos, conexão e dúvidas', 'blue', () => window.dispatchEvent(new CustomEvent('atlas:goto', { detail: 'ajuda' })), { last: true }),
+        row('logout', 'Sair do painel', 'Pede para entrar de novo neste aparelho', 'gray', () => window.dispatchEvent(new CustomEvent('atlas:logout')), { last: true })))));
+}
+let scroll = 0; // onde a lista estava quando a seção foi aberta
+function leaveSection() {
+  navigation += 1;
+  renderHome();
+  window.scrollTo(0, scroll);
+  arrive(root, { x: -28 });
 }
 
 async function showSection(id) {
@@ -170,14 +184,10 @@ async function showSection(id) {
   if (!renderers[key]) return renderHome();
   current = key;
   const ticket = ++navigation;
-  const [, label, , , tone] = sections.find((s) => s[0] === key);
+  const [, label] = sections.find((s) => s[0] === key);
+  setHeader('configuracoes', { detail: true, title: label, back: leaveSection });
   panel = h('div', { class: 'stack-s settings-section', id: 'settings-panel', dataset: { section: key } }, h('p', { class: 'caption' }, 'Carregando…'));
-  clear(root, h('div', { class: 'stack settings-detail' },
-    h('div', { class: 'settings-crumb' },
-      h('button', { type: 'button', class: 'btn quiet back', onclick: () => { status(''); renderHome(); arrive(root, { x: -28 }); } }, '‹ Configurações'),
-      h('div', { class: 'row' }, iconOf(key, tone), h('h2', { class: 'title-m' }, label))),
-    h('p', { id: 'settings-status', role: 'status', class: 'caption' }, ''),
-    panel));
+  clear(root, h('div', { class: 'stack settings-detail' }, h('p', { id: 'settings-status', role: 'status', class: 'caption' }, ''), panel));
   window.scrollTo(0, 0);
   try { await renderers[key](panel); }
   catch (error) { if (ticket === navigation) clear(panel, notice(error.message, 'danger')); }
@@ -195,4 +205,4 @@ export async function activate() {
   } catch (error) { clear(root, h('p', { class: 'error', role: 'alert' }, error.message)); }
 }
 // Ao sair da aba, a próxima visita começa pela lista.
-export function deactivate() { current = null; }
+export function deactivate() { current = null; scroll = 0; }

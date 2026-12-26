@@ -208,8 +208,8 @@ public class WebActivity extends Activity {
         config.fontScale = getResources().getConfiguration().fontScale;
         Context look = createConfigurationContext(config);
         int[] palette = Palette.material(this) ? Palette.of(this, dark) : null;
-        getWindow().setStatusBarColor(barColor(look, palette, R.color.atlas_wash_top));
-        getWindow().setNavigationBarColor(barColor(look, palette, palette == null ? R.color.atlas_wash_bottom : R.color.atlas_bar));
+        getWindow().setStatusBarColor(barColor(look, palette, R.color.atlas_grouped));
+        getWindow().setNavigationBarColor(barColor(look, palette, palette == null ? R.color.atlas_grouped : R.color.atlas_bar));
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         View decor = getWindow().getDecorView();
         decor.setSystemUiVisibility(dark ? decor.getSystemUiVisibility() & ~light : decor.getSystemUiVisibility() | light);
@@ -224,7 +224,7 @@ public class WebActivity extends Activity {
     /** Página sem conexão, no mesmo visual do Atlas (claro ou escuro). */
     private String offlinePage() {
         boolean dark = darkMode();
-        String bg = dark ? "#000" : "#F2F2F7";
+        String bg = dark ? "#08090D" : "#F2F4F7";
         String cell = dark ? "#1C1C1E" : "#FFF";
         String label = dark ? "#FFF" : "#000";
         String label2 = dark ? "#AEAEB2" : "#636366";

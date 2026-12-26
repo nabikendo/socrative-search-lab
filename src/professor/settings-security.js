@@ -25,7 +25,7 @@ export async function render(panel, { status }) {
       });
       if (!confirmed) return;
     }
-    try { data = await api('/api/security', { method: 'PUT', body: { mode } }); toast('Modo de segurança alterado. Gere o QR Code de novo na aba Prova.'); }
+    try { data = await api('/api/security', { method: 'PUT', body: { mode } }); toast('Modo de segurança alterado. Gere o QR Code de novo na aba Provas.'); }
     catch (error) { status(error.message); }
     draw();
   }

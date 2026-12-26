@@ -35,6 +35,16 @@ CARD='document.querySelector("#tab-inicio .phone-update")'
 card_is() { page_is "($CARD.hidden ? 'nenhum aviso' : $CARD.querySelector('$1')?.textContent) || 'vazio'" "$2"; }
 folder_empty() { local left; left=$(adb shell run-as "$PKG" ls files/atualizacao 2>/dev/null | tr -d '\r' || true); [ -z "$left" ] || { echo "FALHOU: sobrou $left"; return 1; }; }
 top_activity() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' || true; }
+top_is() { # espera a tela da frente ser esta: parte do nome, segundos, o que dizer se não abrir
+  # uma consulta só por vez: ao trocar de tela, o Android passa um instante sem nenhuma na frente
+  local got=""
+  for _ in $(seq 1 "$2"); do
+    got=$(top_activity)
+    if grep -qiE "$1" <<< "$got"; then echo "ok: na frente,$got"; return 0; fi
+    sleep 1
+  done
+  echo "FALHOU: $3"; echo "$got"; shot falha; return 1
+}
 
 phone_size
 adb forward tcp:8080 tcp:8080
@@ -110,15 +120,14 @@ page "$CARD.querySelector('.btn').click(); 'baixar'"
 card_is .headline "Atlas 99.0.0 pronto para instalar"
 shot atualizar-3-permitir
 page "$CARD.querySelector('.btn').click(); 'instalar'"
-for _ in $(seq 1 15); do top_activity | grep -qiE 'ManageExternalSources|settings' && break; sleep 1; done
-top_activity | grep -iE 'ManageExternalSources|settings' || { echo "FALHOU: não abriu a permissão do Android"; top_activity; shot falha; exit 1; }
+top_is 'ManageExternalSources|settings' 15 "não abriu a permissão do Android"
+for _ in $(seq 1 15); do screen | grep -q 'checkable="true"' && break; sleep 1; done # a chave já desenhada
 shot atualizar-4-permissao
 # liga a chave como a pessoa faria e volta: o app segue sozinho para o instalador
 tap_node 'checkable="true"'
 sleep 2
 adb shell input keyevent KEYCODE_BACK
-for _ in $(seq 1 60); do top_activity | grep -qi 'packageinstaller' && break; sleep 1; done
-top_activity | grep -i 'packageinstaller' || { echo "FALHOU: o instalador do Android não abriu"; top_activity; shot falha; exit 1; }
+top_is packageinstaller 60 "o instalador do Android não abriu"
 sleep 2
 shot atualizar-5-instalador
 tap "Update" exato

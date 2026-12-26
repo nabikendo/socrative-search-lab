@@ -68,7 +68,7 @@
   #print-sheet.print-large img, #print-sheet .print-copy.print-large img { max-height: 280pt; }
 }
 
-/* ---------- Configurações: navegação por seções ---------- */
+/* ---------- Ajustes: navegação por seções ---------- */
 .settings-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
 .settings-nav { display: grid; gap: 2px; position: sticky; top: 72px; }
 .settings-nav button { appearance: none; border: 0; background: none; color: var(--text); font: inherit; text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; min-height: 44px; }
@@ -141,7 +141,7 @@
   .presence-log-row > :nth-child(n+4) { display: none; }
 }
 
-/* Configurações › Segurança */
+/* Ajustes › Segurança */
 .security-mode { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
 .security-mode.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .security-mode input { margin-top: 2px; }

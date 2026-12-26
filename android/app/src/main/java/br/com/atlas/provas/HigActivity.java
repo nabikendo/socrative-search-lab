@@ -47,8 +47,8 @@ abstract class HigActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         palette = Palette.material(this) ? Palette.of(this, Appearance.night(getResources().getConfiguration())) : null;
-        getWindow().setStatusBarColor(color(R.color.atlas_wash_top));
-        getWindow().setNavigationBarColor(color(R.color.atlas_wash_bottom));
+        getWindow().setStatusBarColor(color(R.color.atlas_grouped));
+        getWindow().setNavigationBarColor(color(R.color.atlas_grouped));
     }
 
     @Override
@@ -206,8 +206,7 @@ abstract class HigActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setId(R.id.tela);
         scroll.setFillViewport(true);
-        // o mesmo fundo suave das páginas (--hig-wash em hig.css); no Material 3 as três cores são a da superfície
-        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {color(R.color.atlas_wash_top), color(R.color.atlas_wash_middle), color(R.color.atlas_wash_bottom)}));
+        scroll.setBackgroundColor(color(R.color.atlas_grouped)); // o mesmo fundo das páginas (--hig-grouped em hig.css)
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(16), dp(20), dp(16), dp(32));
