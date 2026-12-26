@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.9.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.9.0](#novidades-da-versão-190): senha nas cópias de segurança, padrões das provas funcionando e bibliotecas atualizadas.
+**Versão atual: 1.10.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.10.0](#novidades-da-versão-1100): versões A a D da prova em papel, quiz ao vivo, prova montada pelo Banco e análise das questões.
 
 ---
 
@@ -35,14 +35,15 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-13. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-14. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-15. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-16. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-17. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-18. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-19. [Licença](#licença)
+12. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+13. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+14. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+15. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+16. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+17. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+18. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+19. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+20. [Licença](#licença)
 
 ---
 
@@ -455,6 +456,18 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.10.0
+
+> **Ainda sem teste em uso real:** as folhas das versões A a D impressas e lidas por uma câmera de verdade, e o quiz com a turma inteira na mesma rede. Antes de usar numa prova que vale nota, imprima duas folhas, preencha e corrija pela câmera.
+
+- **Versões A, B, C e D no papel:** em **Prova › Mais ações**, a mesma prova sai com a ordem das questões e das alternativas trocada. Cada folha de respostas traz a versão marcada, e a câmera corrige pelo gabarito certo. **Corrija essas folhas só com a 1.10.0 ou mais nova:** uma versão antiga não reconhece a letra e erra a correção.
+- **Quiz ao vivo no telão:** em **Prova › Mais ações**. Os alunos entram por QR Code e respondem no celular. Não vale nota e não fica guardado.
+- **Montar prova:** em **Banco**, sorteia questões por conteúdo, habilidade, dificuldade e quantidade. Você pode trocar uma a uma antes de levar para a prova.
+- **Análise das questões:** em **Resultados**, a partir de 10 provas entregues, mostra quais questões separaram bem quem aprendeu e quais podem estar com o gabarito errado.
+- **Mais questões prontas de Química:** 1ª série (28), 3ª série (18) e mais 14 na 2ª.
+- **Todas as turmas num arquivo só:** importe a lista que o SGE Diário gera, a partir da versão 2.24.0. O Atlas mostra o que vai mudar e guarda uma cópia de segurança antes de gravar.
+- **Embaralhar:** alternativas como “todas as anteriores” e “apenas A e B” não mudam mais de lugar.
 
 ## Novidades da versão 1.9.0
 
