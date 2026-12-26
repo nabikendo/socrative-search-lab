@@ -18,7 +18,8 @@ import { createLiveQuiz, registerQuizRoutes } from './lib/live-quiz.mjs';
 import { registerSgeRoutes } from './lib/sge-routes.mjs';
 import { detectKind, convertDocx, MAX_DOCUMENT_BYTES } from './lib/documents.mjs';
 import { ExamError, normalizeQuestions, scoreSession, studentQuestions } from './shared/exam.js';
-import { parseRosterRows } from './shared/roster.js';
+import { parseRosterRows, repeatedNumbers } from './shared/roster.js';
+import { importClasses, planClasses, publicItem } from './lib/class-import.mjs';
 import { MAX_EXTRA_MINUTES, studentEndsAt, timeIsUp } from './shared/exam-clock.js';
 import { MAX_DURATION_MINUTES, NOT_ENEM_SCORE, classAreas, studentAreas } from './shared/simulado.js';
 import { skillLabel } from './shared/skills.js';
@@ -779,6 +780,14 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     try { return { ok: true, class: store.saveClass(input.name, rows, input.id || null) }; }
     catch (error) { throw new HttpError(409, 'class_name_conflict', error.message || 'Não foi possível salvar a turma.'); }
   });
+  // Um arquivo com várias turmas: a prévia diz o que muda em cada uma; a importação grava todas.
+  const classFile = async (req, work) => {
+    const input = await readJson(req);
+    try { return work(input.classes); }
+    catch (error) { throw new HttpError(422, 'class_file_invalid', error.message || 'Não consegui importar este arquivo.'); }
+  };
+  route('POST', '/api/classes/import/preview', { admin: true }, ({ req }) => classFile(req, (classes) => ({ classes: planClasses(store, classes).map(publicItem) })));
+  route('POST', '/api/classes/import', { admin: true }, ({ req }) => classFile(req, (classes) => importClasses(store, classes, () => createSafetyBackup(store, 'turmas'))));
   route('GET', '/api/classes/:id/roster', { admin: true }, ({ params }) => {
     if (!store.getClass(params.id)) throw new HttpError(404, 'class_not_found');
     return { roster: store.classRoster(params.id) };
@@ -868,12 +877,9 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const buffer = await readBody(req, 5_000_000);
     try {
       const sheet = await readSheet(buffer);
-      const counts = new Map();
-      for (const row of sheet) {
-        const number = String(row?.[0] ?? '').trim();
-        if (/^\d{1,3}$/.test(number)) counts.set(String(Number(number)), (counts.get(String(Number(number))) || 0) + 1);
-      }
-      return { roster: parseRosterRows(sheet), duplicates: [...counts].filter(([, count]) => count > 1).map(([number, count]) => ({ number, count })) };
+      const numbered = sheet.filter((row) => /^\d{1,3}$/.test(String(row?.[0] ?? '').trim()))
+        .map((row) => ({ number: String(Number(row[0])), className: row[2] }));
+      return { roster: parseRosterRows(sheet, { byClass: true }), duplicates: repeatedNumbers(numbered) };
     }
     catch { throw new HttpError(422, 'invalid_spreadsheet', 'Não consegui ler esta planilha. Use um arquivo .xlsx.'); }
   });

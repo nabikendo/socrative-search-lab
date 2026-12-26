@@ -145,6 +145,8 @@ Se ainda não há pacote na página Releases:
 
 Na aba **Turma**, importe a lista de alunos. Aceita **PDF do diário de classe**, planilha **.xlsx**, **.csv** ou texto colado, no formato `número;nome;turma`. No Diário da SEDUC-TO, a turma do cabeçalho é aplicada aos alunos de todas as páginas. O Atlas mostra uma prévia e destaca números repetidos; confira antes de importar. Cada turma fica salva separadamente, e importar uma lista não apaga as outras.
 
+**Todas as turmas num arquivo só:** no **SGE Diário**, use **Relatórios › Salvar lista** (no computador) ou **Compartilhar lista**, no fim de **Lançar aula** (no celular), e importe aqui o arquivo que ele gerou. O Atlas mostra as turmas novas, as que vão mudar e quem entra ou sai de cada uma. Só depois da sua confirmação ele guarda uma cópia de segurança e grava todas. O mesmo arquivo serve para o EducLib. Não abra e salve o arquivo no Excel antes: ele pode trocar `13.01` por uma data.
+
 **Importar do SGE (Atlas instalado no Windows ou no Linux):** na aba **Turma**, clique em **Importar do SGE**. O site do SGE abre numa janela do próprio Atlas: entre com o **seu usuário e senha** (o Atlas não vê nem guarda a senha). Pronto: depois do login, o Atlas percorre **todas as suas turmas**, abre **Estudantes** de cada uma, lê os números de chamada e os nomes e **salva sozinho**. Você não precisa abrir nenhuma turma nem voltar ao Atlas. Uma barra mostra o andamento; no fim aparece uma grade com cada turma: **Nova**, **Atualizada**, **Sem mudanças** ou **Não lida** (com o motivo).
 
 - Turmas que já existem no Atlas com o mesmo nome (ou o mesmo código, como `13.01`) são atualizadas; as outras são criadas com o código curto. O histórico das provas é mantido.

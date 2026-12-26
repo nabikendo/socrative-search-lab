@@ -456,7 +456,8 @@ try {
     await page.waitForSelector('dialog.atlas-bank-editor[open]');
     await settle(page);
     await shot(page, 'banco-prontas-escolher', false);
-    await page.getByRole('button', { name: 'Adicionar ao Banco' }).click();
+    // Há mais de um pacote na janela: este é o que tem os temas usados abaixo.
+    await page.locator('dialog.atlas-bank-editor form', { hasText: topicos[0] }).getByRole('button', { name: 'Adicionar ao Banco' }).click();
     await page.waitForSelector('dialog.atlas-bank-editor', { state: 'detached' });
     await settle(page);
     for (const [i, topico] of topicos.entries()) {
