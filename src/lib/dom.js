@@ -29,15 +29,24 @@ export const $$ = (selector, root = document) => [...root.querySelectorAll(selec
 export const clear = (el, ...children) => { el.replaceChildren(); append(el, children); return el; };
 
 let toastTimer;
-export function toast(message) {
+let toastTime = 0;
+const hideToast = () => $('#toast')?.classList.remove('show');
+const countToast = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, toastTime); };
+/** Aviso rápido. Com action ({ label, run }) ele ganha um botão, como Desfazer, e espera mais: a contagem para enquanto alguém está nele. */
+export function toast(message, action) {
   let el = $('#toast');
-  if (!el) { el = h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
-  el.textContent = message;
+  if (!el) {
+    el = h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite', onpointerenter: () => clearTimeout(toastTimer), onfocusin: () => clearTimeout(toastTimer), onpointerleave: () => countToast(), onfocusout: () => countToast() });
+    document.body.append(el);
+  }
+  el.classList.toggle('with-action', !!action);
+  if (action) el.replaceChildren(h('span', {}, message), h('button', { type: 'button', onclick: () => { hideToast(); action.run(); } }, action.label));
+  else el.textContent = message;
+  toastTime = action ? 10_000 : 2800;
   // Camada superior: o aviso aparece por cima de janelas abertas (dialog), não atrás delas.
   if (el.showPopover) { el.popover = 'manual'; try { el.hidePopover(); } catch { /* ainda fechado */ } try { el.showPopover(); } catch { /* sem suporte */ } }
   el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  countToast();
 }
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

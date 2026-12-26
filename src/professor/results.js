@@ -14,6 +14,7 @@ import { openSheetDialog } from './sheet.js';
 import { loadExamDefaults, noteDeliveries } from './exam-defaults.js';
 import { menuItem, moreMenu, splitMenu } from '../lib/menu.js';
 import { arrive } from '../lib/motion.js';
+import { dateField } from '../lib/date-field.js';
 import { goto, setHeader, take } from '../lib/screen.js';
 import { examList, isLive } from './exam-list.js';
 
@@ -247,11 +248,12 @@ function schoolExport(exam) {
 }
 
 function releaseForm(exam) {
-  const date = h('input', { type: 'datetime-local', required: true });
+  const date = dateField({ label: 'Data e hora', time: true, required: true });
   return h('div', { class: 'stack-s' },
     exam.releaseAt && h('p', {}, `Data atual: ${new Date(exam.releaseAt).toLocaleString('pt-BR')}`),
     h('form', { class: 'stack-s', onsubmit: async (event) => {
       event.preventDefault();
+      if (!date.value) { toast('Escolha a data e a hora.'); return; }
       try {
         await api(`/api/exams/${exam.id}/release`, { method: 'POST', body: { date: new Date(date.value).toISOString() } });
         closeDialog(event);
@@ -463,8 +465,8 @@ function comparePanel(){
   const other=state.exams.filter((exam)=>exam.id!==state.examId);
   if(!other.length)return null;
   return h('details',{class:'card stack-s insights'},h('summary',{class:'headline'},'Comparar avaliações'),h('div',{class:'row'},
-    h('label',{class:'field'},h('span',{},'De'),h('input',{id:'compare-from',type:'date'})),
-    h('label',{class:'field'},h('span',{},'Até'),h('input',{id:'compare-to',type:'date'})),
+    h('label',{class:'field'},h('span',{},'De'),dateField({id:'compare-from',label:'De'})),
+    h('label',{class:'field'},h('span',{},'Até'),dateField({id:'compare-to',label:'Até'})),
     h('label',{class:'field grow'},h('span',{},'Comparar esta prova com'),h('select',{id:'compare-exam'},h('option',{value:''},'Selecione uma avaliação'),other.map((exam)=>h('option',{value:exam.id},exam.title)))),
     h('button',{class:'btn secondary',onclick:async()=>{
       const selected=root.querySelector('#compare-exam').value;if(!selected){toast('Selecione a segunda avaliação.');return;}

@@ -9,7 +9,9 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
@@ -261,7 +263,15 @@ abstract class HigActivity extends Activity {
         // a borda transparente deixa o botão menor que o trilho (o Switch desconta a margem de um InsetDrawable)
         knob.setSize(dp(31), dp(31));
         knob.setStroke(dp(4), Color.TRANSPARENT);
-        view.setThumbDrawable(knob);
+        // ligada mostra um ✓ no botão: o estado não depende só da cor
+        CheckDrawable check = new CheckDrawable(palette == null ? 0xFF1E7B34 : 0xFF1B2733, dp(12), Math.max(2, dp(2.4f)));
+        LayerDrawable marked = new LayerDrawable(new Drawable[] {knob, check});
+        marked.setLayerSize(1, dp(12), dp(12));
+        marked.setLayerGravity(1, Gravity.CENTER);
+        StateListDrawable thumb = new StateListDrawable();
+        thumb.addState(new int[] {android.R.attr.state_checked}, marked);
+        thumb.addState(new int[] {}, knob);
+        view.setThumbDrawable(thumb);
         StateListDrawable track = new StateListDrawable();
         track.addState(new int[] {android.R.attr.state_checked}, rounded(color(R.color.atlas_green), 16));
         track.addState(new int[] {}, rounded(color(R.color.atlas_separator), 16));
