@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.8.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.8.0](#novidades-da-versão-180): prova de recuperação, notas na planilha, questões prontas de Química, prova adaptada, simulado do ENEM e, no celular, aviso de versão nova e ajustes sem ligar o Atlas.
+**Versão atual: 1.9.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.9.0](#novidades-da-versão-190): senha nas cópias de segurança, padrões das provas funcionando e bibliotecas atualizadas.
 
 ---
 
@@ -35,13 +35,14 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-13. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-14. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-15. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-16. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-17. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-18. [Licença](#licença)
+12. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+13. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+14. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+15. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+16. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+17. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+18. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+19. [Licença](#licença)
 
 ---
 
@@ -436,6 +437,14 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.9.0
+
+> **Ainda sem teste em uso real:** a senha das cópias e os padrões das provas foram conferidos só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre.
+
+- **Senha nas cópias de segurança:** crie em **Configurações › Backup e privacidade**. O backup baixado e a cópia de cada prova passam a sair cifrados, e a planilha de notas deixa de ser gravada junto, porque sairia aberta. **Se você esquecer a senha, a cópia não abre mais**, nem no Atlas. As cópias antigas continuam abrindo, e uma cópia com senha só abre da 1.9.0 em diante.
+- **Padrões das provas novas:** tempo, embaralhar, mostrar o gabarito após o envio e som de entrega, em **Configurações**. Antes, o Atlas guardava essas escolhas e não as usava.
+- **Bibliotecas atualizadas:** as partes de terceiros que vão no aplicativo foram atualizadas para corrigir falhas de segurança conhecidas.
 
 ## Novidades da versão 1.8.0
 

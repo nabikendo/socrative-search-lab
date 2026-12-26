@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.9.0" date="2026-12-26">
+      <description>
+        <p>As cópias de segurança podem ter senha, e os padrões das provas escolhidos em Configurações agora valem nas provas novas.</p>
+        <p>As bibliotecas que vão no aplicativo foram atualizadas para corrigir falhas de segurança conhecidas.</p>
+      </description>
+    </release>
     <release version="1.8.0" date="2026-12-24">
       <description>
         <p>Prova de recuperação com as questões menos acertadas, notas na planilha da turma, questões prontas de Química da 2ª série e simulado do ENEM com tempo contado e acertos por área.</p>
