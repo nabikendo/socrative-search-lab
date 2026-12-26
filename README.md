@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.12.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.12.0](#novidades-da-versão-1120): menus que abrem inteiros e controles mais simples no estilo Material 3.
+**Versão atual: 1.13.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.13.0](#novidades-da-versão-1130): no celular, o Atlas abre direto no Início, com o botão Ligar o Atlas, e se atualiza por dentro.
 
 ---
 
@@ -35,17 +35,18 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
-13. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-14. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-15. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-16. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-17. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-18. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-19. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-20. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-21. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-22. [Licença](#licença)
+12. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
+13. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+14. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+15. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+16. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+17. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+18. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+19. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+20. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+21. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+22. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+23. [Licença](#licença)
 
 ---
 
@@ -462,6 +463,20 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.13.0
+
+> **Ainda sem teste em celular de verdade:** abrir, ligar, desligar e atualizar foram testados num celular virtual.
+
+**No celular**
+- **Abre direto no Início,** com o botão **Ligar o Atlas**. Antes de ligar, só o próprio celular entra, e você prepara turmas e provas com calma. Abrir uma prova ou um quiz também liga.
+- **Atualiza por dentro:** o Atlas avisa, baixa e abre a confirmação do Android, sem passar pelo navegador. Vale a partir desta versão: ela mesma ainda precisa ser baixada por esta página.
+- **Conectar ao computador:** fica no Início, para quem usa o Atlas do computador.
+
+**No celular e no computador**
+- **Material 3 mais bonito** (em **Configurações › Aparência**): fundo colorido, cartões claros, listas separadas e formas de flor.
+- **Transições mais suaves** nas telas, nos menus e nas janelas. Com menos movimento ligado no aparelho, nada se mexe.
+- **Botões:** não mudam mais de forma ao toque; só afundam um pouco.
 
 ## Novidades da versão 1.12.0
 

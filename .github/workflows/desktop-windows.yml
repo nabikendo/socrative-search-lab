@@ -202,13 +202,14 @@ jobs:
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
           Novidades:
-          - Banco: a opção Excluir não fica mais cortada no menu ⋯ de cada questão
-          - Prova: a barra Salvar não cobre mais as últimas opções de um menu aberto
-          - Estilo Material 3, em Configurações › Aparência: Exportar com uma seta para os outros formatos, botão + no Banco pelo celular e andamento em onda. O Liquid Glass continua igual
-          - Material 3 no modo escuro: a letra da alternativa marcada pelo aluno voltou a ser fácil de ler
+          - Celular: o Atlas abre direto no Início, com o botão Ligar o Atlas. Antes de ligar, só o próprio celular entra, e você prepara tudo com calma
+          - Celular: o Atlas se atualiza por dentro, sem passar pelo navegador. Vale a partir desta versão: ela mesma ainda precisa ser baixada aqui
+          - Celular: Conectar ao computador fica no Início
+          - Estilo Material 3 mais bonito, em Configurações › Aparência
+          - Transições mais suaves, e botões que não mudam de forma ao toque
 
           Ainda sem teste em uso real:
-          - O visual novo e a troca do ícone foram conferidos em telas e celulares virtuais, não em aparelhos de verdade
+          - Abrir, ligar, desligar e atualizar por dentro foram testados num celular virtual, não em aparelhos de verdade. O visual novo e a troca do ícone também
           - As folhas das versões A a D não foram lidas por uma câmera de verdade. Antes de uma prova que vale nota, imprima duas, preencha e corrija
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
