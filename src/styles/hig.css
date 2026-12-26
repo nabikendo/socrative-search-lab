@@ -282,7 +282,7 @@ html:root .btn.secondary, html:root #app .btn.secondary { background: var(--hig-
 html:root .btn.secondary:hover, html:root #app .btn.secondary:hover { filter: none; background: var(--hig-fill-2); }
 html:root .btn.quiet, html:root #app .btn.quiet { background: transparent; color: var(--accent); padding-inline: 10px; }
 html:root .btn.quiet:hover, html:root #app .btn.quiet:hover { filter: none; background: var(--hig-fill-4); }
-html:root .btn.danger, html:root #app .btn.danger:not(.quiet) { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+html:root .btn.danger, html:root #app .btn.danger:not(.quiet) { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--hig-red-ink); }
 html:root .btn.danger:hover, html:root #app .btn.danger:not(.quiet):hover { filter: none; background: color-mix(in srgb, var(--danger) 18%, transparent); }
 html:root .btn.danger.quiet { background: transparent; }
 html:root .btn.big { min-height: 50px; padding: 0 24px; font-size: calc(17px * var(--font-scale, 1)); border-radius: 999px; }
@@ -697,6 +697,8 @@ html:root #app .q-head select { min-width: 0; }
 html:root .menu > summary.menu-btn { display: grid; }
 html:root #app .menu > summary.more-btn { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; letter-spacing: 1px; text-align: center; }
 html:root #app #tab-turma .page-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+/* o "⋯" da tela tem o mesmo desenho dos outros; o de cada aluno continua discreto */
+html:root #app #tab-turma .page-head .menu-btn { width: 44px; height: 44px; background: var(--hig-fill-3); color: var(--accent-ink); }
 html:root #app #tab-turma .page-head .lead { margin: 0; font-size: calc(15px * var(--font-scale, 1)); }
 html:root .enem-tile { min-height: 0; padding: 16px 18px; gap: 4px; }
 /* Barra que flutua no fim da lista enquanto há algo a salvar ou selecionado. */
@@ -783,7 +785,7 @@ html:root #exam .side > .card { border-radius: var(--hig-radius-card); }
 html:root .seg-bar { background: var(--hig-fill-3); }
 @media (max-width: 720px) {
   /* Celular: a navegação da prova é uma barra flutuante, com "Pedir ajuda" no meio. Nada fica por cima das alternativas. */
-  html:root #exam .q-nav { position: fixed; left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); gap: 6px; padding: 6px; border: 0; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow); }
+  html:root #exam .q-nav { position: fixed; left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); gap: 6px; padding: 6px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--glass-solid) 90%, transparent); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow); }
   html:root #exam .q-nav .btn { width: 100%; min-height: 48px; }
   html:root #exam .q-nav .btn:last-child { grid-column: 3; }
   html:root #exam #help-button { position: fixed; z-index: 41; left: calc(50% - 26px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 4px); width: 52px; height: 52px; min-height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--accent); }

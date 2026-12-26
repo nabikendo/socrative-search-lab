@@ -157,6 +157,8 @@ html:root[data-style="material"] .search-item[aria-selected="true"] .search-kind
 html:root[data-style="material"] .toast { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--m3-on-surface); color: var(--m3-surface); border-radius: 8px; }
 html:root[data-style="material"] .group-label, html:root[data-style="material"] #app .settings-group > .headline { text-transform: none; font-size: calc(14px * var(--font-scale, 1)); font-weight: 500; color: var(--m3-primary); }
 html:root[data-style="material"] #app .hero-card { border-radius: 28px; color: var(--m3-on-primary-container); }
+html:root[data-style="material"] #app .hero-card .btn.secondary { background: transparent; color: var(--m3-on-primary-container); border: 1px solid var(--m3-outline); }
+html:root[data-style="material"] #app #tab-turma .page-head .menu-btn { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] #app .hero-card .chip { background: color-mix(in srgb, var(--m3-surface-low) 70%, transparent); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .hero-art { filter: none; }
 /* Configurações: ícones de uma cor só, no tom do tema */
