@@ -4,6 +4,7 @@ import { api, downloadFile } from '../lib/api.js';
 import { backupSender } from '../lib/backup-file.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
 import { askText, askYesNo } from '../lib/ask.js';
+import { dateField } from '../lib/date-field.js';
 
 const externalBackupKey = 'atlas.externalBackupAt';
 const guard = (fn) => async (event) => { try { await fn(event); } catch (error) { toast(error.message || 'Algo deu errado.'); } };
@@ -24,7 +25,7 @@ export async function render(target) {
   await drawLock(lockBox);
   const audit = h('div', { class: 'stack-s' });
   const privacyStatus = h('p', { class: 'caption', 'aria-live': 'polite' }, 'Nada é alterado antes de você conferir a quantidade e confirmar.');
-  const before = h('input', { type: 'date', value: defaultRetentionDate() });
+  const before = dateField({ label: 'Entregues antes de', required: true, value: defaultRetentionDate() });
 
   const draw = () => clear(target,
     group('Backup',

@@ -934,7 +934,19 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     if (!updated) throw new HttpError(404, 'question_not_found', 'Questão não encontrada no banco.');
     return { question: updated };
   });
-  route('DELETE', '/api/question-bank/:id', { admin: true }, ({ params }) => { store.deleteBankQuestion(params.id); return { ok: true }; });
+  route('DELETE', '/api/question-bank/:id', { admin: true }, ({ params }) => {
+    const saved = store.captureBankQuestion(params.id);
+    store.deleteBankQuestion(params.id);
+    return { ok: true, undo: store.offerUndo(saved) };
+  });
+  // Desfaz a última exclusão de prova ou de questão. Vale por pouco tempo: o que foi excluído só fica na memória.
+  route('POST', '/api/undo', { admin: true }, async ({ req }) => {
+    const { token } = await readJson(req);
+    const restored = store.undoDelete(String(token || ''));
+    if (!restored) throw new HttpError(410, 'undo_expired', 'Não dá mais para desfazer essa exclusão.');
+    if (restored.sessions) store.addAudit('exam_restored', restored.id, 'Exclusão desfeita: a prova e as respostas voltaram.');
+    return { ok: true, ...restored };
+  });
 
   route('GET', '/api/exams', { admin: true }, () => ({ exams: store.listExams().map(({ questions, document, ...e }) => ({ ...e, questionCount: questions.length, document })) }));
   route('GET', '/api/exams/:id', { admin: true }, ({ params }) => ({ exam: needExam(params.id) }));
@@ -1011,15 +1023,20 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   route('DELETE', '/api/exams/:id', { admin: true }, ({ params, url }) => {
     const exam = needExam(params.id);
     if (['open', 'paused'].includes(exam.status)) throw new HttpError(409, 'exam_in_progress', 'Encerre a prova antes de excluí-la.');
-    if (!store.hasSessions(params.id)) { store.deleteExam(params.id); return { ok: true, removed: { sessions: 0, answers: 0, grades: 0 } }; }
+    if (!store.hasSessions(params.id)) {
+      const saved = store.captureExam(params.id);
+      store.deleteExam(params.id);
+      return { ok: true, removed: { sessions: 0, answers: 0, grades: 0 }, undo: store.offerUndo(saved) };
+    }
     // Prova com respostas: só é excluída com confirmação explícita (confirm=1). O backup (backup=1) é feito antes.
     if (url.searchParams.get('confirm') !== '1') {
       throw new HttpError(409, 'exam_has_sessions', 'Esta prova tem respostas de alunos. Confirme a exclusão para apagá-la junto com os resultados.');
     }
     const backup = url.searchParams.get('backup') === '1' ? createSafetyBackup(store, 'excluirprova') : null;
+    const saved = store.captureExam(params.id);
     const removed = store.deleteExamWithResults(params.id);
     store.addAudit('exam_deleted', params.id, JSON.stringify({ title: exam.title, ...removed, backup: backup?.name ?? null }));
-    return { ok: true, removed, backup };
+    return { ok: true, removed, backup, undo: store.offerUndo(saved) };
   });
   route('POST', '/api/exams/:id/open', { admin: true }, ({ params }) => { const exam=needExam(params.id);const code=store.openExam(params.id);store.addAudit('exam_opened',exam.id,'Prova aberta para os alunos.');return { ok: true, code }; });
   // Quantos alunos ainda fazem a prova com tempo extra (sem nomes) e se o horário da turma já acabou.

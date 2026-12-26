@@ -350,6 +350,11 @@ html:root .setting-check input[type="checkbox"]::after, html:root .switch::after
 }
 html:root .setting-check input[type="checkbox"]:checked, html:root .switch:checked { background: var(--hig-green-fill); }
 html:root .setting-check input[type="checkbox"]:checked::after, html:root .switch:checked::after { transform: translateX(20px); }
+/* ligada mostra um ✓ no botão: o estado não depende só da cor */
+html:root .setting-check input[type="checkbox"]::before, html:root .switch::before {
+  content: ''; position: absolute; z-index: 1; top: 8px; left: 32.5px; width: 6px; height: 11px; box-sizing: border-box; border: solid #1e7b34; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) scale(0.4); opacity: 0; transition: transform 0.2s, opacity 0.15s;
+}
+html:root .setting-check input[type="checkbox"]:checked::before, html:root .switch:checked::before { transform: rotate(45deg); opacity: 1; }
 html:root .setting-check { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: 12px; min-height: var(--hig-touch); }
 
 /* Janelas: alerta no centro; editores e boas-vindas viram "folhas" que sobem de baixo no celular. */
@@ -414,6 +419,15 @@ html:root .menu-btn { width: 36px; height: 36px; color: var(--text-2); }
 @media (pointer: coarse) { html:root .menu-btn { width: 44px; height: 44px; } }
 
 /* Aviso temporário */
+/* No celular, o aviso fica acima da barra de baixo, sem tampar as abas. */
+html:root .toast { width: max-content; max-width: calc(100vw - 32px); }
+@media (max-width: 720px) { html:root .toast, html:root .toast[popover] { inset-block-end: calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)); } }
+/* Aviso com botão (Desfazer): o botão tem a cor de ação que se lê sobre o fundo do aviso. */
+html:root .toast.with-action { display: flex; align-items: center; gap: 6px; padding: 2px 6px 2px 18px; pointer-events: none; }
+html:root .toast.with-action.show { pointer-events: auto; }
+html:root .toast.with-action:not(.show) { visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s; }
+html:root .toast button { appearance: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+html:root .toast button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 html:root .toast { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); background: color-mix(in srgb, var(--hig-label) 84%, transparent); color: var(--hig-grouped); border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 500; }
 
 /* Foco no teclado: anel azul, sempre visível */
@@ -637,6 +651,62 @@ html:root .search-field input::placeholder { color: var(--text-2); opacity: 1; }
 .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 0; }
 @media (min-width: 721px) { .search-field { flex: 0 1 420px; } .list-tools > .row { margin-left: auto; flex: none; flex-wrap: nowrap; } html:root #app .list-tools .btn { white-space: nowrap; } }
 html:root #app .open-banner #live { width: fit-content; }
+
+/* ---------- Data e hora: botão com cara de campo, calendário e relógio ---------- */
+.date-field { width: 100%; }
+.row > .field:has(> .date-field) { flex: 1 1 230px; }
+html:root .date-button { appearance: none; width: 100%; min-height: var(--hig-touch); padding: 8px 12px; border: 0; border-radius: var(--hig-radius-control); background: var(--hig-fill-3); color: var(--text); font: inherit; font-size: calc(16px * var(--font-scale, 1)); text-align: start; cursor: pointer; }
+html:root .date-button.empty { color: var(--text-2); }
+html:root .date-button:disabled { cursor: default; opacity: 0.6; }
+html:root dialog.date-dialog { width: min(360px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 20px; border-radius: 26px; }
+.date-dialog .date-label { margin: 0 0 4px; }
+.date-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin-bottom: 8px; }
+.date-chosen { margin: 0; font-size: calc(20px * min(var(--font-scale, 1), 1.15)); font-weight: 600; }
+.date-body { min-height: 340px; }
+.date-nav { display: flex; align-items: center; min-height: 44px; }
+.date-nav button { appearance: none; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; border-radius: 999px; min-height: 44px; }
+.date-title { flex: none; white-space: nowrap; margin-inline-start: -10px; margin-inline-end: auto; padding: 0 10px; font-weight: 600 !important; }
+.date-title::first-letter { text-transform: uppercase; }
+.date-title::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.date-title[aria-expanded="true"]::after { transform: translateY(4px) rotate(225deg); }
+.date-arrow { width: 44px; position: relative; }
+.date-arrow::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 10px; height: 10px; border: solid currentColor; border-width: 2.4px 2.4px 0 0; transform: translate(-65%, -50%) rotate(45deg); }
+.date-arrow.back::after { transform: translate(-35%, -50%) rotate(225deg); }
+.date-arrow:disabled { opacity: 0.3; cursor: default; }
+.date-week { display: grid; grid-template-columns: repeat(7, 1fr); }
+.date-names > span { display: grid; place-items: center; height: 32px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.date-day { appearance: none; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; position: relative; isolation: isolate; height: 44px; padding: 0; cursor: pointer; }
+.date-day::before { content: ''; position: absolute; z-index: -1; inset: 2px 50%; width: 40px; margin-inline: -20px; border-radius: 50%; }
+.date-day.today { color: var(--accent-ink); font-weight: 700; }
+.date-day.today::before { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.date-day[aria-selected="true"] { color: var(--on-accent, #fff); font-weight: 700; }
+.date-day[aria-selected="true"]::before { background: var(--hig-tint-fill); box-shadow: none; }
+.date-day:disabled { opacity: 0.35; cursor: default; }
+html:root .date-day:focus-visible { outline: 0; }
+.date-day:focus-visible::before { outline: 3px solid var(--accent); outline-offset: 1px; }
+.date-months { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px 8px; margin-top: 10px; }
+.date-month { appearance: none; border: 0; border-radius: 999px; min-height: 52px; background: var(--hig-fill-3); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.date-month::first-letter { text-transform: uppercase; }
+.date-month[aria-pressed="true"] { background: var(--hig-tint-fill); color: var(--on-accent, #fff); font-weight: 600; }
+.date-month:disabled { opacity: 0.35; cursor: default; }
+.time-boxes { display: flex; align-items: center; gap: 4px; font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.time-box { display: grid; place-items: center; min-width: 68px; height: 56px; border-radius: 14px; background: var(--hig-fill-3); color: var(--text); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.time-box.on { background: var(--hig-tint-soft); color: var(--accent-ink); }
+html:root .time-box:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.clock-face { --size: min(296px, calc(100vw - 72px)); --reach: 41.5%; position: relative; width: var(--size); height: var(--size); margin: 14px auto 0; border-radius: 50%; background: var(--hig-fill-3); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.clock-face.inner { --reach: 25.5%; }
+.clock-hand { position: absolute; left: 50%; bottom: 50%; width: 2px; height: var(--reach); margin-left: -1px; background: var(--hig-tint-fill); transform-origin: 50% 100%; transform: rotate(var(--turn, 0turn)); }
+.clock-hand::before { content: ''; position: absolute; left: 50%; top: 0; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--hig-tint-fill); }
+.clock-hand::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 8px; height: 8px; margin: 0 -4px -4px; border-radius: 50%; background: var(--hig-tint-fill); }
+.clock-number { appearance: none; border: 0; background: none; padding: 0; color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; transform: rotate(var(--at)) translateY(calc(var(--size) * -0.415)); }
+.clock-number.inner { font-size: 13px; color: var(--text-2); transform: rotate(var(--at)) translateY(calc(var(--size) * -0.255)); }
+.clock-number > span { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; margin: -20px; transform: rotate(calc(var(--at) * -1)); }
+.clock-number[aria-pressed="true"] { color: var(--on-accent, #fff); font-weight: 700; }
+.clock-number.near { opacity: 0; }
+.date-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+@media (prefers-reduced-motion: no-preference) { .clock-face:not(.dragging) .clock-hand { transition: height 0.2s cubic-bezier(0.2, 0, 0, 1); } }
+@media (max-height: 560px) { .date-body { min-height: 0; } .clock-face { --size: min(230px, 56dvh); } }
+
 
 /* Cápsulas de filtro: uma fileira que desliza até a borda da tela. */
 .chip-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding: 4px 0; margin: -4px 0; }
@@ -956,7 +1026,7 @@ html:root[data-high-contrast]:root { --glass: var(--glass-solid); --glass-pop: v
 html:root[data-high-contrast]:root #app :is(.exam-card, .atlas-bank-question) { box-shadow: 0 0 0 1px var(--text); }
 html:root[data-high-contrast]:root .filter-chip:not([aria-pressed="true"]) { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
-  html:root .btn, html:root .tile, html:root .setting-check input[type="checkbox"], html:root .setting-check input[type="checkbox"]::after, html:root .spinner, html:root #app .droplet, html:root .list-row { transition: none; animation: none; }
+  html:root .btn, html:root .tile, html:root .setting-check input[type="checkbox"], html:root .setting-check input[type="checkbox"]::after, html:root .setting-check input[type="checkbox"]::before, html:root .switch::after, html:root .switch::before, html:root .clock-hand, html:root .spinner, html:root #app .droplet, html:root .list-row { transition: none; animation: none; }
 }
 @media print {
   html:root, html:root body { background: #fff; }

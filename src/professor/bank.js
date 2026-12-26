@@ -227,8 +227,19 @@ function questionCard(question) {
         menuItem('Editar', () => editor(question)),
         menuItem('Excluir', async () => {
           if (!await askYesNo('Excluir esta questão do banco? Questões já usadas em provas não serão alteradas.')) return;
-          try { await api(`/api/question-bank/${question.bankId}`, { method: 'DELETE' }); favoriteIds.delete(question.bankId); await load(); toast('Questão excluída do banco'); }
-          catch (error) { toast(error.message); }
+          try {
+            const { undo } = await api(`/api/question-bank/${question.bankId}`, { method: 'DELETE' });
+            favoriteIds.delete(question.bankId);
+            await load();
+            toast('Questão excluída do banco', undo && { label: 'Desfazer', run: async () => {
+              try {
+                await api('/api/undo', { method: 'POST', body: { token: undo } });
+                if (favorite) favoriteIds.add(question.bankId);
+                await load();
+                toast('A questão voltou');
+              } catch (error) { toast(error.message); }
+            } });
+          } catch (error) { toast(error.message); }
         }, { danger: true }),
       ], { className: 'menu-btn', icon: true, aria: `Ações da questão ${question.bankId}` })),
     richText(question.text, { class: 'atlas-bank-question-title' }, 'div'),

@@ -11,6 +11,7 @@ import { SAEB_LEVELS, ENEM_LEVELS, MATRIX_SKILLS, skillLabel, enemArea } from '.
 import { essayCriteria as enemEssayCriteria, ESSAY_PROMPT } from '../../shared/enem.js';
 import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, formatMinutes, inferredArea, questionArea } from '../../shared/simulado.js';
 import { askText, askYesNo, askChoice } from '../lib/ask.js';
+import { dateField, dayKey } from '../lib/date-field.js';
 import { fillRichText, hasRich, richText } from '../lib/rich-text.js';
 import { fabMenu, menu, menuItem, moreMenu, splitMenu } from '../lib/menu.js';
 import { arrive } from '../lib/motion.js';
@@ -460,16 +461,23 @@ async function deleteExam(m) {
   if (sessions > 0) {
     const { confirmed, backup } = await confirmAction({
       title: `Excluir “${m.title}”?`,
-      lead: 'Esta prova já tem respostas de alunos. Excluir apaga a prova, as respostas e as notas — isso não pode ser desfeito.',
+      lead: 'Esta prova já tem respostas de alunos. Excluir apaga a prova, as respostas e as notas. Você só consegue desfazer logo depois, pelo aviso na tela.',
       rows: [{ label: 'Alunos que participaram', count: sessions }, { label: 'Provas enviadas', count: info?.submitted ?? 0 }],
       notes: ['A cópia de segurança fica em Ajustes › Backup e privacidade e pode ser restaurada em “Importar backup”.'],
       phrase: 'EXCLUIR', confirmLabel: 'Excluir prova e respostas', danger: true, backup: true, backupLabel: 'Fazer uma cópia de segurança antes (recomendado)',
     });
     if (!confirmed) return;
     query = `?confirm=1${backup ? '&backup=1' : ''}`;
-  } else if (!await askYesNo(`Excluir “${m.title || 'Prova sem título'}”? Ela sai da lista e não dá para desfazer.`, { title: 'Excluir prova', okLabel: 'Excluir', danger: true })) return;
-  await api(`/api/exams/${m.id}${query}`, { method: 'DELETE' });
-  toast('Prova excluída.');
+  } else if (!await askYesNo(`Excluir “${m.title || 'Prova sem título'}”? Se mudar de ideia, toque em Desfazer logo depois.`, { title: 'Excluir prova', okLabel: 'Excluir', danger: true })) return;
+  const { undo } = await api(`/api/exams/${m.id}${query}`, { method: 'DELETE' });
+  toast('Prova excluída', undo && { label: 'Desfazer', run: async () => {
+    try {
+      await api('/api/undo', { method: 'POST', body: { token: undo } });
+      await loadList();
+      if (state.view === 'list') render();
+      toast('A prova voltou');
+    } catch (error) { toast(error.message); }
+  } });
   await loadList();
   state.dirty = false;
   if (state.model?.id === m.id) state.model = null;
@@ -622,8 +630,10 @@ function scheduleSection(m) {
     h('div', { class: 'stack-s' },
     h('p', { class:'caption' }, 'A prova abre sozinha no horário escolhido. Na hora, o Atlas precisa estar ligado e conectado à rede.'),
     h('div', { class:'row' },
-      h('label', { class:'field' }, h('span', {}, 'Início'), h('input', { type:'datetime-local', required:true, value:state.scheduleStart || localDateTime(m.scheduledStart), oninput:(e) => { state.scheduleStart=e.target.value; } })),
-      h('label', { class:'field' }, h('span', {}, m.durationMinutes ? `Encerramento (se vazio, ${formatMinutes(m.durationMinutes)} depois do início)` : 'Encerramento (opcional)'), h('input', { type:'datetime-local', value:state.scheduleEnd || localDateTime(m.scheduledEnd), oninput:(e) => { state.scheduleEnd=e.target.value; } }))),
+      h('label', { class:'field' }, h('span', {}, 'Início'), dateField({ label: 'Início', time: true, required: true, disabled: !!m.scheduledStart, min: () => dayKey(new Date()),
+        value: state.scheduleStart || localDateTime(m.scheduledStart), onpick: (value) => { state.scheduleStart = value; } })),
+      h('label', { class:'field' }, h('span', {}, m.durationMinutes ? `Encerramento (se vazio, ${formatMinutes(m.durationMinutes)} depois do início)` : 'Encerramento (opcional)'), dateField({ label: 'Encerramento', time: true, disabled: !!m.scheduledStart, min: () => state.scheduleStart || dayKey(new Date()),
+        value: state.scheduleEnd || localDateTime(m.scheduledEnd), onpick: (value) => { state.scheduleEnd = value; } }))),
     !m.scheduledStart && h('button', { class:'btn secondary', onclick:guard(async () => {
       if (!state.scheduleStart) throw new Error('Escolha o horário de início.');
       const startAt = new Date(state.scheduleStart);

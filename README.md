@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.14.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.14.0](#novidades-da-versão-1140): telas no mesmo desenho do EducLib, com busca, filtros e cores mais limpas.
+**Versão atual: 1.15.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.15.0](#novidades-da-versão-1150): Desfazer ao excluir, e calendário e relógio para agendar a prova.
 
 ---
 
@@ -35,19 +35,20 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.14.0](#novidades-da-versão-1140)
-13. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
-14. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
-15. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-16. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-17. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-18. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-19. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-20. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-21. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-22. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-23. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-24. [Licença](#licença)
+12. [Novidades da versão 1.15.0](#novidades-da-versão-1150)
+13. [Novidades da versão 1.14.0](#novidades-da-versão-1140)
+14. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
+15. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+16. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+17. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+18. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+19. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+20. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+21. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+22. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+23. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+24. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+25. [Licença](#licença)
 
 ---
 
@@ -180,7 +181,7 @@ Para criar uma, toque em **Nova prova** (no celular, no botão **+**):
 6. *(Opcional)* Em **Opções**, ative **Mostrar feedback após cada questão** e escreva uma explicação para mostrar ao aluno depois que responder.
 7. *(Opcional)* Em **Importar ou anexar**, anexe um **PDF ou DOCX** com textos, figuras ou tabelas. Um PDF com texto selecionável também pode ser convertido em questões para revisão. Questões de PDFs escaneados como imagem precisam de OCR externo. O aluno pode abrir o documento durante a prova.
 8. *(Opcional)* Em **Opções**, marque **Embaralhar para cada aluno**: cada aluno vê as questões e as alternativas em ordem diferente (e a ordem não muda se ele recarregar a página). Questões com “todas as anteriores” ou “apenas A e B” mantêm a ordem das alternativas.
-9. Clique em **Salvar**. Ensaiar, imprimir (**Prova no papel…**), duplicar, criar segunda chamada e excluir ficam no botão **⋯**, no alto da prova. Cada questão salva aparece resumida: toque nela para editar.
+9. Clique em **Salvar**. Ensaiar, imprimir (**Prova no papel…**), duplicar, criar segunda chamada e excluir ficam no botão **⋯**, no alto da prova. Cada questão salva aparece resumida: toque nela para editar. Excluiu sem querer? Toque em **Desfazer** no aviso que aparece embaixo, em até 10 segundos: a prova volta inteira, com as respostas.
 
 Questões podem ser guardadas e reutilizadas em **Provas › Banco**. Em **Banco › ⋯ › Questões prontas** (no celular, no botão **+**), copie para o seu Banco questões de Química da 1ª, da 2ª e da 3ª série, com gabarito e resolução. **Montar prova** sorteia do Banco as questões que você pedir: escolha os conteúdos, a habilidade e quantas fáceis, médias e difíceis. Dá para trocar ou tirar cada uma antes de levar para a prova, e o Atlas pode evitar as que você já usou. Em **Filtrar**, escolha o assunto; marque **Selecionar** nas que quiser e toque em **Adicionar à prova**: todas vão juntas para a aba Prova. Em **Resultados**, acompanhe alunos online e baixe a planilha ou um relatório individual em PDF.
 
@@ -466,6 +467,15 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.15.0
+
+> **Ainda sem teste em celular de verdade:** as telas foram conferidas num celular virtual e no navegador.
+
+- **Desfazer:** ao excluir uma prova ou uma questão do Banco, toque em **Desfazer** no aviso, que fica 10 segundos na tela. A prova volta com respostas e notas. Só a última exclusão pode voltar.
+- **Calendário e relógio** para escolher o início e o encerramento da prova, com toque ou teclado.
+- **Chave de ligar com ✓:** fica mais fácil ver o que está ligado.
+- **Avisos no celular:** aparecem acima da barra de baixo, sem cobrir as abas.
 
 ## Novidades da versão 1.14.0
 

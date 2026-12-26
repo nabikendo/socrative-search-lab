@@ -159,6 +159,7 @@ html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .swi
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch)::after { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--m3-outline); box-shadow: none; transition: transform 0.2s, background 0.2s; }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked { background: var(--m3-primary); box-shadow: none; }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked::after { background: var(--m3-on-primary); transform: translateX(20px) scale(1.5); }
+html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch)::before { top: 9px; left: 33px; border-color: var(--m3-on-primary-container); }
 
 /* Peças do Material 3 Expressive. Entram no lugar de controles que já existiam; o Liquid Glass não muda. */
 html:root[data-style="material"] {
@@ -227,6 +228,13 @@ html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > .btn
 html:root[data-style="material"] :is(.card, dialog) :is(.card, .tile, .mini-tile), html:root[data-style="material"] :is(.card, dialog) .list > * { background: var(--m3-surface-container); box-shadow: none; }
 html:root[data-style="material"] :is(.card, dialog) .list { background: transparent; }
 html:root[data-style="material"] dialog { border-radius: 28px; background: var(--m3-surface-high); }
+/* Data e hora: campo com contorno, relógio e quadros da hora nas cores do Material */
+html:root[data-style="material"] .date-button { background: transparent; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--m3-outline); }
+html:root[data-style="material"] dialog.date-dialog { border-radius: 28px; }
+html:root[data-style="material"] .clock-face, html:root[data-style="material"] .time-box, html:root[data-style="material"] .date-month { background: var(--m3-surface-container); }
+html:root[data-style="material"] .date-month[aria-pressed="true"] { background: var(--m3-primary); }
+html:root[data-style="material"] .time-box.on { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+html:root[data-style="material"] .toast button { color: var(--m3-primary-container); text-decoration: none; }
 html:root[data-style="material"] #app .menu-list > .btn { color: var(--m3-on-surface); border-radius: 12px; padding-inline: 14px; }
 html:root[data-style="material"] #app .menu-list > .btn.danger { color: var(--m3-error); }
 html:root[data-style="material"] :is(.menu-pop, .menu-list) { border-radius: 16px; box-shadow: var(--hig-shadow-pop); }
