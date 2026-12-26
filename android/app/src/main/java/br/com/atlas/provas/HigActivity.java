@@ -130,9 +130,9 @@ abstract class HigActivity extends Activity {
         return view;
     }
 
-    /** Título grande da tela: negrito no padrão Apple, peso normal no Material 3. */
+    /** Título grande da tela, em negrito como o das páginas. */
     TextView title(String value) {
-        TextView view = text(value, material() ? 32 : 34, R.color.atlas_label, !material());
+        TextView view = text(value, material() ? 32 : 34, R.color.atlas_label, true);
         if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
         return view;
     }

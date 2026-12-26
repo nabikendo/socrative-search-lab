@@ -148,7 +148,7 @@ input, textarea, select {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .card input, .card textarea, .card select { background: var(--bg); }
-input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); --edge: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 0 0 3px var(--edge); }
 textarea { resize: vertical; min-height: 88px; line-height: 1.4; }
 input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; padding: 0; accent-color: var(--accent); flex: none; }
 input[type="file"] { display: none; }

@@ -50,9 +50,10 @@ public class ConnectActivity extends HigActivity {
         bar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         ImageView gear = new ImageView(this);
         gear.setImageResource(R.drawable.ic_ajustes);
+        gear.setImageTintList(ColorStateList.valueOf(color(material() ? R.color.atlas_label_2 : R.color.atlas_tint)));
         gear.setScaleType(ImageView.ScaleType.CENTER);
         gear.setContentDescription("Ajustes");
-        gear.setBackground(new RippleDrawable(ColorStateList.valueOf(color(R.color.atlas_fill)), rounded(color(R.color.atlas_cell), 22), null));
+        gear.setBackground(new RippleDrawable(ColorStateList.valueOf(color(R.color.atlas_fill)), rounded(material() ? 0 : color(R.color.atlas_cell), 22), rounded(0xFFFFFFFF, 22)));
         gear.setClickable(true);
         gear.setFocusable(true);
         gear.setOnClickListener(view -> startActivity(new Intent(this, SettingsActivity.class)));

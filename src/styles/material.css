@@ -194,8 +194,9 @@ html:root[data-style="material"] .spinner { width: 26px; height: 26px; border: 0
 html:root[data-style="material"] #app .float-bar:not([hidden]) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 32px; box-shadow: var(--hig-shadow-pop); }
 html:root[data-style="material"] #app .float-bar .btn.quiet { color: var(--m3-on-primary-container); }
 
-/* Cartões claros sobre o fundo colorido, com cantos grandes e um contorno que quase não aparece. */
-html:root[data-style="material"] :is(.card, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .phone-card, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hig-separator) 45%, transparent); }
+/* Cartões claros sobre o fundo colorido, com cantos grandes e um contorno que quase não aparece.
+   A mistura de cor fica numa variável: até o Chrome 113, dentro de box-shadow ou border ela sairia na cor do texto. */
+html:root[data-style="material"] :is(.card, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .phone-card, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); --edge: color-mix(in srgb, var(--hig-separator) 45%, transparent); box-shadow: 0 0 0 1px var(--edge); }
 html:root[data-style="material"][data-high-contrast] :is(.card, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .phone-card) { box-shadow: 0 0 0 1px var(--hig-separator); }
 /* Listas: cada linha é uma peça, com um respiro no lugar do traço. */
 html:root[data-style="material"] .list { background: transparent; box-shadow: none; display: grid; gap: 3px; }
