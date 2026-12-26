@@ -493,6 +493,7 @@ html:root :is(.style-choice, .icon-choice) button[aria-checked="true"] { border-
 #app .settings-group > .list > :is(.style-choice, .icon-choice) { padding: 12px; }
 #app .settings-group > .list > .segmented { padding: 4px; margin: 10px 12px; }
 #app .settings-group > .list > * + * { border-top: 0.5px solid var(--line); }
+#app .settings-group > .list > .btn { margin: 4px 0 14px; padding: 0 20px; border-top: 0; }
 #app .roster-card .list, #app .sge-job .list { border: 0; box-shadow: none; border-radius: 0; background: transparent; overflow: visible; }
 #app .roster-card .list-row + .list-row { border-top: 0.5px solid var(--line); }
 #app #tab-prova h1.title, #app #tab-descritores h1.title { display: none; }

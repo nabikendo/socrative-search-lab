@@ -122,8 +122,8 @@ async function renderAbout(target) {
   clear(target,
     group('Rede', [network, h('button', { class: 'btn secondary', type: 'button', onclick: () => loadNetwork(network).then(() => status('Endereços atualizados. O QR da prova usa o endereço atual.')).catch((error) => status(error.message)) }, 'Atualizar endereço e QR')]),
     group('Sobre', [version,
-      h('a', { href: 'https://github.com/nabikendo/socrative-search-lab/releases' }, 'Changelog / versões'),
-      h('a', { href: 'https://github.com/nabikendo/socrative-search-lab' }, 'Repositório GitHub')]));
+      h('a', { href: 'https://github.com/nabikendo/socrative-search-lab/releases' }, 'Novidades de cada versão'),
+      h('a', { href: 'https://github.com/nabikendo/socrative-search-lab' }, 'Código no GitHub')]));
   if (!onPhone()) api('/api/version').then((info) => { version.textContent = `Atlas ${info.version}${info.desktop ? ' · aplicativo para computador' : ''}`; }).catch(() => { version.textContent = 'Atlas'; });
   await loadNetwork(network).catch((error) => status(error.message));
 }

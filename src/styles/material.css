@@ -210,7 +210,7 @@ html:root[data-style="material"] #app .settings-group > .list > * { padding: 14p
 /* com botões soltos no meio, o grupo é um cartão só */
 html:root[data-style="material"] #app .settings-group > .list:has(> .btn) { gap: 12px; padding: 16px 18px; border-radius: 24px; background: var(--m3-surface-low); justify-items: start; }
 html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > :not(.btn) { padding: 0; background: none; width: 100%; }
-html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > .btn { border-radius: 999px; padding: 0 22px; }
+html:root[data-style="material"] #app .settings-group > .list:has(> .btn) > .btn { border-radius: 999px; margin: 0; padding: 0 22px; }
 html:root[data-style="material"] :is(.card, dialog) :is(.card, .tile, .mini-tile), html:root[data-style="material"] :is(.card, dialog) .list > * { background: var(--m3-surface-container); box-shadow: none; }
 html:root[data-style="material"] :is(.card, dialog) .list { background: transparent; }
 html:root[data-style="material"] #app .roster-card .list { border-radius: 24px; overflow: visible; }
