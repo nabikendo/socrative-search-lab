@@ -47,6 +47,7 @@ back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
 
 phone_size
 adb shell cmd uimode night no >/dev/null
+adb uninstall "$PKG" >/dev/null 2>&1 || true # o teste da atualização deixa uma versão mais nova
 adb install -r "$APK" >/dev/null
 adb shell pm clear "$PKG" >/dev/null
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true

@@ -63,7 +63,7 @@ page_tap() { # aperta um botão da página, pelo seletor
 }
 go() { page "dispatchEvent(new CustomEvent('atlas:goto',{detail:'$1'})); 'ok'" >/dev/null; sleep 1; } # outra aba do painel
 healthy() { curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; } # pelo próprio celular (adb forward)
-until_healthy() { for _ in $(seq 1 90); do healthy && return 0; sleep 2; done; echo "O Atlas não abriu no emulador."; return 1; }
+until_healthy() { for _ in $(seq 1 90); do healthy && return 0; sleep 2; done; echo "FALHOU: o Atlas não abriu no emulador"; adb shell dumpsys activity activities | grep -E 'topResumedActivity|\* (Task|Hist)' | head -12; adb logcat -d | grep -E "AtlasServer|AtlasUpdate|AndroidRuntime" | tail -20; shot falha; return 1; }
 from_network() { # o que um aluno recebe: o app fala com o próprio IP da rede, e não com 127.0.0.1
   local lib; lib="$(dirname "$(adb shell pm path "$PKG" | head -1 | sed 's/^package://' | tr -d '\r')")/lib/x86_64"
   cat > /tmp/atlas-rede.sh <<CHECK

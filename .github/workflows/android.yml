@@ -120,9 +120,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            bash scripts/android-emulator-test.sh "$RUNNER_TEMP/atlas.apk"
-            bash scripts/android-update-test.sh "$RUNNER_TEMP/atlas.apk" "$RUNNER_TEMP/atlas-novo.apk"
-            bash scripts/android-settings-test.sh "$RUNNER_TEMP/atlas.apk"
+            falhou=0; for teste in emulator update settings; do echo "=== $teste"; bash "scripts/android-$teste-test.sh" "$RUNNER_TEMP/atlas.apk" "$RUNNER_TEMP/atlas-novo.apk" || falhou=1; done; exit $falhou
       - uses: actions/upload-artifact@v4
         if: always()
         with:

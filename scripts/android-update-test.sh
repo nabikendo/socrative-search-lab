@@ -127,13 +127,14 @@ for _ in $(seq 1 60); do [ "$(installed)" = 99.0.0 ] && break; sleep 2; done
 echo "ok: instalada a versão 99.0.0"
 if adb logcat -d | grep -E 'START u0 .*android.intent.action.VIEW.*dat=http' | grep .; then echo "FALHOU: passou pelo navegador"; exit 1; fi
 sleep 3
-adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+shot atualizar-6-instalada
+adb shell am start -W -n "$PKG/.MainActivity" >/dev/null # pelo ícone, com o instalador ainda aberto
 until_healthy
 page_is '!document.querySelector("#app").hidden' true
 page_is 'fetch("/api/classes").then(r=>r.json()).then(d=>d.classes[0]?.name||"nenhuma")' "Turma guardada"
 card_is .headline "nenhum aviso"
 folder_empty; echo "ok: o arquivo baixado foi apagado"
-shot atualizar-6-depois
+shot atualizar-7-depois
 
 echo "--- página de releases de verdade (só informa)"
 adb uninstall "$PKG" >/dev/null

@@ -282,7 +282,8 @@ final class AppUpdate {
                 screen.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + screen.getPackageName())));
                 return;
             }
-            Intent open = new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(UpdateFile.uri(version), UpdateFile.TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            // numa tarefa só dele: ao trocar a versão, o Android fecha a tela do Atlas, e o ícone voltaria para o instalador
+            Intent open = new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(UpdateFile.uri(version), UpdateFile.TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             try { screen.startActivity(open); }
             catch (ActivityNotFoundException older) { screen.startActivity(open.setAction(Intent.ACTION_VIEW)); }
         } catch (ActivityNotFoundException error) {
