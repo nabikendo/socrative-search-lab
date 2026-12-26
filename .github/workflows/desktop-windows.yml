@@ -216,7 +216,7 @@ jobs:
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
           - O envio direto das notas para a planilha Google pode ser recusado pelo Google; copiar e colar funciona sem ele. Teste primeiro numa cópia da planilha
-          - O aplicativo Android foi testado num celular virtual. Num dos testes, ele apareceu fechado depois de desligar o Atlas, sem causa encontrada
+          - O aplicativo Android foi testado num celular virtual. Se o Google Play Services se atualizar com o Atlas aberto, o Android pode fechar o app. O que já foi salvo continua guardado: abra de novo e confira se o Atlas está ligado
 
           Fonte dos dados do ENEM: INEP/MEC. O Atlas não é afiliado ao INEP/MEC.
 

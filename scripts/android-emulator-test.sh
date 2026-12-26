@@ -30,7 +30,15 @@ timeout 20 $LIBDIR/libatlasnode.so --disable-warning=ExperimentalWarning server.
 echo "saída: \$?"
 CHECK
   adb shell "run-as $PKG sh" < /tmp/atlas-server-check.sh || true
-  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r'); adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
+  echo "--- logcat do app"; APPPID=$(adb shell pidof "$PKG" | tr -d '\r' || true); adb logcat -d | grep -iE "AtlasServer|libatlasnode|phantom|SIGSYS|seccomp|F DEBUG|br\.com\.atlas| $APPPID " | grep -vE "AppsFilter|EGL_emulation|AiAiEcho|ClassLinker" | tail -80 || true
+}
+# O app continua aberto? O navegador embutido do Android usa as fontes do Google Play Services e, quando esse serviço
+# reinicia (o emulador faz isso logo depois de ligar), o Android fecha o app junto. Só esse motivo é aceito.
+still_open() {
+  adb shell pidof "$PKG" >/dev/null && { echo "ok: o app continua aberto"; return 0; }
+  local why; why=$(adb shell dumpsys activity exit-info "$PKG" | grep -A3 "process=$PKG " | head -4 || true)
+  if echo "$why" | grep -q 'depends on provider com.google.android.gms/.fonts'; then echo "aviso: o Android fechou o app porque o Google Play Services reiniciou"; return 0; fi
+  echo "FALHOU: o app fechou sozinho"; echo "$why"; adb logcat -d -b crash | tail -40; return 1
 }
 ok=""
 for i in $(seq 1 90); do
@@ -60,3 +68,4 @@ sleep 6
 if curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "O Atlas não desligou."; exit 1; fi
 echo "Desligou certo."
 log
+still_open
