@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [controle, sem-efeitos, css-antigo, js-antigo, sem-imagens, sem-filtro, sem-rodape, sem-animacao, sem-barra, sem-topo, sem-conteudo, material]
+        variante: [controle, css-antigo, material, sem-topo, sem-barra, topo-invisivel, barra-invisivel, sem-engrenagem, sem-busca, sem-abas, sem-borda, sem-gota, sem-raio, sem-degrade, opaco, pagina-curta]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -29,20 +29,22 @@ jobs:
         run: |
           fora() { printf '%s\n' "$1" >> src/styles/material.css; }
           case "$V" in
-            controle) ;;
-            sem-efeitos)
-              fora '*, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; -webkit-mask: none !important; mask: none !important; box-shadow: none !important; animation: none !important; transition: none !important; }'
-              fora 'body::before, #app::after { display: none !important; }' ;;
+            controle)  ;;
             css-antigo) cp src/styles/material.css /tmp/m.css; git checkout 0c8714a -- src/styles; cp /tmp/m.css src/styles/material.css ;;
-            js-antigo) cp -r src/styles /tmp/estilos; git checkout 0c8714a -- src public shared server.mjs professor.html; rm -rf src/styles; cp -r /tmp/estilos src/styles; grep -q material.css professor.html || sed -i 's#</head>#<link rel="stylesheet" href="/src/styles/material.css" /></head>#' professor.html ;;
-            sem-imagens) fora 'img, svg, .hero-art { display: none !important; }' ;;
-            sem-filtro) fora '*, *::before, *::after { filter: none !important; }' ;;
-            sem-rodape) fora '#app::after { display: none !important; }' ;;
-            sem-animacao) fora '*, *::before, *::after { animation: none !important; transition: none !important; }' ;;
-            sem-barra) fora '#app .rail { display: none !important; }' ;;
+            material) sed -i "s/const style = read(STYLE, 'glass')/const style = 'material'/" src/lib/theme.js ;;
             sem-topo) fora '#app .topbar { display: none !important; }' ;;
-            sem-conteudo) fora '#app main > section { display: none !important; }' ;;
-            material) sed -i "s/const style = read(STYLE, 'glass')/const style = 'material'/" src/lib/theme.js; git diff --stat ;;
+            sem-barra) fora '#app .rail { display: none !important; }' ;;
+            topo-invisivel) fora '#app .topbar, #app .topbar * { visibility: hidden !important; }' ;;
+            barra-invisivel) fora '#app .rail, #app .rail * { visibility: hidden !important; }' ;;
+            sem-engrenagem) fora '#app .round-btn, #app .round-btn * { visibility: hidden !important; }' ;;
+            sem-busca) fora '#app .rail-search, #app .rail-search * { visibility: hidden !important; }' ;;
+            sem-abas) fora '#app .rail .tabs-wrap, #app .rail .tabs-wrap * { visibility: hidden !important; }' ;;
+            sem-borda) fora '#app .round-btn::before, #app .rail .tabs-wrap::before, #app .rail .rail-search::before { content: none !important; }' ;;
+            sem-gota) fora '#app .droplet { display: none !important; }' ;;
+            sem-raio) fora '*, *::before, *::after { border-radius: 0 !important; }' ;;
+            sem-degrade) fora '*, *::before, *::after { background-image: none !important; }' ;;
+            opaco) fora 'html:root:root:root { --glass: #fff !important; --glass-pop: #fff !important; --glass-filter: none !important; }' ;;
+            pagina-curta) fora 'html:root #app .page.wide { padding-bottom: 0 !important; } html, body, #app { min-height: 0 !important; }' ;;
           esac
           sudo apt-get update -qq && sudo apt-get install -y -qq patchelf zip >/dev/null
           npm ci --no-audit --no-fund && npm run build
