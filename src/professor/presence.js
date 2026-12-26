@@ -123,7 +123,7 @@ export function createPresencePanel() {
         h('div', { class: 'row' },
           h('span', { class: `badge ${state.connected ? 'ok' : 'warn'}` }, state.connected ? '● Ao vivo' : 'Reconectando…'),
           h('a', { class: 'btn secondary sm', href: `/api/exams/${encodeURIComponent(data.exam.id)}/presence.csv` }, 'Exportar chamada'))),
-      h('div', { class: 'progress', 'aria-hidden': 'true' }, h('div', { style: `width:${pct}%` })),
+      h('div', { class: 'progress wavy', 'aria-hidden': 'true' }, h('div', { style: `width:${pct}%` })),
       h('div', { class: 'row presence-chips' }, [['ok', '● Em prova', counts.online], ['ok', '✓ Enviaram', counts.submitted], ['warn', '! Saíram', counts.left], ['danger', '○ Não entraram', counts.absent]]
         .filter(([, , n]) => n > 0).map(([tone, label, n]) => h('span', { class: `badge ${tone}` }, `${label} ${n}`))),
       // o mesmo campo de busca é reaproveitado: não perde o que foi digitado a cada atualização

@@ -336,7 +336,7 @@ function jobCard() {
       h('button', { class: 'btn quiet', type: 'button', onclick: cancelImportAll }, 'Cancelar')));
   if (job.phase === 'reading') return h('section', { class: 'card stack-s sge-job' },
     h('div', { class: 'row between' }, h('h2', { class: 'headline' }, `Lendo turmas do SGE · ${job.done} de ${job.total}`), h('span', { class: 'spinner', 'aria-hidden': 'true' })),
-    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(job.total), 'aria-valuenow': String(job.done) }, h('div', { style: `width:${job.total ? Math.round((job.done / job.total) * 100) : 0}%` })),
+    h('div', { class: 'progress wavy moving', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(job.total), 'aria-valuenow': String(job.done) }, h('div', { style: `width:${job.total ? Math.round((job.done / job.total) * 100) : 0}%` })),
     h('p', { class: 'caption' }, job.current ? `Agora: ${job.current}. Não use a janela do SGE enquanto isso.` : 'Preparando…'),
     job.results.length > 0 && resultsGrid(job.results),
     h('div', {}, h('button', { class: 'btn quiet', type: 'button', onclick: cancelImportAll }, 'Parar')));

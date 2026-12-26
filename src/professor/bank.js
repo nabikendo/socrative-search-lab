@@ -4,7 +4,7 @@ import { richText } from '../lib/rich-text.js';
 import { askText, askYesNo } from '../lib/ask.js';
 import { buildExam, candidates, questionKey, swapQuestion } from '../../shared/exam-builder.js';
 import { plainRich } from '../../shared/rich-text.js';
-import { menu, menuItem, moreMenu } from '../lib/menu.js';
+import { fabMenu, menu, menuItem, moreMenu } from '../lib/menu.js';
 
 let root;
 let questions = [];
@@ -290,18 +290,21 @@ function render() {
   const collections = [['all', 'Todas'], ['favorites', 'Favoritas'], ['choice', 'Objetivas'], ['text', 'Discursivas']].filter(([key]) => key === 'all' || counts[key]);
   const active = [filters.type, filters.difficulty, filters.skill, filters.topic].filter(Boolean).length;
   const select = (key, label, all, options) => field(label, h('select', { value: filters[key], onchange: (event) => { filters[key] = event.target.value; render(); } }, option('', all), options));
+  const moreActions = () => [
+    menuItem('Questões prontas', openPacks),
+    menuItem('Importar questões de PDF', () => { goToExam(); toast('Em Prova, abra “Importar ou anexar”, anexe o PDF e use “Extrair questões para revisar”.'); }),
+    menuItem('Ver provas salvas', () => { filters.mode = 'exams'; render(); }),
+    filtered.length > 0 && menuItem(`Selecionar ${plural(filtered.length, 'questão exibida', 'questões exibidas')}`, () => { for (const q of filtered) selected.add(q.bankId); render(); }),
+  ];
   clear(root, h('div', { class: 'stack' },
     h('div', { class: 'exam-head' },
       isExams ? h('button', { class: 'btn quiet back', type: 'button', onclick: () => { filters.mode = 'questions'; render(); } }, '‹ Questões') : searchInput,
-      h('div', { class: 'row exam-actions' },
+      h('div', { class: `row exam-actions${isExams ? '' : ' has-fab'}` },
         !isExams && h('button', { class: 'btn', type: 'button', onclick: () => editor() }, 'Nova questão'),
         !isExams && questions.length > 0 && h('button', { class: 'btn secondary', type: 'button', onclick: openBuilder }, 'Montar prova'),
-        !isExams && moreMenu([
-          menuItem('Questões prontas', openPacks),
-          menuItem('Importar questões de PDF', () => { goToExam(); toast('Em Prova, abra “Importar ou anexar”, anexe o PDF e use “Extrair questões para revisar”.'); }),
-          menuItem('Ver provas salvas', () => { filters.mode = 'exams'; render(); }),
-          filtered.length > 0 && menuItem(`Selecionar ${plural(filtered.length, 'questão exibida', 'questões exibidas')}`, () => { for (const q of filtered) selected.add(q.bankId); render(); }),
-        ]))),
+        !isExams && moreMenu(moreActions()))),
+    // celular, estilo Material 3: as mesmas ações no botão +
+    !isExams && fabMenu([...moreActions(), questions.length > 0 && menuItem('Montar prova', openBuilder), menuItem('Nova questão', () => editor())], 'Ações do Banco'),
     !isExams && questions.length > 0 && h('div', { class: 'bank-filter' },
       h('div', { class: 'row between' },
         h('div', { class: 'segmented', role: 'group', 'aria-label': 'Coleção' }, collections.map(([key, label]) =>

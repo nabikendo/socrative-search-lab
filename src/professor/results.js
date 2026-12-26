@@ -12,7 +12,7 @@ import { askText, askYesNo } from '../lib/ask.js';
 import { openPaperScanner } from './paper.js';
 import { openSheetDialog } from './sheet.js';
 import { loadExamDefaults, noteDeliveries } from './exam-defaults.js';
-import { menu, menuItem, moreMenu } from '../lib/menu.js';
+import { menuItem, moreMenu, splitMenu } from '../lib/menu.js';
 
 let root;
 let timer;
@@ -107,13 +107,13 @@ const folding = (key) => ({ open: !state.folded.has(key), ontoggle: (event) => {
 
 function exportMenu(d) {
   const { id, questions } = d.exam;
-  return d.results.length > 0 && menu('Exportar', [
+  return d.results.length > 0 && splitMenu(h('a', { class: 'btn secondary m3-only', href: `/api/exams/${id}/export.xlsx`, title: 'Planilha (XLSX)' }, 'Exportar'), 'Exportar', [
     h('a', { class: 'btn quiet', href: `/api/exams/${id}/export.xlsx` }, 'Planilha (XLSX)'),
     h('a', { class: 'btn quiet', href: `/api/exams/${id}/export.csv` }, 'Planilha (CSV)'),
     menuItem('Planilha no formato da escola…', () => openDialog('Planilha no formato da escola', schoolExport(d.exam))),
     questions.length > 0 && menuItem('Notas na planilha…', () => openSheetDialog(d.exam, d.results)),
     h('a', { class: 'btn quiet', href: `/api/exams/${id}/report.pdf` }, 'Relatório para impressão'),
-  ], { className: 'btn secondary' });
+  ], { more: 'Outras formas de exportar' });
 }
 function resultMenu(d) {
   const { exam } = d;

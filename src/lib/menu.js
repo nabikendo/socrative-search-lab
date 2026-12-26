@@ -5,11 +5,18 @@ import { h } from './dom.js';
 export function menu(label, items, { className = 'btn quiet', aria = null, icon = false } = {}) {
   const list = h('div', { class: 'menu-list', onclick: (event) => { if (event.target.closest('button, a')) details.open = false; } },
     items.map((item) => (typeof item === 'string' ? h('div', { class: 'menu-head' }, item) : item)));
-  const details = h('details', { class: 'menu', ontoggle: () => { if (details.open) place(details, list); } },
+  const details = h('details', { class: 'menu', ontoggle: () => { if (details.open) place(details, list); }, onclick: (event) => { if (event.target === details) details.open = false; } },
     // o lado é escolhido antes de abrir: uma lista que passa da borda alargaria a página no celular
     h('summary', { class: `${className}${icon ? ' icon-only' : ''}`, 'aria-label': aria, onclick: () => { const at = details.getBoundingClientRect(); list.classList.toggle('end', at.left + at.width / 2 > innerWidth / 2); } }, label), list);
   return details;
 }
+// Botão dividido, só no estilo Material 3: [main] faz o mais comum e a seta abre as outras formas de fazer.
+// No Liquid Glass o menu continua com o nome [label]; [main] com a classe m3-only só existe no botão dividido.
+export const splitMenu = (main, label, items, { more = 'Outras formas', className = 'btn secondary' } = {}) =>
+  h('div', { class: 'split' }, main, menu([h('span', { class: 'split-name' }, label), h('span', { class: 'sr-only split-more' }, more)], items, { className }));
+// Botão + do celular no estilo Material 3: abre as ações da tela, no lugar da fileira de botões do topo.
+export const fabMenu = (items, aria = 'Ações') =>
+  h('div', { class: 'fab' }, menu(h('span', { class: 'fab-plus', 'aria-hidden': 'true' }), items, { className: 'btn fab-btn', icon: true, aria }));
 export const moreMenu = (items) => menu('⋯', items, { className: 'btn secondary more-btn', icon: true, aria: 'Mais ações' });
 export const menuItem = (label, onclick, options = {}) => h('button', { class: `btn quiet${options.danger ? ' danger' : ''}`, type: 'button', title: options.title, onclick }, label);
 
@@ -22,6 +29,10 @@ function place(details, list) {
   list.classList.toggle('down', down);
   const width = Math.min(document.documentElement.clientWidth, screen.width);
   list.classList.toggle('end', at.left + list.offsetWidth > width - 12);
+  // botão no meio da tela: nem de um lado nem do outro a lista cabe inteira; ela anda o que faltar
+  const left = at.left + list.offsetLeft;
+  const shift = left < 8 ? 8 - left : Math.min(0, width - 8 - left - list.offsetWidth);
+  list.style.translate = shift ? `${shift}px 0` : '';
   list.style.maxHeight = `${Math.max(180, (down ? below : above) - 8)}px`;
 }
 document.addEventListener('click', (event) => {

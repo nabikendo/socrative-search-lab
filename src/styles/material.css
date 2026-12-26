@@ -128,21 +128,73 @@ html:root[data-style="material"] .btn.quiet:hover, html:root[data-style="materia
 html:root[data-style="material"] .btn.danger, html:root[data-style="material"] #app .btn.danger:not(.quiet) { background: transparent; color: var(--m3-error); }
 html:root[data-style="material"] .btn.danger:hover, html:root[data-style="material"] #app .btn.danger:not(.quiet):hover { background: color-mix(in srgb, var(--m3-error) 10%, transparent); }
 html:root[data-style="material"] .btn.sm { min-height: 36px; padding: 0 16px; }
+/* O botão apertado fica mais quadrado e volta com mola. */
+html:root[data-style="material"] .btn:not(.fab-btn) { border-radius: 24px; transition: border-radius 0.35s var(--m3-spring), background-color 0.15s, color 0.15s; }
+html:root[data-style="material"] .btn:not(.fab-btn):active { border-radius: 12px; }
 @media (pointer: coarse) { html:root[data-style="material"] .btn, html:root[data-style="material"] .btn.sm { min-height: 48px; } }
 
 /* Campos com contorno, escolha segmentada com contorno e chaves do Material. */
 html:root[data-style="material"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) { background: transparent; border: 1px solid var(--m3-outline); }
 html:root[data-style="material"] :is(input, select, textarea):focus { background: transparent; border-color: var(--m3-primary); outline: 1px solid var(--m3-primary); }
-html:root[data-style="material"] .segmented { background: transparent; border: 1px solid var(--m3-outline); padding: 0; gap: 0; overflow: hidden; }
-html:root[data-style="material"] .segmented button { border-radius: 0; font-weight: 500; }
-html:root[data-style="material"] .segmented button + button { border-left: 1px solid var(--m3-outline) !important; }
-html:root[data-style="material"] .segmented button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
+/* Grupo de botões: a opção escolhida fica redonda e com a cor cheia; a tocada muda de canto e, no grupo largo, cresce. */
+html:root[data-style="material"] .segmented { background: none; border: 0; border-radius: 0; padding: 0; gap: 3px; overflow: visible; }
+html:root[data-style="material"] .segmented button { border: 0 !important; border-radius: 8px; background: var(--m3-surface-high); color: var(--m3-on-surface-variant); font-weight: 500; box-shadow: none; transition: border-radius 0.35s var(--m3-spring), flex-grow 0.35s var(--m3-spring), background 0.2s, color 0.2s; }
+html:root[data-style="material"] .segmented button:first-child { border-radius: 24px 8px 8px 24px; }
+html:root[data-style="material"] .segmented button:last-child { border-radius: 8px 24px 24px 8px; }
+html:root[data-style="material"] .segmented button:active { border-radius: 14px; }
+html:root[data-style="material"] .segmented.wide button:active { flex-grow: 1.18; }
+html:root[data-style="material"] .segmented button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { border-radius: 24px; background: var(--m3-primary); color: var(--m3-on-primary); box-shadow: none; }
 html:root[data-style="material"] .chip-toggle { background: transparent; border: 1px solid var(--m3-outline); border-radius: 8px; color: var(--m3-on-surface-variant); }
 html:root[data-style="material"] .chip-toggle[aria-pressed="true"] { background: var(--m3-secondary-container); border-color: transparent; color: var(--m3-on-secondary-container); }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch) { width: 52px; height: 32px; background: var(--m3-surface-high); box-shadow: inset 0 0 0 2px var(--m3-outline); }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch)::after { top: 8px; left: 8px; width: 16px; height: 16px; background: var(--m3-outline); box-shadow: none; transition: transform 0.2s, background 0.2s; }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked { background: var(--m3-primary); box-shadow: none; }
 html:root[data-style="material"] :is(.setting-check input[type="checkbox"], .switch):checked::after { background: var(--m3-on-primary); transform: translateX(20px) scale(1.5); }
+
+/* Peças do Material 3 Expressive. Entram no lugar de controles que já existiam; o Liquid Glass não muda. */
+html:root[data-style="material"] {
+  --m3-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --m3-cookie: polygon(50.0% 0.0%, 55.6% 2.1%, 60.3% 6.4%, 64.7% 9.6%, 70.1% 10.0%, 76.5% 9.7%, 82.1% 11.7%, 85.1% 16.9%, 85.9% 23.3%, 87.3% 28.5%, 91.1% 32.3%, 96.2% 36.2%, 99.2% 41.3%, 98.2% 47.2%, 94.7% 52.6%, 92.4% 57.5%, 92.9% 62.8%, 94.3% 69.1%, 93.3% 75.0%, 88.7% 78.8%, 82.6% 80.7%, 77.7% 83.0%, 74.6% 87.4%, 71.7% 93.1%, 67.1% 97.0%, 61.1% 97.0%, 55.2% 94.5%, 50.0% 93.0%, 44.8% 94.5%, 38.9% 97.0%, 32.9% 97.0%, 28.3% 93.1%, 25.4% 87.4%, 22.3% 83.0%, 17.4% 80.7%, 11.3% 78.8%, 6.7% 75.0%, 5.7% 69.1%, 7.1% 62.8%, 7.6% 57.5%, 5.3% 52.6%, 1.8% 47.2%, 0.8% 41.3%, 3.8% 36.2%, 8.9% 32.3%, 12.7% 28.5%, 14.1% 23.3%, 14.9% 16.9%, 17.9% 11.7%, 23.5% 9.7%, 29.9% 10.0%, 35.3% 9.6%, 39.7% 6.4%, 44.4% 2.1%);
+  --m3-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M-10 6Q-5 -.5 0 6T10 6T20 6T30 6T40 6T50 6' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E");
+}
+
+/* Botão dividido: o toque faz o mais comum, a seta mostra as outras formas. */
+html:root[data-style="material"] .split { display: inline-flex; align-items: stretch; gap: 2px; }
+html:root[data-style="material"] .split > .btn.m3-only { display: inline-flex; align-items: center; text-decoration: none; }
+html:root[data-style="material"] .split > .btn { border-radius: 24px 6px 6px 24px; }
+html:root[data-style="material"] .split > .btn:active { border-radius: 24px 14px 14px 24px; }
+html:root[data-style="material"] .split-name { display: none; }
+html:root[data-style="material"] .split-more { display: block; }
+html:root[data-style="material"] #app .split > .menu > summary.btn { height: 100%; min-width: 48px; padding: 0; justify-content: center; border-radius: 6px 24px 24px 6px; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+html:root[data-style="material"] .split > .menu > summary::after { margin: 0 0 3px; transition: transform 0.35s var(--m3-spring); }
+html:root[data-style="material"] #app .split > .menu[open] > summary.btn { border-radius: 24px; }
+html:root[data-style="material"] .split > .menu[open] > summary::after { margin: 3px 0 0; transform: rotate(225deg); }
+
+/* Andamento em onda. A cor vem do fundo da barra; a máscara dá a forma. O que falta é a linha reta. */
+html:root[data-style="material"] .progress { display: flex; align-items: center; gap: 4px; background: none; overflow: hidden; }
+html:root[data-style="material"] .progress > div { flex: none; border-radius: 4px; }
+html:root[data-style="material"] .progress::after { content: ''; flex: 1 1 0; height: 4px; border-radius: 4px; background: var(--m3-secondary-container); }
+html:root[data-style="material"] .progress.wavy, html:root[data-style="material"] #exam .hud-inner .progress.wavy { height: 12px; }
+html:root[data-style="material"] .progress.wavy > div { height: 12px; border-radius: 0; background: var(--m3-primary); -webkit-mask: var(--m3-wave) 0 50% / 40px 12px repeat-x; mask: var(--m3-wave) 0 50% / 40px 12px repeat-x; }
+html:root[data-style="material"] .progress.moving > div { animation: m3-wave 1.4s linear infinite; }
+
+/* Alternativa marcada na prova: a letra usa a cor feita para ficar sobre o destaque (no escuro, branco sobre azul-claro não se lia). */
+html:root[data-style="material"] .opt:has(input:checked) .letter { color: var(--m3-on-primary) !important; }
+
+/* Espera: uma forma que se transforma. Com menos movimento, fica parada na forma de biscoito. */
+html:root[data-style="material"] .spinner { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--m3-primary); clip-path: var(--m3-cookie); animation: m3-shapes 3.2s var(--m3-spring) infinite; }
+@keyframes m3-wave { to { -webkit-mask-position: 40px 50%; mask-position: 40px 50%; } }
+@keyframes m3-shapes {
+  0% { clip-path: polygon(50.0% 0.0%, 55.6% 2.1%, 60.3% 6.4%, 64.7% 9.6%, 70.1% 10.0%, 76.5% 9.7%, 82.1% 11.7%, 85.1% 16.9%, 85.9% 23.3%, 87.3% 28.5%, 91.1% 32.3%, 96.2% 36.2%, 99.2% 41.3%, 98.2% 47.2%, 94.7% 52.6%, 92.4% 57.5%, 92.9% 62.8%, 94.3% 69.1%, 93.3% 75.0%, 88.7% 78.8%, 82.6% 80.7%, 77.7% 83.0%, 74.6% 87.4%, 71.7% 93.1%, 67.1% 97.0%, 61.1% 97.0%, 55.2% 94.5%, 50.0% 93.0%, 44.8% 94.5%, 38.9% 97.0%, 32.9% 97.0%, 28.3% 93.1%, 25.4% 87.4%, 22.3% 83.0%, 17.4% 80.7%, 11.3% 78.8%, 6.7% 75.0%, 5.7% 69.1%, 7.1% 62.8%, 7.6% 57.5%, 5.3% 52.6%, 1.8% 47.2%, 0.8% 41.3%, 3.8% 36.2%, 8.9% 32.3%, 12.7% 28.5%, 14.1% 23.3%, 14.9% 16.9%, 17.9% 11.7%, 23.5% 9.7%, 29.9% 10.0%, 35.3% 9.6%, 39.7% 6.4%, 44.4% 2.1%); transform: rotate(0deg); }
+  25% { clip-path: polygon(50.0% 0.0%, 55.5% 2.6%, 60.6% 5.2%, 65.4% 7.8%, 69.8% 10.5%, 74.1% 13.3%, 78.2% 16.4%, 82.2% 19.6%, 86.2% 23.1%, 90.2% 26.8%, 94.2% 30.9%, 97.4% 35.8%, 96.6% 41.8%, 95.7% 47.3%, 94.7% 52.6%, 93.4% 57.7%, 92.0% 62.6%, 90.4% 67.4%, 88.5% 72.2%, 86.4% 77.1%, 84.0% 82.0%, 81.2% 87.2%, 76.9% 90.9%, 71.1% 92.0%, 65.6% 92.8%, 60.3% 93.4%, 55.1% 93.7%, 50.0% 93.8%, 44.9% 93.7%, 39.7% 93.4%, 34.4% 92.8%, 28.9% 92.0%, 23.1% 90.9%, 18.8% 87.2%, 16.0% 82.0%, 13.6% 77.1%, 11.5% 72.2%, 9.6% 67.4%, 8.0% 62.6%, 6.6% 57.7%, 5.3% 52.6%, 4.3% 47.3%, 3.4% 41.8%, 2.6% 35.8%, 5.8% 30.9%, 9.8% 26.8%, 13.8% 23.1%, 17.8% 19.6%, 21.8% 16.4%, 25.9% 13.3%, 30.2% 10.5%, 34.6% 7.8%, 39.4% 5.2%, 44.5% 2.6%); transform: rotate(90deg); }
+  50% { clip-path: polygon(50.0% 11.3%, 54.7% 9.7%, 59.8% 8.5%, 65.3% 7.9%, 71.0% 8.1%, 76.7% 9.4%, 81.9% 11.9%, 86.4% 15.7%, 89.7% 20.5%, 91.7% 25.9%, 92.6% 31.6%, 92.4% 37.3%, 91.5% 42.7%, 90.0% 47.7%, 88.2% 52.2%, 86.2% 56.4%, 84.0% 60.2%, 81.6% 63.6%, 79.2% 66.9%, 76.7% 69.9%, 74.0% 72.7%, 71.2% 75.3%, 68.3% 77.9%, 65.2% 80.3%, 61.9% 82.6%, 58.2% 84.8%, 54.3% 86.9%, 50.0% 88.7%, 45.3% 90.3%, 40.2% 91.5%, 34.7% 92.1%, 29.0% 91.9%, 23.3% 90.6%, 18.1% 88.1%, 13.6% 84.3%, 10.3% 79.5%, 8.3% 74.1%, 7.4% 68.4%, 7.6% 62.7%, 8.5% 57.3%, 10.0% 52.3%, 11.8% 47.8%, 13.8% 43.6%, 16.0% 39.8%, 18.4% 36.4%, 20.8% 33.1%, 23.3% 30.1%, 26.0% 27.3%, 28.8% 24.7%, 31.7% 22.1%, 34.8% 19.7%, 38.1% 17.4%, 41.8% 15.2%, 45.7% 13.1%); transform: rotate(180deg); }
+  75% { clip-path: polygon(50.0% 0.0%, 55.6% 1.7%, 60.4% 6.0%, 64.1% 11.1%, 67.4% 15.3%, 71.3% 17.5%, 76.6% 18.3%, 82.9% 18.9%, 89.0% 20.9%, 93.3% 25.0%, 94.7% 30.7%, 93.3% 37.0%, 90.7% 42.8%, 88.8% 47.7%, 88.8% 52.3%, 90.7% 57.2%, 93.3% 63.0%, 94.7% 69.3%, 93.3% 75.0%, 89.0% 79.1%, 82.9% 81.1%, 76.6% 81.7%, 71.3% 82.5%, 67.4% 84.7%, 64.1% 88.9%, 60.4% 94.0%, 55.6% 98.3%, 50.0% 100.0%, 44.4% 98.3%, 39.6% 94.0%, 35.9% 88.9%, 32.6% 84.7%, 28.7% 82.5%, 23.4% 81.7%, 17.1% 81.1%, 11.0% 79.1%, 6.7% 75.0%, 5.3% 69.3%, 6.7% 63.0%, 9.3% 57.2%, 11.2% 52.3%, 11.2% 47.7%, 9.3% 42.8%, 6.7% 37.0%, 5.3% 30.7%, 6.7% 25.0%, 11.0% 20.9%, 17.1% 18.9%, 23.4% 18.3%, 28.7% 17.5%, 32.6% 15.3%, 35.9% 11.1%, 39.6% 6.0%, 44.4% 1.7%); transform: rotate(270deg); }
+  100% { clip-path: var(--m3-cookie); transform: rotate(360deg); }
+}
+
+/* Barra flutuante de seleção e de salvar */
+html:root[data-style="material"] #app .float-bar:not([hidden]) { background: var(--m3-primary-container); color: var(--m3-on-primary-container); border-radius: 32px; box-shadow: var(--hig-shadow-pop); }
+html:root[data-style="material"] #app .float-bar .btn.quiet { color: var(--m3-on-primary-container); }
 
 /* Cartões, janelas, menus e avisos */
 html:root[data-style="material"] :is(.card, .list, .stat, .tile, .mini-tile, .enem-tile, .enem-booklet, .center-screen > form, .center-screen > .stack) { background: var(--m3-surface-low); box-shadow: 0 0 0 1px var(--m3-outline-variant); }
@@ -162,7 +214,7 @@ html:root[data-style="material"] #app #tab-turma .page-head .menu-btn { backgrou
 html:root[data-style="material"] #app .hero-card .chip { background: color-mix(in srgb, var(--m3-surface-low) 70%, transparent); color: var(--m3-on-surface); }
 html:root[data-style="material"] #app .hero-art { filter: none; }
 /* Configurações: ícones de uma cor só, no tom do tema */
-html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
+html:root[data-style="material"] .settings-icon { width: 40px; height: 40px; border-radius: 0; clip-path: var(--m3-cookie); background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); box-shadow: none; }
 
 /* Barra lateral (gaveta de navegação) */
 html:root[data-style="material"] #app .rail { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0 28px 28px 0; }
@@ -193,5 +245,19 @@ html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-co
   html:root[data-style="material"] #app .droplet { background: none; box-shadow: none; border-radius: 0; }
   html:root[data-style="material"] #app .droplet::before { content: ''; position: absolute; left: 50%; top: 12px; width: 56px; height: 32px; margin-left: -28px; border-radius: 999px; background: var(--m3-secondary-container); }
   html:root[data-style="material"] #app .round-btn { background: transparent; }
+  html:root[data-style="material"] .split > .btn { padding-inline: 16px 14px; }
+  html:root[data-style="material"] #app .split > .menu > summary.btn { min-width: 44px; }
+  html:root[data-style="material"] #app .float-bar > .btn:last-child { flex: 1 1 auto; justify-content: center; }
+  /* Botão + do Banco: as ações da tela num lugar só, perto do polegar. */
+  html:root[data-style="material"] #app .exam-actions.has-fab { display: none; }
+  html:root[data-style="material"] #app .fab { display: block; position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); z-index: 35; }
+  html:root[data-style="material"] #app :has(#bank-selection:not([hidden])) > .fab { display: none; }
+  html:root[data-style="material"] #app .fab-btn { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 16px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); box-shadow: var(--hig-shadow-pop) !important; transition: border-radius 0.35s var(--m3-spring), background 0.2s, color 0.2s; }
+  html:root[data-style="material"] #app .fab .menu[open] > .fab-btn { border-radius: 28px; background: var(--m3-primary); color: var(--m3-on-primary); }
+  html:root[data-style="material"] .fab-plus { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) 50% / 2px 100% no-repeat, linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat; transition: transform 0.35s var(--m3-spring); }
+  html:root[data-style="material"] .fab .menu[open] .fab-plus { transform: rotate(135deg); }
+  html:root[data-style="material"] .fab .menu[open]::before { content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.4); }
+  html:root[data-style="material"] #app .fab .menu-list { display: grid; justify-items: end; gap: 6px; padding: 0 0 12px; background: none; box-shadow: none; overflow: visible; }
+  html:root[data-style="material"] #app .fab .menu-list > .btn { width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; background: var(--m3-primary-container); color: var(--m3-on-primary-container); font-weight: 500; }
   html:root[data-style="material"] #app::after { content: none; }
 }
