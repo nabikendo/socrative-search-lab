@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -32,8 +31,6 @@ import android.widget.TextView;
 abstract class HigActivity extends Activity {
     static final String PREFS = "atlas";
     static final String KEY_HOST = "host";
-    /** Telas do app à vista; zero quer dizer que a pessoa saiu dele. */
-    private static int visible;
     private String shownAppearance;
     /** Cores do Material 3, ou null no estilo Liquid Glass. */
     private int[] palette;
@@ -57,15 +54,13 @@ abstract class HigActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        visible++;
+        Screens.started();
     }
 
-    /** Ao sair do app por estas telas, troca o ícone da tela inicial, se outro foi escolhido. */
     @Override
     protected void onStop() {
         super.onStop();
-        visible--;
-        if (visible == 0 && !isChangingConfigurations()) AppIcon.apply(this);
+        Screens.stopped(this);
     }
 
     boolean material() { return palette != null; }
@@ -97,22 +92,12 @@ abstract class HigActivity extends Activity {
         return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
-    /** Liga o Atlas neste celular; o aviso fixo mostra o endereço dos alunos e o botão Desligar. */
-    void startServer() {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
-        }
-        AtlasServer.start(this);
-    }
-
     void openPage(String url, boolean student) {
         Intent intent = new Intent(this, WebActivity.class);
         intent.putExtra(WebActivity.EXTRA_URL, url);
         intent.putExtra(WebActivity.EXTRA_STUDENT, student);
         startActivity(intent);
     }
-
-    static final String LOCAL = "http://127.0.0.1:" + AtlasServer.PORT;
 
     int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);

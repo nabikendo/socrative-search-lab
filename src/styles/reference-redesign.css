@@ -26,8 +26,6 @@
 #app .card, #app .stat, #exam .card { border-radius:12px;box-shadow:var(--atlas-shadow); }
 #app .card { padding:20px; }
 #app .btn:not(.quiet) { min-height:34px; }
-#app .btn:hover,#exam .btn:hover { transform:translateY(-1px); }
-#app .btn:disabled,#exam .btn:disabled { transform:none; }
 #app .tabs-wrap { min-width:0; }
 #app .page > section > .stack { gap:18px; }
 #app .page .notice { border:1px solid var(--line); }

@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { h, clear, toast, plural } from '../lib/dom.js';
+import { h, clear, toast, plural, showCount } from '../lib/dom.js';
 import { findClass, groupByClass, parseRosterTextDetailed } from '../../shared/roster.js';
 import { rosterFromPage } from '../../shared/sge-roster.js';
 import { askText, askYesNo } from '../lib/ask.js';
@@ -435,6 +435,7 @@ function render() {
   } });
   const total = state.classes.reduce((sum, c) => sum + (c.students || 0), 0);
   const searching = state.search.trim().length > 0;
+  showCount('turma', total, plural(total, 'aluno', 'alunos'));
 
   clear(root, h('div', { class: 'stack' },
     h('div', { class: 'page-head' },

@@ -31,6 +31,7 @@ import { registerMaintenanceRoutes } from './lib/maintenance-routes.mjs';
 import { createSafetyBackup } from './lib/maintenance.mjs';
 import { createTestMode } from './lib/test-mode.mjs';
 import { openSecuritySettings, cleanDeviceId, clientIp, deviceLabel, isLoopback } from './lib/security.mjs';
+import { createLanGate } from './lib/lan-gate.mjs';
 import { openBackupLock, BackupLockError } from './lib/backup-lock.mjs';
 import { ensureCertificate } from './lib/tls.mjs';
 import { createPresenceHub } from './lib/presence.mjs';
@@ -59,7 +60,8 @@ export function networkInterfaces() {
   return fresh.length ? { ...list, android: fresh } : list;
 }
 
-export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, sheetFetch, clearAppCache, onAppIcon, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443) } = {}) {
+export function createApp({ dataDir = path.join(root, 'data'), pin = process.env.ATLAS_PIN || String(crypto.randomInt(100000, 1000000)), desktopProfiles, sge, exportDir, secretBox, aiFetch, sheetFetch, clearAppCache, onAppIcon, securePort = Number(process.env.ATLAS_HTTPS_PORT || 8443), lan = process.env.ATLAS_LAN !== 'off', appKey = process.env.ATLAS_APP_KEY || '' } = {}) {
+  const gate = createLanGate({ open: lan, key: appKey }); // no celular, abre só para o próprio aparelho até ligar
   const realStore = openStore(dataDir);
   // Dados oficiais do ENEM (gabaritos, questões, temas de redação): banco próprio, preenchido na primeira abertura.
   const enem = openEnemStore({ dataDir });
@@ -416,6 +418,13 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
 
   // público
   route('GET', '/api/health', () => ({ ok: true }));
+  // Só o aplicativo do celular chama: "Ligar o Atlas" abre para os alunos da rede, "Desligar" fecha.
+  route('POST', '/api/app/lan', async ({ req }) => {
+    if (!isLoopback(clientIp(req)) || !gate.allows(req.headers['x-atlas-app'])) throw new HttpError(403, 'app_only', 'Só o aplicativo do Atlas neste aparelho faz isso.');
+    const input = await readJson(req);
+    if (typeof input.open !== 'boolean') throw new HttpError(400, 'invalid_lan_state', 'Informe se a rede fica aberta.');
+    return { open: gate.set(input.open) };
+  });
   const seenDevice = (req) => {
     const ip = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
     if (ip && ip !== '127.0.0.1' && ip !== '::1') devices.set(ip, Date.now());
@@ -761,7 +770,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     if(input.icon!==undefined) onAppIcon?.(settings.icon);
     return settings;
   });
-  route('GET', '/api/network', { admin: true }, ({ req }) => ({ urls: studentUrls(req.socket.localPort), mode: security.get().mode, httpUrls: lanUrls(req.socket.localPort) }));
+  route('GET', '/api/network', { admin: true }, ({ req }) => ({ urls: studentUrls(req.socket.localPort), lan: gate.isOpen(), mode: security.get().mode, httpUrls: lanUrls(req.socket.localPort) }));
   route('GET', '/api/roster', { admin: true }, () => ({ roster: store.getRoster() }));
   route('GET', '/api/classes', { admin: true }, ({ url }) => ({ classes: store.listClasses({ includeArchived:url.searchParams.get('all') === '1' }) }));
   route('GET', '/api/join-requests', { admin:true }, () => ({ requests:store.pendingJoinRequests() }));
@@ -1252,6 +1261,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const interfaces = Object.entries(networkInterfaces()).flatMap(([name, list]) => (list || [])
       .filter((i) => i.family === 'IPv4' && !i.internal).map((i) => ({ name, address: i.address, virtual: VIRTUAL.test(name), linkLocal: i.address.startsWith('169.254.') })));
     const urls = await Promise.all(lanUrls(port).map(async (url) => {
+      if (!gate.isOpen()) return { url, reachable: false };
       try { const r = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1500) }); return { url, reachable: r.ok }; }
       catch { return { url, reachable: false }; }
     }));
@@ -1261,7 +1271,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     const classStudents = store.listClasses().reduce((sum, c) => sum + c.students, 0);
     let disk={available:false};
     try{const stat=fs.statfsSync(dataDir);disk={available:true,freeBytes:stat.bavail*stat.bsize,totalBytes:stat.blocks*stat.bsize};}catch{}
-    return { port, desktop: !!process.versions.electron, windows: process.platform === 'win32', exportDir: exportDir || null, interfaces, urls, devices: seen, examOpen: !!store.getOpenExam(), students: store.getRoster().length + classStudents,disk };
+    return { port, lan: gate.isOpen(), desktop: !!process.versions.electron, windows: process.platform === 'win32', exportDir: exportDir || null, interfaces, urls, devices: seen, examOpen: !!store.getOpenExam(), students: store.getRoster().length + classStudents,disk };
   });
   route('GET','/api/diagnostics/report.txt',{admin:true},({req,res})=>{
     const port=req.socket.localPort;let disk='Indisponível';try{const stat=fs.statfsSync(dataDir);disk=`${(stat.bavail*stat.bsize/1024**3).toFixed(1)} GB livres de ${(stat.blocks*stat.bsize/1024**3).toFixed(1)} GB`;}catch{}
@@ -1400,6 +1410,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
+      if (gate.refuse(req, res, url.pathname)) return;
       if (enforceSecurity(req, res, url)) return;
       if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/diag/')) {
         if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'method_not_allowed');
@@ -1430,6 +1441,8 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     }
   });
 
+  gate.watch(server);
+
   // Servidor HTTPS da rede (usa o mesmo tratamento de requisições). Fica sempre no ar para o /diag/https;
   // as demais páginas só respondem por ele nos modos https e auto.
   const secureReady = (async () => {
@@ -1437,6 +1450,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     try {
       secure.cert = await ensureCertificate(dataDir, lanIps());
       const tlsServer = https.createServer({ key: secure.cert.key, cert: secure.cert.cert }, (req, res) => server.emit('request', req, res));
+      gate.watch(tlsServer);
       await new Promise((resolve, reject) => {
         const tryPort = (port, fallback) => {
           tlsServer.once('error', (error) => (error.code === 'EADDRINUSE' && fallback ? tryPort(0, false) : reject(error)));

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Teste dos Ajustes do app, num emulador já ligado: com o Atlas desligado, troca a aparência e vê o que falta ligar;
-# depois liga pelo próprio ajuste e confere que a escolha chega ao painel, à prova e a um Atlas antigo no computador.
+# Teste da abertura e da aparência, num emulador já ligado: o app abre direto no Início, com o Atlas só neste celular;
+# liga e desliga pelo botão; o botão Voltar; a aparência no painel, na prova e num Atlas antigo no computador; e a
+# troca do ícone, que não pode fechar o app.
 set -euo pipefail
 APK="${1:?caminho do APK}"
 PKG=br.com.atlas.provas
@@ -14,44 +15,12 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 source "$(dirname "$0")/android-tela.sh"
 
-NOWHERE=http://10.0.2.2:8098/nada # sem consulta de versões: o aviso tem o próprio teste
+NOWHERE=http://10.0.2.2:8098/nada # sem consulta de versões: a atualização tem o próprio teste
 ENTRY=.MainActivity # a entrada na lista de apps: uma por ícone
-home() { adb shell am start -W --activity-clear-top -n "$PKG/$ENTRY" --es atlas_versoes "$NOWHERE" "$@" >/dev/null; sleep 2; }
-top() { for _ in 1 2 3 4; do adb shell input swipe 540 700 540 1900 200; done; sleep 1; }
-healthy() { curl -fsS -m 2 http://127.0.0.1:8080/api/health >/dev/null 2>&1; }
-# claro ou escuro, pela cor do fundo na beirada esquerda da tela
-look_is() {
-  local got=""
-  for _ in $(seq 1 10); do
-    got=$(adb exec-out screencap | python3 -c 'import sys,struct
-d=sys.stdin.buffer.read(); w,h=struct.unpack("<II",d[:8]); o=len(d)-w*h*4+((h//2)*w+8)*4
-print("escuro" if sum(d[o:o+3])<200 else "claro")')
-    [ "$got" = "$1" ] && { echo "ok: tela no $1"; return 0; }
-    sleep 1
-  done
-  echo "FALHOU: a tela está no $got, devia estar no $1"; shot falha; return 1
-}
-page() { # avalia JavaScript na página aberta no app
-  adb forward tcp:9333 "localabstract:webview_devtools_remote_$(adb shell pidof "$PKG" | tr -d '\r')" >/dev/null
-  node "$(dirname "$0")/android-pagina.mjs" 9333 "$1"
-}
-page_is() { # expressão, valor esperado
-  local got=""
-  for _ in $(seq 1 30); do
-    got=$(page "$1" 2>/tmp/pagina.txt || true)
-    [ "$got" = "$2" ] && { echo "ok: página com $2"; return 0; }
-    sleep 1
-  done
-  echo "FALHOU: na página, esperava $2 e veio ${got:-$(tail -3 /tmp/pagina.txt)}"; shot falha; return 1
-}
+home() { adb shell am start -W --activity-clear-top -n "$PKG/$ENTRY" --es atlas_versoes "$NOWHERE" "$@" >/dev/null; until_healthy; page_is 'document.querySelector("#tab-inicio .phone-card:not(.phone-update)") ? "Início" : "outra"' "Início"; }
 LOOK='(r=>[r.dataset.theme||"sistema",r.dataset.fontSize,r.hasAttribute("data-high-contrast")?"contraste":"normal"].join(" "))(document.documentElement)'
-
-tap_node() { # toca no elemento que tem o atributo dado (os sem texto, como a engrenagem)
-  local x1 y1 x2 y2
-  read -r x1 y1 x2 y2 <<< "$(screen | grep -oE "$1[^>]*bounds=\"[^\"]*\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')"
-  [ -n "$y2" ] || { echo "FALHOU: não achei $1 para tocar"; shot falha; return 1; }
-  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
-}
+TAB='document.querySelector("#app main > section:not([hidden])")?.id || "nenhuma"'
+LAN='JSON.parse(AtlasPhone.state()).lan'
 icon_is() { # a entrada ligada na lista de apps, depois de sair do app
   local got=""
   adb shell input keyevent KEYCODE_HOME
@@ -62,8 +31,8 @@ icon_is() { # a entrada ligada na lista de apps, depois de sair do app
   done
   echo "FALHOU: na lista de apps está $got, devia estar $1"; shot falha; return 1
 }
-address() { # troca o endereço e entra na prova
-  top
+connect() { page_tap .phone-connect; wait_for "Endereço do computador"; }
+address() { # em Conectar ao computador: troca o endereço e entra na prova
   tap_node 'resource-id="br.com.atlas.provas:id/endereco"'
   sleep 1
   adb shell input keyevent KEYCODE_MOVE_END
@@ -72,8 +41,9 @@ address() { # troca o endereço e entra na prova
   # com o teclado aberto, Voltar só fecha o teclado
   if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; fi
   sleep 1
-  tap "Entrar na prova" exato
+  tap "Entrar na prova como aluno" exato
 }
+back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
 
 phone_size
 adb shell cmd uimode night no >/dev/null
@@ -82,93 +52,86 @@ adb shell pm clear "$PKG" >/dev/null
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb forward tcp:8080 tcp:8080
 
-echo "--- tela inicial: ajustes à vista, com o Atlas desligado"
+echo "--- o app abre direto no Início, com o botão de ligar"
 home
-if healthy; then echo "FALHOU: o Atlas já estava ligado"; exit 1; fi
-screen | grep -q 'content-desc="Ajustes"' && echo "ok: engrenagem no alto" || { echo "FALHOU: sem a engrenagem"; shot falha; exit 1; }
+shot abertura-1-boas-vindas
+seen_welcome
+page_is "$TAB" tab-inicio
+page_is 'document.querySelector(".phone-power")?.textContent || "sem botão"' "Ligar o Atlas"
+page_is "$LAN" off
 look_is claro
-shot ajustes-1-inicio-claro
-scroll_down; scroll_down
-for label in "Aparência" "Automático" "Buscar atualização" "Todos os ajustes" "Versão instalada"; do wait_for "$label"; done
-shot ajustes-2-inicio-fim-claro
+shot abertura-2-inicio-claro
 
-echo "--- aparência escolhida na própria tela inicial"
-tap "Aparência" exato
-wait_for "Cancelar"
-shot ajustes-3-escolher-tema
-tap "Escuro" exato
+echo "--- ligar e desligar pelo botão"
+page_tap .phone-power
+page_is "$LAN" on
+page_is 'document.querySelector(".phone-card.on .headline")?.textContent || "desligado"' "Atlas ligado"
+page_is '/^\d+\.\d+\.\d+\.\d+:8080$/.test(document.querySelector(".phone-address")?.textContent)' true
+network_is /api/health 200
+shot abertura-3-ligado
+page_tap '.phone-card.on .btn'
+page_is 'document.querySelector(".confirm-dialog .headline")?.textContent || "sem pergunta"' "Desligar o Atlas?"
+shot abertura-4-desligar
+back # fecha a pergunta, e nada muda
+page_is '!document.querySelector(".confirm-dialog")' true
+page_is "$LAN" on
+page_tap '.phone-card.on .btn'
+page_tap '.confirm-dialog .btn.danger'
+page_is "$LAN" off
+network_is /api/health recusado
+healthy && echo "ok: o painel do celular continua"
+
+echo "--- o botão Voltar fecha o que está por cima, volta ao Início e só então sai"
+go configuracoes
+page_tap '[data-section=appearance]'
+page_is 'document.querySelector("#settings-panel")?.dataset.section || "nada"' appearance
+back
+page_is '!document.querySelector("#settings-panel") && document.querySelector("#tab-configuracoes").hidden === false' true
+back
+page_is "$TAB" tab-inicio
+back
+adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q "$PKG" && { echo "FALHOU: Voltar no Início não saiu do app"; shot falha; exit 1; }
+echo "ok: saiu do app"
+home
+
+echo "--- aparência escolhida no painel vale no app inteiro, e não muda a preferência do servidor"
+go configuracoes
+page_tap '[data-section=appearance]'
+page_tap '#setting-theme [data-value=dark]'
+page_tap '#setting-fontSize [data-value=large]'
+page_tap '#setting-highContrast'
+page_is "$LOOK" "dark large contraste"
+page_is 'fetch("/api/teacher-settings").then(r=>r.json()).then(p=>p.theme+" "+p.fontSize+" "+p.highContrast)' "auto medium false"
 look_is escuro
-wait_for "Todos os ajustes"
-shot ajustes-4-inicio-fim-escuro
-top
-shot ajustes-5-inicio-escuro
 adb shell am force-stop "$PKG"; home
 look_is escuro
-
-echo "--- todos os ajustes, sem ligar o Atlas"
-tap_node 'content-desc="Ajustes"'
-wait_for "Ícone do app"
-shot ajustes-6-tela-escuro
-tap "Letra grande" exato
-sleep 2
-tap "Alto contraste" exato
-screen | grep -oE 'text="Alto contraste"[^>]*checked="true"' >/dev/null && echo "ok: alto contraste ligado" || { echo "FALHOU: a chave não ligou"; shot falha; exit 1; }
-tap "Buscar atualização" exato
-wait_for "Conecte o aparelho à Internet" # o app rola sozinho até a resposta
-scroll_down; scroll_down; scroll_down
-wait_for "só abrem com o Atlas ligado"
-shot ajustes-7-precisa-ligar-escuro
-tap "Perfis"
-wait_for "só existem no Atlas do computador"
-tap "OK" exato
-tap "Backup e privacidade"
-wait_for "Ligue o Atlas neste celular"
-shot ajustes-8-pede-para-ligar
-if healthy; then echo "FALHOU: o Atlas ligou sem pedir"; exit 1; fi
-
-echo "--- ligar pelo ajuste abre o painel na seção certa, com a aparência escolhida"
-tap "Ligar o Atlas" exato
-for _ in $(seq 1 90); do healthy && break; sleep 2; done
-healthy
-page_is 'document.querySelector("#settings-panel")?.dataset.section || "nada"' backup
 page_is "$LOOK" "dark large contraste"
-page 'fetch("/api/teacher-settings",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({welcomeSeen:true})}).then(()=>{document.querySelector(".welcome-dialog")?.remove();return "boas-vindas vistas"})'
-look_is escuro
-shot ajustes-9-painel-backup
+shot abertura-5-inicio-escuro
 
-echo "--- mudar no painel vale no app, e não muda a preferência do servidor"
-page 'document.querySelector(".settings-crumb .back").click(); document.querySelector("[data-section=appearance]").click(); "ok"'
-page_is 'document.querySelector("#setting-theme [aria-checked=true]")?.dataset.value || "nada"' dark
-page 'document.querySelector("#setting-theme [data-value=auto]").click(); "tema automático"'
-page_is "$LOOK" "light large contraste" # o sistema está no claro
-page_is 'fetch("/api/teacher-settings").then(r=>r.json()).then(p=>p.theme+" "+p.fontSize+" "+p.highContrast)' "auto medium false"
-look_is claro
-shot ajustes-10-painel-claro
-home
-look_is claro
-
-echo "--- a prova aberta pelo app usa a mesma aparência"
-scroll_down; scroll_down
-tap "Aparência" exato
-tap "Escuro" exato
+echo "--- conectar ao computador, e a prova com a mesma aparência"
+connect
 look_is escuro
+shot abertura-6-conectar-escuro
 address 127.0.0.1:8080
 page_is 'location.pathname' /prova
 page_is "$LOOK" "dark large contraste"
 sleep 2
-shot ajustes-11-prova-escuro
+shot abertura-7-prova-escuro
+page_is 'typeof AtlasPhone' undefined # a prova e o Atlas do computador não ligam nem atualizam o app
 
 echo "--- estilo Material 3 e outro ícone: valem no app, na página e na lista de apps"
 home
+connect
 tap_node 'content-desc="Ajustes"'
 wait_for "Ícone do app"
+shot abertura-8-ajustes-escuro
 tap "Material 3" exato
 sleep 2
 tap_node 'content-desc="Ícone Globo"'
 sleep 2
-shot ajustes-14-material-e-icone
+shot abertura-9-material-e-icone
 icon_is .IconeGlobo
-healthy && echo "ok: o Atlas continuou ligado" || { echo "FALHOU: trocar o ícone desligou o Atlas"; exit 1; }
+healthy && echo "ok: o Atlas continuou no ar" || { echo "FALHOU: trocar o ícone desligou o Atlas"; exit 1; }
 # o Android só fecha as telas da entrada desligada segundos depois: volta logo pelo ícone novo, e a tela tem de continuar lá
 open_icon() { adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "$PKG/$ENTRY" >/dev/null; }
 open_icon
@@ -181,12 +144,34 @@ open_icon
 wait_for "Ícone do app"
 echo "ok: trocar o ícone não fechou o Atlas"
 home
-shot ajustes-15-inicio-material
-address 127.0.0.1:8080
 page_is 'document.documentElement.dataset.style' material
 page_is 'document.documentElement.style.getPropertyValue("--m3-primary").length' 7 # cores do papel de parede
-shot ajustes-16-prova-material
+shot abertura-10-inicio-material-escuro
+go configuracoes
+page_tap '[data-section=appearance]'
+page_tap '#setting-theme [data-value=light]'
+page_tap '#setting-fontSize [data-value=medium]'
+page_tap '#setting-highContrast'
+look_is claro
+shot abertura-11-aparencia-material
 home
+shot abertura-12-inicio-material
+page_tap .phone-power
+page_is "$LAN" on
+sleep 1
+shot abertura-13-ligado-material
+home --ez atlas_desligar true
+page_is "$LAN" off
+connect
+shot abertura-14-conectar-material
+
+echo "--- Atlas antigo no computador: a aparência do app também chega"
+address 10.0.2.2:8097
+page_is 'document.title' "Atlas antigo"
+page_is "$LOOK" "light medium normal"
+page_is 'localStorage.getItem("atlas.theme")' light
+home
+connect
 tap_node 'content-desc="Ajustes"'
 wait_for "Ícone do app"
 tap "Liquid Glass" exato
@@ -194,24 +179,4 @@ sleep 2
 tap_node 'content-desc="Ícone Prova"'
 sleep 2
 icon_is .MainActivity
-
-echo "--- Atlas antigo no computador: a aparência do app também chega"
-home --ez atlas_desligar true
-address 10.0.2.2:8097
-page_is 'document.title' "Atlas antigo"
-page_is "$LOOK" "dark large contraste"
-page_is 'localStorage.getItem("atlas.theme")' dark
-
-echo "--- tela de ajustes no claro"
-home
-scroll_down; scroll_down
-tap "Aparência" exato
-tap "Claro" exato
-look_is claro
-tap "Todos os ajustes" exato
-wait_for "Ícone do app"
-shot ajustes-12-tela-claro
-scroll_down; scroll_down; scroll_down; scroll_down; scroll_down
-shot ajustes-13-precisa-ligar-claro
-adb shell cmd uimode night no >/dev/null || true
-echo "Ajustes do app conferidos."
+echo "Abertura e aparência do app conferidas."

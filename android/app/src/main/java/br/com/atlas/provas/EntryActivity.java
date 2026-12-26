@@ -17,7 +17,7 @@ public class EntryActivity extends Activity {
         // sempre o mesmo pedido: com o Atlas já aberto, só traz para a frente
         Intent open = new Intent(this, AppActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (entry.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP));
-        if (entry.getExtras() != null) open.putExtras(entry.getExtras()); // comandos do teste automático (MainActivity.testHook)
+        if (entry.getExtras() != null) open.putExtras(entry.getExtras()); // comandos do teste automático (AppActivity.testHook)
         startActivity(open);
         finish();
     }

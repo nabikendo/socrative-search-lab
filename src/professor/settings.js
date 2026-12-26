@@ -2,7 +2,9 @@ import { api } from '../lib/api.js';
 import { deviceAppearance, iconUrl, isDeviceAppearance, setAppearance } from '../lib/theme.js';
 import { APP_ICONS } from '../../shared/app-icons.js';
 import { h, clear } from '../lib/dom.js';
+import { arrive } from '../lib/motion.js';
 import { notice } from './settings-kit.js';
+import { onPhone, updateCard } from './phone.js';
 
 let root;
 let panel;
@@ -101,7 +103,7 @@ function renderAppearance(target) {
       ['glass', stylePreview('glass'), h('strong', {}, 'Liquid Glass'), h('span', { class: 'caption' }, 'Barras de vidro, como no iPhone')],
       ['material', stylePreview('material'), h('strong', {}, 'Material 3'), h('span', { class: 'caption' }, 'Como no Android')]])]),
     group('Ícone do app', [radios('icon', 'Ícone do app', 'icon-choice', APP_ICONS.map(({ id, name }) => [id, h('img', { src: iconUrl(id), alt: '', width: 64, height: 64 }), h('span', {}, name)]))]),
-    h('p', { class: 'caption settings-note' }, phoneApp ? 'O ícone do celular muda quando você volta à tela inicial do Atlas e sai do aplicativo. Se o atalho sumir, coloque de novo pela lista de aplicativos.'
+    h('p', { class: 'caption settings-note' }, phoneApp ? 'O ícone do celular muda quando você sai do aplicativo. Se o atalho sumir, coloque de novo pela lista de aplicativos.'
       : computer ? 'Muda aqui e na janela do Atlas. O atalho da área de trabalho continua com o ícone Prova.' : 'Muda aqui e na aba do navegador.'),
     group('Tema', [radios('theme', 'Tema', 'segmented wide', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']])]),
     group('Tamanho da letra', [radios('fontSize', 'Tamanho da letra', 'segmented wide', [['small', 'Pequena'], ['medium', 'Média'], ['large', 'Grande']])]),
@@ -116,13 +118,13 @@ async function loadNetwork(node) {
 }
 async function renderAbout(target) {
   const network = h('p', { id: 'settings-network', class: 'caption' }, 'Carregando endereço…');
-  const version = h('p', { id: 'settings-version' }, 'Atlas …');
+  const version = onPhone() ? updateCard({ always: true }) : h('p', { id: 'settings-version' }, 'Atlas …');
   clear(target,
     group('Rede', [network, h('button', { class: 'btn secondary', type: 'button', onclick: () => loadNetwork(network).then(() => status('Endereços atualizados. O QR da prova usa o endereço atual.')).catch((error) => status(error.message)) }, 'Atualizar endereço e QR')]),
     group('Sobre', [version,
       h('a', { href: 'https://github.com/nabikendo/socrative-search-lab/releases' }, 'Changelog / versões'),
       h('a', { href: 'https://github.com/nabikendo/socrative-search-lab' }, 'Repositório GitHub')]));
-  api('/api/version').then((info) => { version.textContent = `Atlas ${info.version}${info.desktop ? ' · aplicativo para computador' : ''}`; }).catch(() => { version.textContent = 'Atlas'; });
+  if (!onPhone()) api('/api/version').then((info) => { version.textContent = `Atlas ${info.version}${info.desktop ? ' · aplicativo para computador' : ''}`; }).catch(() => { version.textContent = 'Atlas'; });
   await loadNetwork(network).catch((error) => status(error.message));
 }
 
@@ -155,7 +157,7 @@ function renderHome() {
     h('p', { id: 'settings-status', role: 'status', class: 'sr-only' }, ''),
     groups.map((name) => h('section', {},
       h('h2', { class: 'group-label' }, name),
-      h('div', { class: 'list' }, sections.filter((s) => s[3] === name).map(([id, label, desc, , tone]) => row(id, label, desc, tone, () => showSection(id)))))),
+      h('div', { class: 'list' }, sections.filter((s) => s[3] === name).map(([id, label, desc, , tone]) => row(id, label, desc, tone, () => { showSection(id); arrive(root, { x: 28 }); }))))),
     h('section', {},
       h('h2', { class: 'group-label' }, 'Suporte'),
       h('div', { class: 'list' },
@@ -172,7 +174,7 @@ async function showSection(id) {
   panel = h('div', { class: 'stack-s settings-section', id: 'settings-panel', dataset: { section: key } }, h('p', { class: 'caption' }, 'Carregando…'));
   clear(root, h('div', { class: 'stack settings-detail' },
     h('div', { class: 'settings-crumb' },
-      h('button', { type: 'button', class: 'btn quiet back', onclick: () => { status(''); renderHome(); } }, '‹ Configurações'),
+      h('button', { type: 'button', class: 'btn quiet back', onclick: () => { status(''); renderHome(); arrive(root, { x: -28 }); } }, '‹ Configurações'),
       h('div', { class: 'row' }, iconOf(key, tone), h('h2', { class: 'title-m' }, label))),
     h('p', { id: 'settings-status', role: 'status', class: 'caption' }, ''),
     panel));

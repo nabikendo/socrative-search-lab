@@ -48,17 +48,27 @@ test('celular sem computador: o app liga o servidor com o Node que vem nele', ()
   assert.match(read('.github/workflows/android.yml'), /android-prepare\.sh "aarch64 arm"/);
 });
 
-test('Ajustes do app: cada linha do painel existe nas Configurações, e a tela não lê dados do professor', () => {
-  const screen = java('SettingsActivity');
-  const panel = read('src/professor/settings.js');
-  const ids = [...screen.split('String[][] PANEL')[1].split('};')[0].matchAll(/\{"([a-z]+)", "/g)].map((match) => match[1]);
-  const sections = [...panel.split('const sections = [')[1].split('\n];')[0].matchAll(/^ {2}\['([a-z]+)'/gm)].map((match) => match[1]);
-  // aparência fica na própria tela do app; o resto está listado, sem sumir nada
-  assert.deepEqual([...ids, 'appearance'].sort(), [...sections].sort());
-  assert.match(screen, /"\/professor#configuracoes\/" \+ section/);
-  assert.match(read('src/professor/main.js'), /tab === 'configuracoes' && section\) selectSection\(section\)/);
-  // alunos usam o mesmo app: o PIN só aparece na tela inicial de quem ligou o Atlas, como antes
-  assert.doesNotMatch(screen, /AtlasServer\.(pin|dataDir)/);
+test('o app abre direto no Início, e os alunos só entram depois de Ligar o Atlas', () => {
+  const app = java('AppActivity');
+  assert.match(app, /class AppActivity extends WebActivity/);
+  assert.match(app, /"\/professor/);
+  // a ponte de ligar e atualizar existe só na tela do próprio celular, nunca na prova nem no Atlas de outro aparelho
+  assert.match(app, /addJavascriptInterface\(new Phone\(\), "AtlasPhone"\)/);
+  for (const name of ['WebActivity', 'ConnectActivity']) assert.doesNotMatch(java(name), /"AtlasPhone"/, name);
+  const phone = read('src/professor/phone.js');
+  for (const name of ['state', 'open', 'close', 'connect', 'checkUpdate', 'downloadUpdate', 'cancelUpdate', 'installUpdate', 'ready']) {
+    assert.match(app, new RegExp(`@JavascriptInterface\\s+public \\w+ ${name}\\(\\)`), name);
+    assert.match(phone, new RegExp(`\\.${name}\\??\\.?\\(`), name);
+  }
+  // o servidor nasce fechado para a rede; quem abre é o app, com a chave que só ele tem
+  const server = java('AtlasServer');
+  assert.match(server, /"ATLAS_LAN", "off"/);
+  assert.match(server, /"ATLAS_APP_KEY"/);
+  assert.match(read('server.mjs'), /process\.env\.ATLAS_LAN !== 'off'/);
+});
+
+test('Ajustes do app: alunos usam a mesma tela, e ela não mostra dados do professor', () => {
+  assert.doesNotMatch(java('SettingsActivity'), /AtlasServer\.(pin|lastPin|dataDir)/);
   assert.match(read('android/app/src/main/AndroidManifest.xml'), /android:name="\.SettingsActivity"[^>]*android:exported="false"/);
 });
 

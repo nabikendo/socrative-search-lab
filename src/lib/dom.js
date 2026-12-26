@@ -42,3 +42,6 @@ export function toast(message) {
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const formatScore = (n) => String(n).replace('.', ',');
+
+/** Conta para o título da tela quantos itens há nela (main.js mostra; ver .page-count). */
+export const showCount = (tab, value, label) => window.dispatchEvent(new CustomEvent('atlas:count', { detail: { tab, value, label } }));

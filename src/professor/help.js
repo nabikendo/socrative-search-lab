@@ -1,5 +1,6 @@
 import { api } from '../lib/api.js';
 import { h, clear, toast, plural } from '../lib/dom.js';
+import { onPhone } from './phone.js';
 
 
 let root;
@@ -86,9 +87,11 @@ async function createTestStudents() {
 const row = (state, title, text) => h('div', { class: `check ${state}` }, h('span', { class: 'check-dot', 'aria-hidden': 'true' }), h('div', {}, h('div', { class: 'check-title' }, title), text && h('div', { class: 'caption' }, text)));
 
 function checks(d) {
-  const out = [row('ok', 'O Atlas está funcionando', 'Este computador está respondendo.')];
+  const out = [row('ok', 'O Atlas está funcionando', `Este ${onPhone() ? 'celular' : 'computador'} está respondendo.`)];
   const reachable = d.urls.filter((u) => u.reachable);
-  if (!d.urls.length) {
+  if (d.lan === false) {
+    out.push(row('warn', 'O Atlas está só neste celular', 'Toque em Ligar o Atlas, no Início, para os alunos entrarem.'));
+  } else if (!d.urls.length) {
     out.push(row('bad', 'Este computador não está conectado a uma rede', 'Conecte-o ao Wi‑Fi da sala (ou ligue o roteador) e teste de novo.'));
   } else if (!reachable.length) {
     out.push(row('warn', 'O endereço da rede não respondeu', `${d.urls.map((u) => `${u.url}/prova`).join(' · ')}. Pode ser um bloqueio do Firewall ou do antivírus deste computador. No aplicativo para Windows, use o menu Atlas › Liberar no Firewall do Windows.`));

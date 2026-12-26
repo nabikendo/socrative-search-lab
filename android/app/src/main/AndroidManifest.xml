@@ -3,11 +3,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Atlas neste celular: o servidor fica ligado com aviso fixo enquanto o professor aplica a prova. -->
+    <!-- Atlas neste celular: o servidor fica no ar com aviso fixo, só para este aparelho ou, ligado, para os alunos. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Atualização dentro do app: o Android ainda pede a permissão e a confirmação da pessoa. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -24,6 +26,16 @@
 
         <activity
             android:name=".AppActivity"
+            android:theme="@style/Theme.Atlas.Web"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Conectar ao computador: o Atlas de outro aparelho da rede. -->
+        <activity
+            android:name=".ConnectActivity"
+            android:label="Conectar ao computador"
+            android:parentActivityName=".AppActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -114,7 +126,7 @@
         <activity
             android:name=".SettingsActivity"
             android:label="Ajustes do Atlas"
-            android:parentActivityName=".AppActivity"
+            android:parentActivityName=".ConnectActivity"
             android:exported="false" />
 
         <activity
@@ -123,6 +135,13 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Entrega a versão nova, já conferida, ao instalador do Android. -->
+        <provider
+            android:name=".UpdateFile"
+            android:authorities="br.com.atlas.provas.atualizacao"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service
             android:name=".AtlasServer"

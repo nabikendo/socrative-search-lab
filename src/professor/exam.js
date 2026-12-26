@@ -1,7 +1,7 @@
 import { confirmAction } from '../lib/confirm.js';
 import qrcode from 'qrcode-generator';
 import { api } from '../lib/api.js';
-import { h, clear, toast, plural } from '../lib/dom.js';
+import { h, clear, toast, plural, showCount } from '../lib/dom.js';
 import { questionId, parseQuestionsText, parsePdfQuestionText } from '../../shared/exam.js';
 import { printExam, printStudentCards, printVersionKeys, printVersions } from './print.js';
 import { printAnswerSheets, openPaperScanner } from './paper.js';
@@ -13,6 +13,7 @@ import { AREA_SHORT, ENEM_DAY_MINUTES, MAX_DURATION_MINUTES, enemPaceMinutes, fo
 import { askText, askYesNo, askChoice } from '../lib/ask.js';
 import { fillRichText, hasRich, richText } from '../lib/rich-text.js';
 import { menu, menuItem, moreMenu, splitMenu } from '../lib/menu.js';
+import { openRoom, turnOn } from './phone.js';
 import { loadExamDefaults, examDefaults, noteDeliveries } from './exam-defaults.js';
 
 let root;
@@ -172,6 +173,7 @@ function render() {
   const isOpen = m.status === 'open';
   const isPaused = m.status === 'paused';
   const isScheduled = m.status === 'scheduled';
+  showCount('prova', state.exams.length, plural(state.exams.length, 'prova', 'provas'));
   clear(root, h('div', { class: 'stack' },
     h('div', { class: 'exam-head' },
       h('h1', { class: 'title' }, 'Provas e avaliações'),
@@ -215,7 +217,7 @@ function render() {
 // Uma ação principal por estado da prova, sempre no mesmo lugar.
 function mainActions(m) {
   if (m.status === 'paused') return [
-    h('button', { class: 'btn', onclick: guard(async () => { await api(`/api/exams/${m.id}/resume`, { method: 'POST' }); await loadList(); await select(m.id); toast('Prova retomada para toda a turma'); }) }, 'Retomar prova'),
+    h('button', { class: 'btn', onclick: guard(async () => { await api(`/api/exams/${m.id}/resume`, { method: 'POST' }); await loadList(); await select(m.id); await openRoom('Prova retomada para toda a turma'); }) }, 'Retomar prova'),
     h('button', { class: 'btn danger', onclick: guard(() => closeForStudents(m)) }, 'Encerrar prova')];
   if (m.status === 'open') return [
     h('button', { class: 'btn secondary', onclick: guard(() => closeForStudents(m)) }, 'Encerrar prova'),
@@ -246,7 +248,7 @@ async function openForStudents(m) {
   const { code } = await api(`/api/exams/${id}/open`, { method: 'POST' });
   await loadList();
   await select(id);
-  toast(`Prova aberta · código ${code}`);
+  await openRoom(`Prova aberta · código ${code}`);
   // O código e o QR Code ficam logo abaixo das ações: leva a tela e o foco até eles.
   const banner = root.querySelector('.open-banner');
   if (banner) { banner.scrollIntoView({ behavior: 'smooth', block: 'start' }); banner.focus({ preventScroll: true }); }
@@ -468,6 +470,7 @@ function openQuiz(exam) {
       return;
     }
     dialog.close();
+    await turnOn(); // no celular, os alunos só entram com o Atlas ligado
     window.open('/quiz-telao', '_blank', 'noopener');
   };
   const dialog = h('dialog', { class: 'paper-dialog', 'aria-labelledby': 'quiz-title' }, h('form', { class: 'stack', onsubmit: (event) => { event.preventDefault(); start(false); } },
@@ -497,7 +500,7 @@ function scheduleSection(m) {
   return h('details', { class:'disclosure', ...memory, open: memory.open || !!m.scheduledStart },
     h('summary', {}, h('span', { class: 'grow' }, 'Agendar'), h('span', { class: 'caption' }, m.scheduledStart ? new Date(m.scheduledStart).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Abrir sozinha')),
     h('div', { class: 'stack-s' },
-    h('p', { class:'caption' }, 'A prova abre sozinha no horário escolhido. Mantenha o Atlas ligado e conectado à rede.'),
+    h('p', { class:'caption' }, 'A prova abre sozinha no horário escolhido. Na hora, o Atlas precisa estar ligado e conectado à rede.'),
     h('div', { class:'row' },
       h('label', { class:'field' }, h('span', {}, 'Início'), h('input', { type:'datetime-local', required:true, value:state.scheduleStart || localDateTime(m.scheduledStart), oninput:(e) => { state.scheduleStart=e.target.value; } })),
       h('label', { class:'field' }, h('span', {}, m.durationMinutes ? `Encerramento (se vazio, ${formatMinutes(m.durationMinutes)} depois do início)` : 'Encerramento (opcional)'), h('input', { type:'datetime-local', value:state.scheduleEnd || localDateTime(m.scheduledEnd), oninput:(e) => { state.scheduleEnd=e.target.value; } }))),

@@ -41,7 +41,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Mostra a prova (aluno) ou o painel do professor dentro do aplicativo, só no endereço do professor.
+ * Mostra a prova (aluno) ou o painel do professor dentro do aplicativo, só no endereço do professor. A tela inicial do
+ * app (AppActivity) é esta mesma janela, com o Atlas que roda no celular.
  * O painel funciona como no computador: planilhas, PDFs e backup vão para Downloads/Atlas, "Imprimir" abre a
  * impressão do Android e os links oficiais (INEP) abrem no navegador.
  */
@@ -51,7 +52,7 @@ public class WebActivity extends Activity {
     private static final int REQUEST_FILE = 1;
     private static final int REQUEST_STORAGE = 2;
 
-    private WebView web;
+    WebView web;
     private String startUrl;
     private String authority;
     private boolean student;
@@ -74,7 +75,7 @@ public class WebActivity extends Activity {
         // a tela não apaga durante a prova nem enquanto o professor acompanha a turma
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        startUrl = getIntent().getStringExtra(EXTRA_URL);
+        startUrl = address();
         if (startUrl == null) { finish(); return; }
         authority = Uri.parse(startUrl).getAuthority();
         student = getIntent().getBooleanExtra(EXTRA_STUDENT, startUrl.contains("/prova"));
@@ -83,6 +84,7 @@ public class WebActivity extends Activity {
         web.setBackgroundColor(getResources().getColor(R.color.atlas_grouped, getTheme())); // enquanto a página não pinta
         paintBars();
         setContentView(web);
+        prepare(web);
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -114,7 +116,7 @@ public class WebActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (!request.isForMainFrame()) return;
+                if (!request.isForMainFrame() || onUnreachable()) return;
                 view.loadDataWithBaseURL(null, offlinePage(), "text/html", "UTF-8", null);
             }
         });
@@ -143,10 +145,45 @@ public class WebActivity extends Activity {
             download(url);
         });
 
-        web.loadUrl(startUrl);
+        if (loadsAtOnce()) web.loadUrl(startUrl);
     }
 
-    private boolean darkMode() {
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Screens.started();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Screens.stopped(this);
+    }
+
+    /** O sistema trocou de claro para escuro com a tela aberta: a página acompanha, sem recarregar. */
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        paintBars();
+        if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('atlas:system-theme'))", null);
+    }
+
+    // O que muda na tela inicial (AppActivity), que é esta mesma janela com o Atlas do próprio celular.
+    String address() { return getIntent().getStringExtra(EXTRA_URL); }
+    boolean loadsAtOnce() { return true; }
+    void prepare(WebView view) { }
+    /** A página não abriu; devolve true se a tela já cuidou disso. */
+    boolean onUnreachable() { return false; }
+    /** Voltar, quando a página não tem nada para fechar. */
+    void leave() {
+        new AlertDialog.Builder(this)
+            .setMessage(student ? "Sair da prova? As respostas já salvas continuam guardadas." : "Sair do Atlas do computador?")
+            .setNegativeButton(student ? "Ficar" : "Cancelar", null)
+            .setPositiveButton(student ? "Sair" : "Voltar", (dialog, which) -> finish())
+            .show();
+    }
+
+    boolean darkMode() {
         return Appearance.night(getResources().getConfiguration());
     }
 
@@ -162,7 +199,7 @@ public class WebActivity extends Activity {
     }
 
     /** O tema mudou dentro da página: as barras do sistema acompanham na hora, sem recarregar a prova. */
-    private void paintBars() {
+    void paintBars() {
         if (isFinishing() || isDestroyed()) return;
         String theme = Appearance.text(Appearance.read(this), Appearance.THEME, "auto");
         boolean dark = "auto".equals(theme) ? Appearance.systemNight(this) : "dark".equals(theme);
@@ -179,7 +216,7 @@ public class WebActivity extends Activity {
         if (web != null) web.setBackgroundColor(barColor(look, palette, R.color.atlas_grouped));
     }
 
-    private static int barColor(Context look, int[] palette, int id) {
+    static int barColor(Context look, int[] palette, int id) {
         int system = look.getColor(id);
         return palette == null ? system : Palette.swap(palette, id, system);
     }
@@ -253,12 +290,9 @@ public class WebActivity extends Activity {
         @JavascriptInterface
         public String palette() { return Palette.json(WebActivity.this); }
 
-        /** O tema do sistema, quando esta tela abriu com outro; vazio se o prefers-color-scheme já é o do sistema. */
+        /** O tema do sistema agora: o prefers-color-scheme fica com o de quando a tela abriu. */
         @JavascriptInterface
-        public String systemTheme() {
-            boolean system = Appearance.systemNight(WebActivity.this);
-            return system == darkMode() ? "" : system ? "dark" : "light";
-        }
+        public String systemTheme() { return Appearance.systemNight(WebActivity.this) ? "dark" : "light"; }
 
         @JavascriptInterface
         public void print(String title) {
@@ -403,17 +437,15 @@ public class WebActivity extends Activity {
         }
     }
 
+    /** Primeiro a página: fecha a janela aberta ou volta para o Início dela (src/professor/main.js). */
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-            return;
-        }
-        new AlertDialog.Builder(this)
-            .setMessage(student ? "Sair da prova? As respostas já salvas continuam guardadas." : "Sair do painel e voltar para o aplicativo?")
-            .setNegativeButton(student ? "Ficar" : "Cancelar", null)
-            .setPositiveButton(student ? "Sair" : "Voltar", (dialog, which) -> finish())
-            .show();
+        if (web == null) { finish(); return; }
+        web.evaluateJavascript("!!(window.atlasBack && window.atlasBack())", handled -> {
+            if (web == null || "true".equals(handled)) return;
+            if (web.canGoBack()) web.goBack();
+            else leave();
+        });
     }
 
     @Override

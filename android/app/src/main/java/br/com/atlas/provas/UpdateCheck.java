@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * Descobre se saiu uma versão nova do app: lê a última versão estável na página de releases do Atlas.
- * Só avisa quando o APK já está anexado. Não envia nenhum dado do aparelho, das turmas ou das provas.
+ * Só avisa quando o APK já está anexado (quem baixa e instala é AppUpdate). Não envia nenhum dado do aparelho, das turmas ou das provas.
  */
 final class UpdateCheck {
     static final String API = "https://api.github.com/repos/nabikendo/socrative-search-lab/releases/latest";
@@ -32,7 +32,9 @@ final class UpdateCheck {
         final String version;
         final String url;
         final long bytes;
-        Release(String version, String url, long bytes) { this.version = version; this.url = url; this.bytes = bytes; }
+        /** SHA-256 do arquivo, em hexadecimal; vazio se a página não informou. */
+        final String sha256;
+        Release(String version, String url, long bytes, String sha256) { this.version = version; this.url = url; this.bytes = bytes; this.sha256 = sha256; }
     }
 
     static boolean due(long now, long lastSuccess, long lastTry) {
@@ -65,9 +67,17 @@ final class UpdateCheck {
             JSONObject asset = assets.getJSONObject(i);
             if (!name.equals(asset.optString("name")) || !"uploaded".equals(asset.optString("state"))) continue;
             // o endereço é montado aqui: o app nunca abre um endereço que veio na resposta
-            return new Release(version, DOWNLOADS + "v" + version + "/" + name, asset.optLong("size"));
+            return new Release(version, address(version), asset.optLong("size"), sha256(asset.optString("digest")));
         }
         return null;
+    }
+
+    static String address(String version) { return DOWNLOADS + "v" + version + "/Atlas-Android-" + version + ".apk"; }
+
+    /** "sha256:abc…" → "abc…"; qualquer outra coisa → vazio. */
+    static String sha256(String digest) {
+        String value = digest == null ? "" : digest.toLowerCase(java.util.Locale.ROOT);
+        return value.matches("sha256:[0-9a-f]{64}") ? value.substring(7) : "";
     }
 
     static Release fetch(String api) throws IOException, JSONException {
