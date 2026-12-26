@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const base = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (relative) => fs.readFileSync(path.join(base, relative), 'utf8');
+// no Windows, o Git troca o fim das linhas; aqui as expressões procuram \n
+const read = (relative) => fs.readFileSync(path.join(base, relative), 'utf8').replaceAll('\r\n', '\n');
 
 test('painel do professor contém todas as telas e o visual compartilhado', () => {
   const page = read('professor.html');
