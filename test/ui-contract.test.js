@@ -124,3 +124,12 @@ test('ícone do Atlas nas páginas: imagem pronta e leve, com tamanho definido',
   assert.match(read('src/styles/hig.css'), /html:root \.atlas-brand-icon \{ width: 40px; height: 40px;/);
   for (const page of ['professor.html', 'prova.html', 'quiz.html', 'index.html']) assert.doesNotMatch(read(page), /icones\/\w+\.svg/);
 });
+
+test('borda do vidro é uma sombra interna, sem degradê recortado em cápsula', () => {
+  // Essa combinação derrubava a placa de vídeo do emulador do Android ao abrir o painel (Chromium 113).
+  const css = read('src/styles/hig.css');
+  const rims = css.match(/--glass-rim: [^;]+;/g);
+  assert.equal(rims.length, 5);
+  for (const rim of rims) assert.match(rim, /^--glass-rim: inset 0 0 0 1px /);
+  assert.doesNotMatch(css, /mask-composite|background: var\(--glass-rim\)/);
+});
