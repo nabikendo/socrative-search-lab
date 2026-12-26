@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.15.0" date="2026-12-26">
+      <description>
+        <p>Desfazer ao excluir uma prova ou uma questão do Banco.</p>
+        <p>Calendário e relógio próprios para o início e o encerramento da prova.</p>
+      </description>
+    </release>
     <release version="1.14.0" date="2026-12-26">
       <description>
         <p>Provas e Resultados em cartões, com busca e filtros, e fundo liso nos dois estilos.</p>
