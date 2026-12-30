@@ -74,6 +74,11 @@ public class WebActivity extends Activity {
         super.onCreate(savedInstanceState);
         // a tela não apaga durante a prova nem enquanto o professor acompanha a turma
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        RefreshRate.apply(this);
+        // privacidade na tela (opt-in nos Ajustes): bloqueia captura/recents, nunca a entrada na prova
+        if (Appearance.flag(Appearance.read(this), Appearance.SCREEN_PRIVACY)) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
 
         startUrl = address();
         if (startUrl == null) { finish(); return; }
@@ -195,25 +200,27 @@ public class WebActivity extends Activity {
             + "if(a.fontSize)r.setAttribute('data-font-size',a.fontSize);"
             + "if('highContrast' in a)r.toggleAttribute('data-high-contrast',a.highContrast);"
             + "if('compact' in a)r.toggleAttribute('data-compact',a.compact);"
-            + "})(" + Appearance.read(this) + ")";
+            + "})(" + Appearance.webJson(Appearance.read(this)) + ")"; // AMOLED vira dark: o painel continua escuro, não preto
     }
 
     /** O tema mudou dentro da página: as barras do sistema acompanham na hora, sem recarregar a prova. */
     void paintBars() {
         if (isFinishing() || isDestroyed()) return;
         String theme = Appearance.text(Appearance.read(this), Appearance.THEME, "auto");
-        boolean dark = "auto".equals(theme) ? Appearance.systemNight(this) : "dark".equals(theme);
+        boolean amoled = "amoled".equals(theme);
+        boolean dark = "auto".equals(theme) ? Appearance.systemNight(this) : "dark".equals(theme) || amoled;
         Configuration config = new Configuration();
         config.uiMode = (getResources().getConfiguration().uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
         config.fontScale = getResources().getConfiguration().fontScale;
         Context look = createConfigurationContext(config);
         int[] palette = Palette.material(this) ? Palette.of(this, dark) : null;
-        getWindow().setStatusBarColor(barColor(look, palette, R.color.atlas_grouped));
-        getWindow().setNavigationBarColor(barColor(look, palette, palette == null ? R.color.atlas_grouped : R.color.atlas_bar));
+        // AMOLED: barras pretas puras em volta da página escura
+        getWindow().setStatusBarColor(amoled ? 0xFF000000 : barColor(look, palette, R.color.atlas_grouped));
+        getWindow().setNavigationBarColor(amoled ? 0xFF000000 : barColor(look, palette, palette == null ? R.color.atlas_grouped : R.color.atlas_bar));
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         View decor = getWindow().getDecorView();
         decor.setSystemUiVisibility(dark ? decor.getSystemUiVisibility() & ~light : decor.getSystemUiVisibility() | light);
-        if (web != null) web.setBackgroundColor(barColor(look, palette, R.color.atlas_grouped));
+        if (web != null) web.setBackgroundColor(amoled ? 0xFF000000 : barColor(look, palette, R.color.atlas_grouped));
     }
 
     static int barColor(Context look, int[] palette, int id) {
@@ -276,13 +283,14 @@ public class WebActivity extends Activity {
         @JavascriptInterface
         public String appearance() {
             pageAdopted = true;
-            return Appearance.read(WebActivity.this);
+            // só a aparência da página (AMOLED vira dark); escolhas só do app não vão para o servidor
+            return Appearance.webJson(Appearance.read(WebActivity.this));
         }
 
         /** Tema mudado na prova ou no painel: fica guardado também no app. */
         @JavascriptInterface
         public void setAppearance(String change) {
-            Appearance.save(WebActivity.this, change);
+            Appearance.replace(WebActivity.this, Appearance.mergeFromWeb(Appearance.read(WebActivity.this), change));
             runOnUiThread(WebActivity.this::paintBars);
         }
 

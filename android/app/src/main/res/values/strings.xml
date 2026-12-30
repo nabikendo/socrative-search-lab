@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Atlas</string>
+    <!-- Rótulos dos atalhos do ícone (res/xml/shortcuts.xml). -->
+    <string name="atalho_conectar">Conectar</string>
+    <string name="atalho_conectar_longo">Conectar ao computador</string>
+    <string name="atalho_ajustes">Ajustes</string>
+    <string name="atalho_ajustes_longo">Ajustes do Atlas</string>
+    <string name="atalho_buscar">Buscar</string>
+    <string name="atalho_buscar_longo">Buscar no app</string>
 </resources>

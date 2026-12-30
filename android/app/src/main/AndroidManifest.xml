@@ -14,6 +14,10 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <!-- Biometria só para proteger a tela de Ajustes, se a pessoa ligar a opção; nunca a prova. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Vibração curta nos toques dos Ajustes, se a pessoa ligar a opção. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- A rede da sala é local e sem HTTPS: o Atlas conversa por HTTP com o computador do professor ou com o próprio celular. -->
     <application
@@ -21,6 +25,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
+        android:resizeableActivity="true"
         android:theme="@style/Theme.Atlas"
         android:usesCleartextTraffic="true">
 
@@ -61,6 +66,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
             android:name=".IconeGlobo"
@@ -73,6 +81,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
             android:name=".IconeAurora"
@@ -85,6 +96,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
             android:name=".IconeLupa"
@@ -97,6 +111,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
             android:name=".IconeCoruja"
@@ -109,6 +126,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
             android:name=".IconeTsuru"
@@ -121,6 +141,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity-alias>
 
         <activity
@@ -128,6 +151,43 @@
             android:label="Ajustes do Atlas"
             android:parentActivityName=".ConnectActivity"
             android:exported="false" />
+
+        <!-- Telas da padronização: só dentro do app (exported=false), exceto o trampolim dos atalhos. -->
+        <activity
+            android:name=".AboutActivity"
+            android:label="Sobre"
+            android:parentActivityName=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PrivacyActivity"
+            android:label="Privacidade"
+            android:parentActivityName=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PermissionsActivity"
+            android:label="Permissões"
+            android:parentActivityName=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SearchActivity"
+            android:label="Buscar no app"
+            android:parentActivityName=".SettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".WelcomeActivity"
+            android:label="Boas-vindas"
+            android:parentActivityName=".ConnectActivity"
+            android:exported="false" />
+
+        <!-- Porta invisível dos atalhos do ícone: abre Conectar/Ajustes/Buscar e some (ShortcutActivity.java). -->
+        <activity
+            android:name=".ShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <activity
             android:name=".WebActivity"

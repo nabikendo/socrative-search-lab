@@ -32,6 +32,11 @@ public class ConnectActivity extends HigActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // boas-vindas uma única vez; vindo de atalho de prova, nunca aparecem no caminho do aluno
+        boolean fromExamShortcut = getIntent() != null && getIntent().getBooleanExtra("atalho_prova", false);
+        if (savedInstanceState == null && !fromExamShortcut && !WelcomeActivity.seen(this)) {
+            startActivity(new Intent(this, WelcomeActivity.class));
+        }
         LinearLayout column = column();
 
         LinearLayout bar = new LinearLayout(this);

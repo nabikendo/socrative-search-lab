@@ -18,9 +18,21 @@ final class Appearance {
     static final String FONT = "fontSize";
     static final String CONTRAST = "highContrast";
     static final String COMPACT = "compact";
+    static final String REFRESH_RATE = "refreshRate";
+    static final String LANGUAGE = "language";
+    static final String ECONOMY = "economy";
+    static final String REDUCE_MOTION = "reduceMotion";
+    static final String SCREEN_PRIVACY = "screenPrivacy";
+    static final String BIOMETRIC = "biometric";
+    static final String SOUNDS = "sounds";
+    static final String VIBRATION = "vibration";
     static final String[] STYLES = {"glass", "material"};
     static final String[] ICONS = {"prova", "globo", "aurora", "lupa", "coruja", "tsuru"};
-    static final String[] THEMES = {"auto", "light", "dark"};
+    static final String[] THEMES = {"auto", "light", "dark", "amoled"};
+    static final String[] REFRESH_RATES = {"auto", "60", "90", "120"};
+    static final String[] LANGUAGES = {"auto", "pt", "en"};
+    /** Chaves liga/desliga das telas do app; todas desligadas por padrão (sensível é opt-in). */
+    static final String[] FLAGS = {CONTRAST, COMPACT, ECONOMY, REDUCE_MOTION, SCREEN_PRIVACY, BIOMETRIC, SOUNDS, VIBRATION};
     static final String[] FONTS = {"small", "medium", "large"};
     private static final String PREFS = "atlas";
     private static final String KEY = "appearance";
@@ -38,7 +50,9 @@ final class Appearance {
                 keep(out, from, ICON, ICONS);
                 keep(out, from, THEME, THEMES);
                 keep(out, from, FONT, FONTS);
-                for (String key : new String[] {CONTRAST, COMPACT}) if (from.opt(key) instanceof Boolean) out.put(key, from.opt(key));
+                keep(out, from, REFRESH_RATE, REFRESH_RATES);
+                keep(out, from, LANGUAGE, LANGUAGES);
+                for (String key : FLAGS) if (from.opt(key) instanceof Boolean) out.put(key, from.opt(key));
             } catch (JSONException error) {
                 // só aconteceria com chave nula
             }
@@ -64,12 +78,59 @@ final class Appearance {
         return "small".equals(size) ? 0.9f : "large".equals(size) ? 1.22f : 1f;
     }
 
+    /**
+     * O que a página (painel/prova) pode ver: só a aparência dela. AMOLED vira "dark" (o painel continua escuro,
+     * não preto puro) e as escolhas só do app (biometria, economia, idioma…) não vazam para o servidor da rede.
+     */
+    static String webJson(String json) {
+        JSONObject out = new JSONObject();
+        try {
+            JSONObject from = new JSONObject(json == null ? "" : json);
+            keep(out, from, STYLE, STYLES);
+            keep(out, from, ICON, ICONS);
+            keep(out, from, FONT, FONTS);
+            String theme = text(json, THEME, "");
+            if ("amoled".equals(theme)) out.put(THEME, "dark");
+            else keep(out, from, THEME, new String[] {"auto", "light", "dark"});
+            for (String key : new String[] {CONTRAST, COMPACT}) if (from.opt(key) instanceof Boolean) out.put(key, from.opt(key));
+        } catch (JSONException error) {
+            // JSON estranho: a página segue com o padrão dela
+        }
+        return out.toString();
+    }
+
+    /**
+     * Mudança vinda da página: só as chaves da página entram. Se o tema é AMOLED e a página manda "dark" (ela já
+     * estava escura), o AMOLED fica; "auto"/"light" da página valem como escolha nova.
+     */
+    static String mergeFromWeb(String stored, String change) {
+        String clean = webJson(merge("", change));
+        if ("amoled".equals(text(stored, THEME, "")) && "dark".equals(text(clean, THEME, ""))) {
+            try { clean = new JSONObject(clean).put(THEME, "amoled").toString(); } catch (JSONException ignored) { }
+        }
+        return merge(stored, clean);
+    }
+
+    /** Backup das configurações: só as escolhas conhecidas do app; PIN, endereço e dados de aluno nunca entram. */
+    static String backupJson(String json) { return merge("", json); }
+
+    /** Importação do backup: devolve as escolhas válidas do arquivo, ou null se não houver nenhuma. */
+    static String importJson(String text) {
+        String clean = merge("", text);
+        return "{}".equals(clean) ? null : clean;
+    }
+
     static String read(Context context) {
         return merge(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, ""), "");
     }
 
     static void save(Context context, String change) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, merge(read(context), change)).apply();
+    }
+
+    /** Troca todas as escolhas pelas do backup importado (já filtradas pela whitelist). */
+    static void replace(Context context, String json) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, merge("", json)).apply();
     }
 
     static void save(Context context, String key, Object value) {
@@ -99,7 +160,7 @@ final class Appearance {
         changes.fontScale = current.fontScale * scale;
         if (!"auto".equals(theme)) {
             changes.uiMode = (current.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
-                | ("dark".equals(theme) ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+                | ("dark".equals(theme) || "amoled".equals(theme) ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
         }
         return changes;
     }
