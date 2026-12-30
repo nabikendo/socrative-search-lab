@@ -59,6 +59,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.17.0" date="2026-12-30">
+      <description>
+        <p>Estilo de vidro: na barra de abas do celular, uma gota acompanha o dedo; no computador e no tablet, o topo desfoca aos poucos.</p>
+      </description>
+    </release>
     <release version="1.16.0" date="2026-12-30">
       <description>
         <p>Padronização do aplicativo Android: tela a 90/120 Hz, tema AMOLED, Sobre com Agradecimentos e licenças, novidades ao atualizar e boas-vindas.</p>

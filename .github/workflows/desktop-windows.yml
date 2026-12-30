@@ -201,17 +201,15 @@ jobs:
             $notes = @"
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
-          Novidades (padronização do aplicativo Android; servidor, painel e prova não mudaram, e nada mexeu no modo prova nem no anti-cola):
-          - Taxa da tela Automática/60/90/120 Hz, só com as taxas do aparelho; modo economia força 60 Hz e dá para reduzir animações
-          - Tema AMOLED (preto puro nas telas do app; painel e prova seguem no Escuro), Sobre completo com Agradecimentos e licenças, novidades ao atualizar uma vez e boas-vindas em 3 telas, sem bloquear a prova
-          - Backup/restauração só das configurações do app (nunca aluno ou PIN) e diagnóstico/feedback sem dado de aluno, PIN ou gabarito
-          - Permissões explicadas, biometria opcional só nos Ajustes, privacidade na tela opcional, atalhos no ícone, busca no app, compartilhar o app, sons/vibração configuráveis e página de privacidade; o sensível vem desligado
-          - Idioma português/inglês parcial: só as telas do app; painel e prova continuam em português
+          Novidades (só o visual, no estilo de vidro; o modo prova, o anti-cola e as notas não mudaram):
+          - Celular: segure ou arraste o dedo na barra de abas, e uma gota acompanha o dedo até a aba que você escolher. O toque normal continua igual
+          - Computador e tablet: o topo da tela desfoca aos poucos ao rolar
+          - Os efeitos não aparecem no estilo Material; a gota também some com menos movimento, menos transparência ou mais contraste
 
           Quem já tem a 1.13.0 ou mais nova no celular pode atualizar pelo próprio Atlas, no aviso do Início.
 
           Ainda sem teste em uso real:
-          - A 1.16.0 ainda não foi testada em aparelho de verdade: biometria, privacidade na tela, tela a 90/120 Hz, atalhos do ícone e exportar/importar configurações passaram só pelos testes automáticos e pelo celular virtual. Abrir, ligar, desligar e atualizar por dentro também
+          - A gota na barra de abas ainda não foi testada em celular de verdade nem no Safari; o que entrou na 1.16.0 (biometria, privacidade na tela, tela a 90/120 Hz, atalhos do ícone e exportar/importar configurações) também não. Os dois passaram pelos testes automáticos
           - As folhas das versões A a D não foram lidas por uma câmera de verdade. Antes de uma prova que vale nota, imprima duas, preencha e corrija
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
