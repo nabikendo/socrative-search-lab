@@ -25,11 +25,11 @@ export function bendAt(x, y, width, height, radius, edge = EDGE) {
   return [-Math.sign(px) * (nx / size) * pull, -Math.sign(py) * (ny / size) * pull];
 }
 
-function drawMap(width, height, radius) {
+function drawMap(width, height, radius, rim) {
   const canvas = h('canvas', { width, height });
   const context = canvas.getContext('2d');
   const image = context.createImageData(width, height);
-  const edge = Math.min(EDGE, Math.min(width, height) / 2);
+  const edge = Math.min(rim, Math.min(width, height) / 2);
   for (let y = 0, at = 0; y < height; y += 1) for (let x = 0; x < width; x += 1, at += 4) {
     const [dx, dy] = bendAt(x + 0.5, y + 0.5, width, height, radius, edge);
     image.data[at] = Math.round(127.5 + dx * 127.5); image.data[at + 1] = Math.round(127.5 + dy * 127.5); image.data[at + 2] = 128; image.data[at + 3] = 255;
@@ -38,14 +38,14 @@ function drawMap(width, height, radius) {
   return canvas.toDataURL();
 }
 
-/** Põe a lente em uma peça flutuante. Sem suporte, ela continua sendo vidro, só que liso. */
-export function lens(el) {
+/** Põe a lente em uma peça flutuante. Sem suporte, ela continua sendo vidro, só que liso. `edge` e `bend`: largura e força da curva. */
+export function lens(el, { edge: rim = EDGE, bend = BEND } = {}) {
   if (!el || !bendsBackdrop() || typeof ResizeObserver !== 'function') return;
   const id = `lens-${count += 1}`;
   const make = (name, attributes) => { const node = document.createElementNS(SVG, name); for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value); return node; };
   const map = make('feImage', { result: 'map', x: 0, y: 0, preserveAspectRatio: 'none' });
   const filter = make('filter', { id, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: 0, y: 0, 'color-interpolation-filters': 'sRGB' });
-  filter.append(map, make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: BEND * 2, xChannelSelector: 'R', yChannelSelector: 'G' }));
+  filter.append(map, make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: bend * 2, xChannelSelector: 'R', yChannelSelector: 'G' }));
   const svg = make('svg', { width: 0, height: 0, 'aria-hidden': 'true', class: 'lens-defs' });
   svg.append(filter);
   document.body.append(svg);
@@ -60,7 +60,7 @@ export function lens(el) {
     last = key;
     const radius = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, height / 2, width / 2);
     for (const node of [filter, map]) { node.setAttribute('width', width); node.setAttribute('height', height); }
-    map.setAttribute('href', drawMap(width, height, radius));
+    map.setAttribute('href', drawMap(width, height, radius, rim));
     el.style.setProperty('--lens', `url(#${id})`);
   }).observe(el);
 }

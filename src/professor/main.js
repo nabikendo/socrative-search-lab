@@ -15,6 +15,7 @@ import { selectSection } from './settings.js';
 import { initSearch } from './search.js';
 import { arrive, bloom, revealDetails, swapText } from '../lib/motion.js';
 import { lens } from '../lib/lens.js';
+import { holdDroplet } from '../lib/droplet.js';
 import { onPhone, pageReady } from './phone.js';
 
 // Chegou aqui = todos os módulos carregaram: tira o aviso "Carregando…" (se um módulo falhar, ele permanece visível).
@@ -110,6 +111,14 @@ function moveDroplet() {
 }
 new ResizeObserver(moveDroplet).observe($('.rail-tabs'));
 lens($('.rail .tabs-wrap'));
+// A gota só sobe no celular, no estilo de vidro e sem pedido de menos movimento, menos transparência ou mais contraste.
+const calm = ['(prefers-reduced-motion: reduce)', '(prefers-reduced-transparency: reduce)', '(prefers-contrast: more)'].map((query) => matchMedia(query));
+holdDroplet($('.rail-tabs'), {
+  enabled: () => phone.matches && !calm.some((query) => query.matches) && document.documentElement.dataset.style !== 'material' && !('highContrast' in document.documentElement.dataset),
+  pick: (button) => { if (button.getAttribute('aria-selected') === 'true') moveDroplet(); else openTab(button.dataset.tab); },
+  settle: moveDroplet,
+});
+lens($('.droplet'), { edge: 7, bend: 5 });
 phone.addEventListener('change', () => { if (current) { markTabs(current); drawHeader(current, shown.options); } });
 window.addEventListener('atlas:appearance-changed', moveDroplet);
 
