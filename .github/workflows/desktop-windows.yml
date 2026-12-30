@@ -201,16 +201,17 @@ jobs:
             $notes = @"
           Atlas $version — versão estável para Windows e Linux (64 bits).
 
-          Novidades:
-          - Desfazer: ao excluir uma prova ou uma questão do Banco, o aviso traz o botão por 10 segundos. A prova volta com respostas e notas. Só a última exclusão pode voltar
-          - Calendário e relógio próprios para o início e o encerramento da prova
-          - A chave de ligar mostra um ✓
-          - Celular: os avisos aparecem acima da barra de baixo, sem cobrir as abas
+          Novidades (padronização do aplicativo Android; servidor, painel e prova não mudaram, e nada mexeu no modo prova nem no anti-cola):
+          - Taxa da tela Automática/60/90/120 Hz, só com as taxas do aparelho; modo economia força 60 Hz e dá para reduzir animações
+          - Tema AMOLED (preto puro nas telas do app; painel e prova seguem no Escuro), Sobre completo com Agradecimentos e licenças, novidades ao atualizar uma vez e boas-vindas em 3 telas, sem bloquear a prova
+          - Backup/restauração só das configurações do app (nunca aluno ou PIN) e diagnóstico/feedback sem dado de aluno, PIN ou gabarito
+          - Permissões explicadas, biometria opcional só nos Ajustes, privacidade na tela opcional, atalhos no ícone, busca no app, compartilhar o app, sons/vibração configuráveis e página de privacidade; o sensível vem desligado
+          - Idioma português/inglês parcial: só as telas do app; painel e prova continuam em português
 
           Quem já tem a 1.13.0 ou mais nova no celular pode atualizar pelo próprio Atlas, no aviso do Início.
 
           Ainda sem teste em uso real:
-          - Abrir, ligar, desligar e atualizar por dentro foram testados num celular virtual, não em aparelhos de verdade. O visual, o vidro ao rolar a tela, a troca do ícone, o calendário e o relógio também
+          - A 1.16.0 ainda não foi testada em aparelho de verdade: biometria, privacidade na tela, tela a 90/120 Hz, atalhos do ícone e exportar/importar configurações passaram só pelos testes automáticos e pelo celular virtual. Abrir, ligar, desligar e atualizar por dentro também
           - As folhas das versões A a D não foram lidas por uma câmera de verdade. Antes de uma prova que vale nota, imprima duas, preencha e corrija
           - O quiz ao vivo não foi usado com uma turma inteira na mesma rede
           - A senha das cópias foi conferida só pelos testes automáticos. Depois de criar a senha, baixe um backup e confira se ele abre
