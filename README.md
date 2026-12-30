@@ -114,6 +114,8 @@ A tela fica acesa durante a prova, e o aviso de saída da página funciona norma
 
 **Aparência:** em **Ajustes › Aparência** ficam o estilo (Liquid Glass ou Material 3), o ícone do app, o tema, o tamanho da letra e o alto contraste. A escolha vale neste celular, também na prova e no painel do computador abertos pelo aplicativo.
 
+**Padronização no Android:** nos Ajustes do aplicativo ficam também tema AMOLED, taxa da tela (60/90/120 Hz, conforme o aparelho), modo economia, reduzir animações, privacidade na tela, biometria só nos Ajustes, sons e vibração, idioma das telas do app, backup das configurações, diagnóstico, busca no app, atalhos do ícone e Sobre/Agradecimentos. Nada disso bloqueia a prova nem manda dados de aluno para fora do aparelho.
+
 **Versão nova:** com Internet, o aplicativo procura uma vez por dia e mostra **Atlas … disponível** no Início. Toque em **Atualizar**: ele baixa ali mesmo, confere o arquivo e abre a confirmação do Android. Na primeira vez, o Android também pede para você permitir que o Atlas instale a própria atualização. Provas, turmas e respostas continuam no celular. Para procurar na hora, use **Ajustes › Rede e sobre › Buscar atualização**. Com o Atlas ligado para os alunos, ele não atualiza, para não derrubar a prova.
 
 ### Outros sistemas (Mac, ou Windows/Linux sem instalador): pacote pronto

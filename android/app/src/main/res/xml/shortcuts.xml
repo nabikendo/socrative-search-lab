@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atalhos do ícone (toque longo): só destinos que abrem de verdade, sem pular PIN/biometria nem abrir o painel. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="conectar"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/atalho_conectar"
+        android:shortcutLongLabel="@string/atalho_conectar_longo">
+        <intent
+            android:action="br.com.atlas.provas.ATALHO_CONECTAR"
+            android:targetPackage="br.com.atlas.provas"
+            android:targetClass="br.com.atlas.provas.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="ajustes"
+        android:enabled="true"
+        android:icon="@drawable/ic_ajustes"
+        android:shortcutShortLabel="@string/atalho_ajustes"
+        android:shortcutLongLabel="@string/atalho_ajustes_longo">
+        <intent
+            android:action="br.com.atlas.provas.ATALHO_AJUSTES"
+            android:targetPackage="br.com.atlas.provas"
+            android:targetClass="br.com.atlas.provas.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="buscar"
+        android:enabled="true"
+        android:icon="@mipmap/ic_lupa"
+        android:shortcutShortLabel="@string/atalho_buscar"
+        android:shortcutLongLabel="@string/atalho_buscar_longo">
+        <intent
+            android:action="br.com.atlas.provas.ATALHO_BUSCAR"
+            android:targetPackage="br.com.atlas.provas"
+            android:targetClass="br.com.atlas.provas.ShortcutActivity" />
+    </shortcut>
+</shortcuts>

@@ -237,9 +237,9 @@ public class AppActivity extends WebActivity {
     // ---------- abertura: o ícone do app no centro, como na abertura do próprio Android
 
     private void showCover() {
-        boolean dark = "auto".equals(theme()) ? Appearance.systemNight(this) : "dark".equals(theme());
+        boolean dark = "auto".equals(theme()) ? Appearance.systemNight(this) : "dark".equals(theme()) || "amoled".equals(theme());
         int[] palette = Palette.material(this) ? Palette.of(this, dark) : null;
-        cover.setBackgroundColor(barColor(this, palette, R.color.atlas_grouped));
+        cover.setBackgroundColor("amoled".equals(theme()) ? 0xFF000000 : barColor(this, palette, R.color.atlas_grouped));
         mark.setImageResource(AppIcon.drawable(AppIcon.chosen(this)));
         mark.setScaleX(1); mark.setScaleY(1);
         coverText.setTextColor(barColor(this, palette, R.color.atlas_label_2));
@@ -251,7 +251,8 @@ public class AppActivity extends WebActivity {
         // abrindo rápido, só o ícone aparece; na primeira vez o Atlas se prepara, e isso merece uma explicação
         coverText.setAlpha(0);
         coverText.setText("Preparando o Atlas…");
-        coverText.animate().alpha(1).setStartDelay(1500).setDuration(300).start();
+        if (reduceMotion()) coverText.setAlpha(1);
+        else coverText.animate().alpha(1).setStartDelay(1500).setDuration(300).start();
     }
 
     private void showProblem() {
@@ -288,7 +289,8 @@ public class AppActivity extends WebActivity {
     private void hideCover() {
         if (cover == null || cover.getVisibility() != View.VISIBLE || coverActions.getChildCount() > 0) return;
         if (web != null) web.clearHistory(); // Voltar não passa pela página da abertura anterior
-        boolean still = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0;
+        boolean still = reduceMotion()
+            || Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0;
         if (still) { cover.setVisibility(View.GONE); return; }
         mark.animate().scaleX(1.08f).scaleY(1.08f).setInterpolator(EASE).setDuration(280).start();
         cover.animate().alpha(0).setInterpolator(EASE).setDuration(280).withEndAction(() -> cover.setVisibility(View.GONE)).start();
@@ -306,6 +308,8 @@ public class AppActivity extends WebActivity {
     @Override void leave() { moveTaskToBack(true); }
 
     private String theme() { return Appearance.text(Appearance.read(this), Appearance.THEME, "auto"); }
+
+    private boolean reduceMotion() { return Appearance.flag(Appearance.read(this), Appearance.REDUCE_MOTION); }
 
     private int dp(float value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
