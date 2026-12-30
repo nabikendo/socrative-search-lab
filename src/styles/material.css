@@ -309,6 +309,7 @@ html:root[data-style="material"] #app .rail .rail-tabs button { color: var(--m3-
 html:root[data-style="material"] #app .rail .rail-tabs button[aria-selected="true"], html:root[data-style="material"] #app .rail-item.active { color: var(--m3-on-primary-container); font-weight: 700; }
 html:root[data-style="material"] #app .droplet { transition: transform 0.5s var(--m3-spring), width 0.5s var(--m3-spring), height 0.5s var(--m3-spring), opacity 0.15s; }
 html:root[data-style="material"] #app .topbar::before { background: var(--m3-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root[data-style="material"] #app .topbar::after { content: none; }
 html:root[data-style="material"] #exam .topbar { background: var(--m3-surface-container); }
 
 /* Celular: barra de navegação cheia, com o destaque em volta do ícone. */
