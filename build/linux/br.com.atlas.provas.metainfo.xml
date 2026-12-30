@@ -59,6 +59,12 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.16.0" date="2026-12-30">
+      <description>
+        <p>Padronização do aplicativo Android: tela a 90/120 Hz, tema AMOLED, Sobre com Agradecimentos e licenças, novidades ao atualizar e boas-vindas.</p>
+        <p>Backup das configurações do app, diagnóstico sem dados de aluno, permissões explicadas, biometria opcional nos Ajustes, privacidade na tela, atalhos do ícone, busca no app, sons e vibração e página de privacidade. Idioma inglês parcial, só nas telas do app.</p>
+      </description>
+    </release>
     <release version="1.15.0" date="2026-12-26">
       <description>
         <p>Desfazer ao excluir uma prova ou uma questão do Banco.</p>

@@ -18,7 +18,7 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 
 > As imagens mostram dados de exemplo e são de versões anteriores; o visual da versão atual é um pouco diferente.
 
-**Versão atual: 1.15.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.15.0](#novidades-da-versão-1150): Desfazer ao excluir, e calendário e relógio para agendar a prova.
+**Versão atual: 1.16.0** (estável), para **Windows**, **Linux** e **Android**. Aplicada e testada com turmas de até **40 alunos** ao mesmo tempo. Veja as [novidades da 1.16.0](#novidades-da-versão-1160): padronização do aplicativo Android, com tela a 90/120 Hz, tema AMOLED, Agradecimentos e Ajustes completos.
 
 ---
 
@@ -35,20 +35,21 @@ O Atlas deixa você aplicar provas na sala de aula **sem Internet**. O seu compu
 9. [Para quem desenvolve](#9-para-quem-desenvolve)
 10. [Matriz de Referência do ENEM](#matriz-de-referência-do-enem)
 11. [Provas e gabaritos do ENEM](#provas-e-gabaritos-do-enem)
-12. [Novidades da versão 1.15.0](#novidades-da-versão-1150)
-13. [Novidades da versão 1.14.0](#novidades-da-versão-1140)
-14. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
-15. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
-16. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
-17. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
-18. [Novidades da versão 1.9.0](#novidades-da-versão-190)
-19. [Novidades da versão 1.8.0](#novidades-da-versão-180)
-20. [Novidades da versão 1.7.0](#novidades-da-versão-170)
-21. [Novidades da versão 1.6.0](#novidades-da-versão-160)
-22. [Novidades da versão 1.5.1](#novidades-da-versão-151)
-23. [Novidades da versão 1.5.0](#novidades-da-versão-150)
-24. [Novidades da versão 1.4.0](#novidades-da-versão-140)
-25. [Licença](#licença)
+12. [Novidades da versão 1.16.0](#novidades-da-versão-1160)
+13. [Novidades da versão 1.15.0](#novidades-da-versão-1150)
+14. [Novidades da versão 1.14.0](#novidades-da-versão-1140)
+15. [Novidades da versão 1.13.0](#novidades-da-versão-1130)
+16. [Novidades da versão 1.12.0](#novidades-da-versão-1120)
+17. [Novidades da versão 1.11.0](#novidades-da-versão-1110)
+18. [Novidades da versão 1.10.0](#novidades-da-versão-1100)
+19. [Novidades da versão 1.9.0](#novidades-da-versão-190)
+20. [Novidades da versão 1.8.0](#novidades-da-versão-180)
+21. [Novidades da versão 1.7.0](#novidades-da-versão-170)
+22. [Novidades da versão 1.6.0](#novidades-da-versão-160)
+23. [Novidades da versão 1.5.1](#novidades-da-versão-151)
+24. [Novidades da versão 1.5.0](#novidades-da-versão-150)
+25. [Novidades da versão 1.4.0](#novidades-da-versão-140)
+26. [Licença](#licença)
 
 ---
 
@@ -469,6 +470,19 @@ A aba **ENEM** reúne as provas e os gabaritos oficiais publicados pelo INEP, se
 - **Redação:** o tema de cada ano (2020 a 2025) e as 5 competências com os níveis de 0 a 200. A redação não tem gabarito.
 
 Fonte: [INEP/MEC, provas e gabaritos do ENEM](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos). Este app não é afiliado ao INEP/MEC; os dados foram obtidos das publicações oficiais. Como os dados foram extraídos e como incluir outros anos: [`lib/enem-data/LEIA-ME.md`](lib/enem-data/LEIA-ME.md).
+
+## Novidades da versão 1.16.0
+
+> **Ainda sem teste em aparelho de verdade:** a padronização passou pelos testes automáticos e pelo celular virtual. Biometria, privacidade na tela, tela a 90/120 Hz, atalhos do ícone e exportar/importar configurações ainda precisam de um aparelho real.
+
+**Padronização do aplicativo Android.** Só as telas do app mudaram: servidor, painel e prova continuam iguais, e nada mexeu no modo prova nem no anti-cola. O que é sensível vem desligado e só liga se você quiser.
+
+- **Taxa da tela:** Automática, 60, 90 ou 120 Hz, só com as taxas que o aparelho tem. O modo economia força 60 Hz, e dá para reduzir as animações.
+- **Tema AMOLED:** preto puro nas telas do app; no painel e na prova ele aparece como Escuro. Tema dinâmico e ícone temático já existiam.
+- **Sobre completo,** com versão, **Agradecimentos** e licenças, e **novidades ao atualizar** mostradas uma vez. As **boas-vindas** em 3 telas aparecem uma vez e nunca bloqueiam a prova.
+- **Backup das configurações:** exportar e importar só as escolhas do app, nunca dados de aluno nem PIN. **Diagnóstico e feedback** também vão sem dado de aluno, PIN ou gabarito.
+- **Permissões explicadas,** **biometria opcional só nos Ajustes,** **privacidade na tela** opcional, **atalhos no ícone** (Conectar, Ajustes e Buscar), **busca no app,** compartilhar o app, **sons e vibração** configuráveis e página de **privacidade**.
+- **Idioma parcial:** português e inglês nas telas do app; o painel e a prova continuam em português.
 
 ## Novidades da versão 1.15.0
 
