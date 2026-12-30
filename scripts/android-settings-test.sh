@@ -50,6 +50,8 @@ adb shell cmd uimode night no >/dev/null
 adb uninstall "$PKG" >/dev/null 2>&1 || true # o teste da atualização deixa uma versão mais nova
 adb install -r "$APK" >/dev/null
 adb shell pm clear "$PKG" >/dev/null
+# o emulador vem em inglês e o app segue o idioma do aparelho; aqui os textos são conferidos em português
+adb shell cmd locale set-app-locales "$PKG" --locales pt-BR
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
 adb forward tcp:8080 tcp:8080
 
@@ -110,7 +112,12 @@ page_is "$LOOK" "dark large contraste"
 shot abertura-5-inicio-escuro
 
 echo "--- conectar ao computador, e a prova com a mesma aparência"
-connect
+page_tap .phone-connect
+wait_for "Provas sem Internet" # na primeira vez, as boas-vindas do app abrem por cima
+look_is escuro
+shot abertura-6-boas-vindas-do-app
+tap "Pular" exato
+wait_for "Endereço do computador"
 look_is escuro
 shot abertura-6-conectar-escuro
 address 127.0.0.1:8080
