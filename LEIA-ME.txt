@@ -23,4 +23,4 @@ Windows: se aparecer "O Windows protegeu o computador", clique em
 marque "Redes privadas" e clique em "Permitir acesso".
 
 Seus dados ficam na pasta "data". Faca backup pela aba Ajuda.
-Guia completo: README.md
+Guia completo: docs/GUIA.md
