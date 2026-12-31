@@ -42,7 +42,7 @@ Se o Windows mostrar um aviso, clique em **Mais informações › Executar assim
 
 ## Privacidade
 
-Os dados dos alunos ficam no seu aparelho e só saem quando você exporta. Use um Wi‑Fi com senha, só para a turma, e guarde uma cópia em **Ajustes › Backup e privacidade**.
+Os dados dos alunos ficam no seu aparelho. Use um Wi‑Fi com senha, só para a turma. Em **Ajustes › Backup e privacidade**, guarde uma cópia e crie uma senha para ela.
 
 ## Saiba mais
 
