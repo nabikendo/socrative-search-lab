@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="/icones/prova.png" data-app-icon />
+    <title>Atlas — Piloto do vidro novo</title>
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/glass.css" />
+    <link rel="stylesheet" href="/src/styles/hig.css" />
+    <link rel="stylesheet" href="/src/styles/material.css" />
+    <style>
+      /* Só esta tela piloto: um fundo colorido e com listras atrás dos cartões,
+         para dar para ver se o vidro dobra a imagem ou só desfoca. Sem imagem externa:
+         o Atlas roda sem Internet durante a aula. */
+      .piloto-fundo {
+        border-radius: 28px;
+        padding: clamp(16px, 4vw, 36px);
+        background:
+          repeating-linear-gradient(115deg, rgb(255 255 255 / 0.22) 0 14px, transparent 14px 42px),
+          radial-gradient(circle at 18% 22%, #ffd60a 0 12%, transparent 42%),
+          radial-gradient(circle at 84% 16%, #64d2ff 0 14%, transparent 46%),
+          radial-gradient(circle at 72% 88%, #ff6482 0 16%, transparent 50%),
+          linear-gradient(140deg, #5e5ce6, #0a84ff 55%, #30d158);
+      }
+      .piloto-grade {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+        gap: 20px;
+        align-items: start;
+      }
+      .piloto-cartao { padding: 22px; border-radius: 24px; }
+      .piloto-cartao h2 { margin: 0 0 8px; }
+      liquid-glass { display: block; }
+      liquid-glass.piloto-barra { display: inline-block; }
+      .piloto-barra .row { padding: 8px; }
+      .piloto-controles { display: grid; gap: 14px; }
+      .piloto-controles label { display: grid; gap: 6px; font-weight: 600; }
+      .piloto-controles .linha { display: flex; gap: 18px; flex-wrap: wrap; }
+      .piloto-controles .linha label { display: flex; align-items: center; gap: 8px; }
+    </style>
+  </head>
+  <body>
+    <main class="page" style="max-width: 980px; margin: 0 auto; padding: 28px 18px 56px">
+      <div class="stack">
+        <div class="stack-s">
+          <p class="eyebrow">Atlas · piloto</p>
+          <h1 class="title-m">Vidro novo (LiquidGlass 2.0)</h1>
+          <p class="lead" style="font-size: 16px">
+            Tela isolada para comparar o vidro atual do Atlas com a biblioteca
+            LiquidGlass. Nada aqui muda a prova, o painel do professor nem o
+            visual das outras telas. Se não valer a pena, é só apagar esta tela.
+          </p>
+          <p id="status" class="caption" role="status" aria-live="polite">Carregando o vidro novo…</p>
+        </div>
+
+        <section class="card piloto-cartao piloto-controles" aria-label="Controles do piloto">
+          <label>
+            Clareza do vidro novo: <output id="clareza-valor" for="clareza">0</output>
+            <input id="clareza" type="range" min="-1" max="1" step="0.05" value="0" />
+            <span class="caption">−1 = mais fechado · 0 = normal · 1 = bem transparente</span>
+          </label>
+          <label>
+            Tipo
+            <select id="tipo">
+              <option value="regular" selected>Normal (regular)</option>
+              <option value="clear">Transparente (clear)</option>
+              <option value="lens">Lente solta (lens)</option>
+            </select>
+          </label>
+          <div class="linha">
+            <label><input id="interativo" type="checkbox" checked /> Reage ao toque/clique</label>
+            <label><input id="dobra" type="checkbox" checked /> Dobrar a imagem (desligado = só desfoca)</label>
+          </div>
+        </section>
+
+        <div class="piloto-fundo">
+          <div class="piloto-grade">
+            <section class="glassy piloto-cartao" aria-label="Vidro atual do Atlas">
+              <h2>Vidro atual</h2>
+              <p>O cartão de hoje: fundo translúcido com desfoque, sem dobrar a imagem de trás.</p>
+              <button class="btn" type="button" data-conta="atual">Tocar aqui</button>
+              <p class="caption">Toques: <span id="conta-atual">0</span></p>
+            </section>
+
+            <liquid-glass id="vidro-novo" shape="rect" radius="24" clarity="0" interactive>
+              <section class="piloto-cartao" aria-label="Vidro novo LiquidGlass">
+                <h2>Vidro novo</h2>
+                <p>Mesmo cartão com o &lt;liquid-glass&gt;: no Chrome/Edge/Electron ele dobra a imagem de trás; nos outros navegadores, só desfoca.</p>
+                <button class="btn" type="button" data-conta="novo">Tocar aqui</button>
+                <p class="caption">Toques: <span id="conta-novo">0</span></p>
+              </section>
+            </liquid-glass>
+          </div>
+
+          <div style="margin-top: 22px; text-align: center">
+            <liquid-glass class="piloto-barra" clarity="0" interactive>
+              <div class="row" style="justify-content: center">
+                <button class="btn big" type="button" data-conta="barra">Sou aluno</button>
+                <button class="btn big secondary" type="button" data-conta="barra">Sou professor</button>
+              </div>
+            </liquid-glass>
+            <p class="caption" style="color: #fff">Barra em cápsula, parecida com a tela inicial · Toques: <span id="conta-barra">0</span></p>
+          </div>
+        </div>
+
+        <section class="card piloto-cartao" aria-label="Limites do piloto">
+          <h2>Limites, sem maquiagem</h2>
+          <ul>
+            <li>Dobrar a imagem de verdade só acontece em navegador Chromium (Chrome, Edge, Electron do Atlas e o WebView do Android). Firefox e Safari mostram o vidro fosco.</li>
+            <li>Este piloto usa só o motor HTML da biblioteca. O motor de desenho exato (CanvasKit) ficou fora: são 7,3 MB a mais.</li>
+            <li>A biblioteca vai embutida no aplicativo (sem baixar nada da Internet), mas só nesta tela: as outras telas não carregam esse código.</li>
+            <li>Nenhuma permissão nova, nenhum dado de aluno nesta tela.</li>
+          </ul>
+          <p><a class="btn secondary" href="/">Voltar à tela inicial</a></p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/vidro-piloto.js"></script>
+  </body>
+</html>

@@ -1368,6 +1368,7 @@ export function createApp({ dataDir = path.join(root, 'data'), pin = process.env
     else if (rel === '/projetor') rel = '/projetor.html';
     else if (rel === '/quiz') rel = '/quiz.html';
     else if (rel === '/quiz-telao') rel = '/quiz-telao.html';
+    else if (rel === '/vidro-piloto') rel = '/vidro-piloto.html';
     const file = path.normalize(path.join(dist, rel));
     if (!file.startsWith(dist + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) throw new HttpError(404, 'not_found');
     const ext = path.extname(file);
