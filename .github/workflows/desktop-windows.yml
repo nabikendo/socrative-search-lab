@@ -83,7 +83,7 @@ jobs:
             if (!$app.HasExited) { Stop-Process -Id $app.Id }
           }
       - name: Guardar arquivos de distribuição
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Atlas-Desktop-Windows
           path: |
@@ -124,7 +124,7 @@ jobs:
           done
           pkill -f /opt/Atlas/atlas-provas || true
           if [ -z "$ok" ]; then cat atlas.log; echo "O painel do professor não abriu no Atlas instalado pelo .deb."; exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Atlas-Desktop-Linux
           path: |

@@ -67,7 +67,7 @@ jobs:
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs dist-apk/*.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Atlas-Android
           path: dist-apk/*.apk
@@ -121,7 +121,7 @@ jobs:
           disable-animations: true
           script: |
             bash scripts/android-testes.sh "$RUNNER_TEMP/atlas.apk" "$RUNNER_TEMP/atlas-novo.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: aviso-de-versao-nova
