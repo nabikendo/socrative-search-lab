@@ -1,0 +1,30 @@
+# Atualizações de dependências em PRs pequenos, uma vez por semana.
+# Versões maiores vêm separadas; menores e correções vêm agrupadas.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Fortaleza"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      gradle-menores:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Fortaleza"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      acoes-menores:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
