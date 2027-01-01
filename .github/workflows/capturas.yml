@@ -37,7 +37,7 @@ jobs:
             name=$(basename "$f")
             base64 -w 3000 "$f" | sed "s|^|ATLASIMG $name |"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: capturas-de-tela
