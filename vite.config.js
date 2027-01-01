@@ -14,6 +14,7 @@ export default defineConfig({
         quiz: resolve(import.meta.dirname, 'quiz.html'),
         'quiz-telao': resolve(import.meta.dirname, 'quiz-telao.html'),
         teste: resolve(import.meta.dirname, 'teste.html'),
+        'vidro-piloto': resolve(import.meta.dirname, 'vidro-piloto.html'),
       },
     },
   },

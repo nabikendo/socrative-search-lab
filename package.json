@@ -21,6 +21,7 @@
     "desktop:package": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
+    "@shayxo.dev/liquidglass": "2.0.0",
     "electron": "^43.0.0",
     "electron-builder": "^26.0.0",
     "eslint": "^9.39.5",
